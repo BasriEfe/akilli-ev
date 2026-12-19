@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<!-- @kafa -->
+<title data-en="Energy and Automation | Özdemir Smart Home">Enerji ve Otomasyon | Özdemir Akıllı Ev</title>
+<meta name="description" content="Evin çektiği gücü canlı izle, güneş panelinin katkısını gör, sahne modlarıyla 3D evi tek dokunuşla değiştir." data-en-content="Watch the house's power live, see what the solar panels add, and change the whole 3D house with one scene.">
+<meta property="og:image" content="/img/kule-gun.webp">
+<script type="module" src="/src/pages/enerji.js"></script>
+</head>
+<body class="enerji-sayfa">
+<!-- @ust -->
+<main id="icerik">
+  <section class="sayfa-ust"><div class="sar">
+    <h1 data-b><span data-en="Most of the power">Elektriğin çoğu</span> <em data-en="comes from the sun.">güneşten.</em></h1>
+    <div class="e-ust" style="margin-top:clamp(2.5rem,6vw,5rem)">
+      <div class="e-simdi"><b><span id="simdi">0</span><small>W</small></b><p data-en="the house draws right now">evin şu anda çektiği güç</p></div>
+      <div class="e-canli" id="canli"></div>
+    </div>
+  </div></section>
+  <section class="bolum e-sahne" id="sahneler"><div class="sar">
+    <h2 data-b><span data-en="Pick a scene,">Sahneyi seç,</span> <em data-en="watch the house.">evi izle.</em></h2>
+    <div class="e-sahne-ic" style="margin-top:clamp(2rem,4vw,4rem)">
+      <div><div class="e-mod" id="modlar"></div></div>
+      <div class="e-ev" id="ev-kap" style="background-image:url(/img/mod-sabah.webp)"><canvas id="ev" role="img" aria-label="Evin kuş bakışı 3D görünümü, seçilen sahneye göre değişir" data-en-aria-label="Bird's-eye 3D view of the house, changes with the selected scene"></canvas><p id="ev-not"></p></div>
+    </div>
+  </div></section>
+  <section class="bolum"><div class="sar e-grafik">
+    <header><h2 data-b><span data-en="One day">Bir günün</span> <em data-en="of electricity.">elektriği.</em></h2>
+      <p data-en="Panels feed the house first, the surplus goes to the battery and comes back in the evening. Change the weather in the view and the chart follows.">Paneller önce evi besler, fazlası pile gider ve akşam geri döner. Manzaradaki havayı değiştir, grafik de değişsin.</p>
+      <div class="hava-sec" id="hava" role="group" aria-label="Hava" data-en-aria-label="Weather"></div>
+      <dl class="e-sayilar" id="gun-sayi"></dl></header>
+    <div class="e-kart" id="gun"></div>
+  </div></section>
+  <section class="bolum" style="background:var(--zemin2)"><div class="sar e-grafik">
+    <header><h2 data-b><span data-en="Room">Oda</span> <em data-en="by room.">oda.</em></h2><p data-en="Live power of every area. Turn a device off in another tab and its bar shrinks here. Tap a room to walk in.">Her alanın anlık gücü. Başka sekmede bir cihazı kapat, çubuk burada kısalsın. Odaya dokun, içeri gir.</p></header>
+    <div class="e-kart"><ul class="cubuklar" id="odalar"></ul></div>
+  </div></section>
+  <section class="bolum"><div class="sar e-grafik">
+    <header><h2 data-b><span data-en="Twelve months,">On iki ay,</span> <em data-en="three sources.">üç kaynak.</em></h2><p data-en="Sample data: a 5.2 kW rooftop array, a 10 kWh battery and a tariff of 3.10 ₺ per kWh.">Örnek veri: 5,2 kW çatı paneli, 10 kWh pil ve kilovatsaati 3,10 ₺ tarifeyle hesaplandı.</p><dl class="e-sayilar" id="yil-sayi"></dl></header>
+    <div class="e-kart" id="yil"></div>
+  </div></section>
+  <section class="bolum" style="background:var(--zemin2)"><div class="sar">
+    <h2 data-b><span data-en="The house decides">Ev kendi</span> <em data-en="by itself.">karar veriyor.</em></h2>
+    <ul class="kurallar" id="kurallar" style="margin-top:clamp(2rem,4vw,4rem)"></ul>
+  </div></section>
+</main>
+<!-- @alt -->
+</body>
+</html>

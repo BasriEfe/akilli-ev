@@ -1,0 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+/* Tema ve dil ilk boyamadan önce uygulanır, beyaz parlama olmaz */
+(function(h){var o=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+h.dataset.tema=o('ozd-gece')==='1'?'gece':'gunduz';h.lang=o('ozd-dil')==='en'?'en':'tr';h.classList.add('js');
+try{if(sessionStorage.getItem('ozd-gecis')==='1')h.classList.add('gecisle')}catch(e){}})(document.documentElement)
+</script>

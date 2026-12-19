@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<!-- @kafa -->
+<title data-en="Rooms and Devices | Özdemir Smart Home">Odalar ve Cihazlar | Özdemir Akıllı Ev</title>
+<meta name="description" content="Dokuz alandaki 81 akıllı cihazı ara, türüne göre süz, buradan aç kapat ya da 3D evin içinde kontrol et." data-en-content="Search the 81 smart devices in nine areas, filter by type, switch them here or control them inside the 3D house.">
+<meta property="og:image" content="/img/kule-gun.webp">
+<script type="module" src="/src/pages/odalar.js"></script>
+</head>
+<body class="odalar-sayfa">
+<!-- @ust -->
+<main id="icerik">
+  <section class="sayfa-ust"><div class="sar">
+    <h1 data-b><span data-en="Nine areas,">Dokuz alan,</span> <em data-en="81 devices.">81 cihaz.</em></h1>
+    <p class="buyuk" data-b data-en="Switch a device right here, or tap its name to stand in front of it in the 3D house.">Cihazı buradan aç kapat ya da adına dokun, 3D evde karşısında dur.</p>
+  </div></section>
+  <div class="suzgec"><div class="sar">
+    <label class="ara"><i data-ikon="ara" data-boy="20"></i><span class="gizli" data-en="Search devices">Cihaz ara</span><input type="search" id="ara" placeholder="Perde, kahve, kamera" data-en-placeholder="Curtain, coffee, lock" autocomplete="off"></label>
+    <div class="cipler" id="turler" role="group" aria-label="Cihaz türü" data-en-aria-label="Device type"></div>
+  </div></div>
+  <p class="gizli" id="sonuc" role="status" aria-live="polite"></p>
+  <div id="odalar"></div>
+  <div class="bos-sonuc sar" id="bos" hidden><p class="buyuk" data-en="No device matches. Try a shorter word.">Eşleşen cihaz yok. Daha kısa bir kelime dene.</p></div>
+</main>
+<!-- @alt -->
+</body>
+</html>

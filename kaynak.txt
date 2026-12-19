@@ -1,0 +1,83 @@
+AKILLI EV - ÖZDEMİR AİLESİ
+Kullanılan dış kaynaklar (isim, bağlantı, lisans)
+====================================================
+
+3D MODELLER
+Poly Haven, hepsi CC0. Boyutları küçültüldü, dokuları WebP yapıldı, geometrileri Draco ile sıkıştırıldı.
+- ClassicNightstand 01 | https://polyhaven.com/a/ClassicNightstand_01 | CC0
+- Ottoman 01 | https://polyhaven.com/a/Ottoman_01 | CC0
+- Bar chair round 01 | https://polyhaven.com/a/bar_chair_round_01 | CC0
+- Brass vase 01 | https://polyhaven.com/a/brass_vase_01 | CC0
+- Brass vase 03 | https://polyhaven.com/a/brass_vase_03 | CC0
+- Carrot cake | https://polyhaven.com/a/carrot_cake | CC0
+- Carved wooden elephant | https://polyhaven.com/a/carved_wooden_elephant | CC0
+- Ceramic vase 01 | https://polyhaven.com/a/ceramic_vase_01 | CC0
+- Ceramic vase 02 | https://polyhaven.com/a/ceramic_vase_02 | CC0
+- Ceramic vase 03 | https://polyhaven.com/a/ceramic_vase_03 | CC0
+- Croissant | https://polyhaven.com/a/croissant | CC0
+- Dining chair 02 | https://polyhaven.com/a/dining_chair_02 | CC0
+- Food apple 01 | https://polyhaven.com/a/food_apple_01 | CC0
+- Food avocado 01 | https://polyhaven.com/a/food_avocado_01 | CC0
+- Horse head | https://polyhaven.com/a/horse_head | CC0
+- Lemon | https://polyhaven.com/a/lemon | CC0
+- Marble bust 01 | https://polyhaven.com/a/marble_bust_01 | CC0
+- Mid century lounge chair | https://polyhaven.com/a/mid_century_lounge_chair | CC0
+- Modern arm chair 01 | https://polyhaven.com/a/modern_arm_chair_01 | CC0
+- Modern ceiling lamp 01 | https://polyhaven.com/a/modern_ceiling_lamp_01 | CC0
+- Modern coffee table 02 | https://polyhaven.com/a/modern_coffee_table_02 | CC0
+- Modern wooden cabinet | https://polyhaven.com/a/modern_wooden_cabinet | CC0
+- Ornate mirror 01 | https://polyhaven.com/a/ornate_mirror_01 | CC0
+- Outdoor table chair set 01 | https://polyhaven.com/a/outdoor_table_chair_set_01 | CC0
+- Planter box 01 | https://polyhaven.com/a/planter_box_01 | CC0
+- Potted plant 01 | https://polyhaven.com/a/potted_plant_01 | CC0
+- Potted plant 02 | https://polyhaven.com/a/potted_plant_02 | CC0
+- Potted plant 04 | https://polyhaven.com/a/potted_plant_04 | CC0
+- Rubber duck toy | https://polyhaven.com/a/rubber_duck_toy | CC0
+- Side table 01 | https://polyhaven.com/a/side_table_01 | CC0
+- Tea set 01 | https://polyhaven.com/a/tea_set_01 | CC0
+- Throw pillows 01 | https://polyhaven.com/a/throw_pillows_01 | CC0
+- Wicker basket 01 | https://polyhaven.com/a/wicker_basket_01 | CC0
+- Wooden bowl 01 | https://polyhaven.com/a/wooden_bowl_01 | CC0
+
+DOKULAR
+Poly Haven, CC0. Mermer, traverten ve sıva dokuları ise bu proje için Photoshop’ta yapıldı.
+- Aerial rocks 02 | https://polyhaven.com/a/aerial_rocks_02 | CC0
+- Black walnut veneer 02 | https://polyhaven.com/a/black_walnut_veneer_02 | CC0
+- Brown leather | https://polyhaven.com/a/brown_leather | CC0
+- Herringbone parquet | https://polyhaven.com/a/herringbone_parquet | CC0
+- Rough linen | https://polyhaven.com/a/rough_linen | CC0
+- Terry cloth | https://polyhaven.com/a/terry_cloth | CC0
+- Velour velvet | https://polyhaven.com/a/velour_velvet | CC0
+
+GÖKYÜZÜ VE IŞIK
+HDRI haritaları, Poly Haven, CC0.
+- Kloofendal 48d partly cloudy puresky | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0
+- Kloppenheim 06 puresky | https://polyhaven.com/a/kloppenheim_06_puresky | CC0
+
+YAZI TİPLERİ
+Google Fonts, SIL Open Font License. Dosyalar Fontsource paketlerinden gelir.
+- Marcellus | https://fonts.google.com/specimen/Marcellus | OFL 1.1
+- Cormorant Garamond | https://fonts.google.com/specimen/Cormorant+Garamond | OFL 1.1
+- Figtree | https://fonts.google.com/specimen/Figtree | OFL 1.1
+
+KÜTÜPHANELER
+Sitenin çalışırken ve geliştirilirken kullandığı paketler.
+- Three.js 0.187.0 | https://threejs.org | MIT
+- GSAP 3.15.1 | https://gsap.com | GSAP Standard
+- Lenis 1.3.32 | https://lenis.darkroom.engineering | MIT
+- Draco (çözücü) | https://github.com/google/draco | Apache 2.0
+- Vite 8.4.4 | https://vite.dev | MIT
+- glTF Transform | https://gltf-transform.dev | MIT
+- Playwright | https://playwright.dev | Apache 2.0
+- sharp | https://sharp.pixelplumbing.com | Apache 2.0
+- Fontsource | https://fontsource.org | MIT
+
+BU PROJE İÇİN YAPILANLAR
+İkonlar, logo, kurşun kalem eskiz, gökdelen, daire ve cihazların çoğu elde yazıldı ya da çizildi. Stok fotoğraf ve hazır ikon paketi yok. Oda ve cihaz görselleri kendi 3D sahnemizden alındı.
+
+LİSANSLAR
+- CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+- SIL OFL 1.1: https://openfontlicense.org
+- MIT: https://opensource.org/license/mit
+- Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+- GSAP Standard License: https://gsap.com/standard-license

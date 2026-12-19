@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<!-- @kafa -->
+<title data-en="Contact | Özdemir Smart Home">İletişim | Özdemir Akıllı Ev</title>
+<meta name="description" content="Özdemir ailesine yaz: ev, cihazlar ya da proje hakkında sorunu formdan gönder." data-en-content="Write to the Özdemir family: send your question about the house, the devices or the project.">
+<meta property="og:image" content="/img/kule-gun.webp">
+<script type="module" src="/src/pages/iletisim.js"></script>
+</head>
+<body class="iletisim-sayfa">
+<!-- @ust -->
+<main id="icerik">
+  <section class="sayfa-ust" style="padding-bottom:var(--ara)"><div class="sar iletisim-ic">
+    <div><h1 data-b><span data-en="Ring">Zili</span> <em data-en="the bell.">çal.</em></h1>
+      <p class="buyuk soluk" style="margin-top:1.4rem" data-b data-en="Ask about the house, a device or how the project was made.">Evi, bir cihazı ya da projenin nasıl yapıldığını sor.</p>
+      <dl class="iletisim-bilgi" data-g><div><dt data-en="Where">Nerede</dt><dd data-en="Konyaaltı, Antalya">Konyaaltı, Antalya</dd></div><div><dt data-en="Floor">Kat</dt><dd>27</dd></div><div><dt data-en="Course">Ders</dt><dd data-en="Web Design Basics, Graphic Animation 1">Web Tasarımının Temelleri, Grafik Animasyon 1</dd></div></dl>
+      <button type="button" class="zil" id="zil"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M30 14h60" stroke="#c79a5e" stroke-width="5" stroke-linecap="round"/><g><path d="M60 14v12" stroke="#8a5426" stroke-width="4"/><circle cx="60" cy="112" r="9" fill="#8a5426"/><path d="M60 24c-24 0-31 20-32 44-.6 15-6 22-12 30h88c-6-8-11.400-15-12-30-1-24-8-44-32-44z" fill="#c79a5e"/><path d="M52 32c-11 5-15 19-16 36-.6 12-3 19-7 25h9c4-8 5-16 6-26 1-15 3-27 8-35z" fill="#e2c08e"/><path d="M20 92h80" stroke="#8a5426" stroke-width="2.500"/></g></svg><span data-en="Press it, it really rings">Bas, gerçekten çalıyor</span></button></div>
+    <form class="form" id="form" novalidate>
+      <div class="alan"><label for="ad" data-en="Your name">Adın</label><input id="ad" name="ad" autocomplete="name" required aria-describedby="ad-h"><p class="hata" id="ad-h"></p></div>
+      <div class="alan"><label for="eposta" data-en="Email">E-posta</label><input id="eposta" name="eposta" type="email" inputmode="email" autocomplete="email" required aria-describedby="eposta-h"><p class="hata" id="eposta-h"></p></div>
+      <div class="alan"><label for="konu" data-en="Topic">Konu</label><select id="konu" name="konu"><option data-en="The house">Ev</option><option data-en="A device">Bir cihaz</option><option data-en="The app">Uygulama</option><option data-en="The project">Proje</option></select></div>
+      <div class="alan"><label for="mesaj" data-en="Message">Mesaj</label><textarea id="mesaj" name="mesaj" maxlength="600" required aria-describedby="mesaj-h"></textarea><p class="hata" id="mesaj-h"></p></div>
+      <div class="form-alt"><button class="dugme" type="submit"><span data-en="Send message">Mesajı gönder</span><i data-ikon="ok"></i></button><small id="sayac">0 / 600</small></div>
+      <div class="basari" id="basari" hidden></div>
+    </form>
+  </div></section>
+</main>
+<!-- @alt -->
+</body>
+</html>
