@@ -9,6 +9,8 @@ const V = (...a) => new THREE.Vector3(...a), P = Math.PI
 const kis = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // Bir odadan görülebilen komşular: gerisi çizilmez
 const KOMSU = { salon: ['mutfak', 'balkon', 'koridor', 'calisma'], mutfak: ['salon', 'balkon', 'koridor'], yatak: ['banyo1', 'koridor'], banyo1: ['yatak'], cocuk: ['koridor', 'yatak'], calisma: ['koridor', 'salon'], banyo2: ['koridor', 'mutfak'], balkon: ['salon', 'mutfak'], koridor: ['salon', 'mutfak', 'calisma', 'banyo2', 'yatak', 'cocuk'] }
+const SINIR = .28 // daire hazır olana kadar kamera kulenin yanında bekler
+const nefes = () => new Promise(r => setTimeout(r))
 export class Ev {
   constructor(tuval, { kus = false } = {}) {
     this.tuval = tuval; this.sadeceKus = kus; this.p = kus ? 1 : 0; this.ph = this.p; this.oda = null; this.gecisK = null; this.fareX = 0; this.fareY = 0; this.zaman = 0; this.calisir = false; this.yavas = false; this.sonraki = []
@@ -16,7 +18,7 @@ export class Ev {
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .82; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false
     this.sahne = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(45, 1, .5, 9000)
     this.dunya = new Dunya(this.sahne, r); this.daire = new Daire(this.sahne)
-    this.kalite = Math.min(devicePixelRatio, mobil ? 1.5 : 2); this.enKalite = this.kalite; this.dtl = []
+    this.kalite = Math.min(devicePixelRatio, 1.5); this.enKalite = this.kalite; this.dtl = []
     this.yaw = this.pitch = this.yawH = this.pitchH = 0; this.goz = V(); this.gozH = V(); this.vur = new THREE.Raycaster(); this.vur.layers.set(1); this.vurK = new THREE.Raycaster()
     this.dunya.ayarla({ gece: genel.gece, hava: genel.hava }, true); dinle(t => { if (t === 'genel') this.dunya.ayarla({ gece: genel.gece, hava: genel.hava }); this.kirli = true })
     new ResizeObserver(() => this.boyut()).observe(tuval.parentElement); this.boyut()
@@ -34,52 +36,65 @@ export class Ev {
     this.yol = new THREE.CatmullRomCurve3([V(34 * g, -71, 182 * g), V(22 * g, -58, 138 * g), V(-38, -30, 96 * g), V(-52, -8, 52), V(-24, 6, 37), V(14, 13, 34), k.clone().lerp(V(8, 20, 24), .45), k.clone()], false, 'centripetal')
     this.bak = new THREE.CatmullRomCurve3([V(0, -24, 0), V(0, -22, 0), V(0, -12, 0), V(0, -2, 0), V(0, 1.2, 0), V(0, 1, 0), this.kusBak.clone().lerp(V(0, 1, 0), .4), this.kusBak.clone()], false, 'centripetal')
   }
-  async yukle(ilerle) {
-    let oda = 0, dos = 0, en = 0; const bil = () => { const v = Math.min(.96, oda * .55 + dos * .41); if (v > en) ilerle?.(en = v) }
-    yonetici.onProgress = (_, a, b) => { dos = b > 20 ? a / b : 0; bil() }
-    await Promise.all([this.dunya.hazir, this.daire.kur(v => { oda = v; bil() })]); this.dunya.isikla(); this.dunya.yonle()
-    // Dokular ekran kartına karelere bölünerek gider; yükleme ekranı donmaz
+  async yukle(ilerle) { let a = 0, b = 0; const bil = () => ilerle?.(a * .3 + b * .7); await this.yukleDis(q => { a = q; bil() }); await this.yukleIc(q => { b = q; bil() }) }
+  async isit() { // dokular ekran kartına karelere bölünerek gider, ekran donmaz
     const doku = new Set(); this.sahne.traverse(n => { for (const m of [].concat(n.material || [])) { for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) doku.add(v); for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture && u.value.image && !u.value.isRenderTargetTexture) doku.add(u.value) } })
-    let t0 = performance.now(); for (const t of doku) { this.cizici.initTexture(t); if (performance.now() - t0 > 10) { await new Promise(r => setTimeout(r)); t0 = performance.now() } }
-    // Tüm shader'ları önceden derle: kaydırırken takılma olmaz
-    const eski = this.ph; for (const q of this.sadeceKus ? [1] : [0, .5, 1]) { this.ph = this.p = q; this.gorunum(); this.poz(0); await this.cizici.compileAsync(this.sahne, this.kam); this.ciz(); await new Promise(r => setTimeout(r)) }
-    this.ph = this.p = eski; this.gorunum(true); for (let i = 0; i < 60; i++) this.daire.guncelle(.05, i * .05); this.poz(0); this.ciz(); ilerle?.(1); this.hazir = true; this.ekranda ??= true; this.ayar()
+    let t0 = performance.now(); for (const t of doku) { if (this.gonderilen?.has(t)) continue; (this.gonderilen ??= new Set()).add(t); this.cizici.initTexture(t); if (performance.now() - t0 > 8) { await nefes(); t0 = performance.now() } }
+  }
+  // Shader'ları arka planda derler; görünen kare bu sırada değişmez
+  async derle(q) { const e = [this.ph, this.p]; this.ph = this.p = q; this.gorunum(true); const is = this.cizici.compileAsync(this.sahne, this.kam); [this.ph, this.p] = e; this.gorunum(true); await is; await nefes() }
+  // 1. aşama: kule, şehir ve deniz. Sayfa bununla açılır
+  async yukleDis(ilerle) {
+    let en = 0; yonetici.onProgress = (_, a, b) => { const v = a / Math.max(b, 6) * .9; if (v > en) ilerle?.(en = v) }
+    const bitti = new Promise(r => (yonetici.onLoad = r)); await Promise.all([this.dunya.hazir, bitti]); yonetici.onLoad = yonetici.onProgress = undefined
+    this.dunya.isikla(); this.dunya.yonle(); await this.isit(); await this.derle(0); this.ph = this.p; if (!this.sadeceKus) { this.ph = Math.min(this.ph, SINIR); this.gorunum(true); this.poz(0); this.ciz() }
+    this.hazir = true; this.ekranda ??= true; this.ayar(); ilerle?.(1)
+  }
+  // 2. aşama: daire. Modeller hemen iner, odalar "bekle" bitince arka planda kurulur
+  async yukleIc(ilerle, bekle) {
+    let en = 0; const bil = v => { if (v > en) { this.icOran = en = v; ilerle?.(v) } }
+    await this.daire.indir(q => bil(q * .6)); await bekle; await this.daire.kur(v => bil(.6 + v * .3)); await this.isit(); bil(.93)
+    for (let i = 0; i < 60; i++) this.daire.guncelle(.05, i * .05)
+    this.icHazir = true; for (const q of this.sadeceKus ? [1] : [.5, 1]) { await this.derle(q); bil(q === 1 ? .99 : .96) }
+    this.dtl = []; this.gorunum(true); bil(1); if (!this.calisir) { this.poz(0); this.ciz() }
   }
   ayar() { const c = this.hazir && this.ekranda && !document.hidden && !this.durdur; if (c === this.calisir) return; this.calisir = c; this.son = 0; if (c) this.cizici.setAnimationLoop(t => this.kare(t)); else this.cizici.setAnimationLoop(null) }
   kare(t) {
-    if (this.yavas && t - this.son < 110) return // cihaz ekranı açıkken arka plan ağır ağır yenilenir
+    // Cihaz ekranı açıkken arka plan ağır ağır yenilenir. Kuş bakışında kimse bir şeye dokunmuyorsa saniyede 20 kare yeter
+    const durgun = !this.oda && !this.gecisK && this.ph > .985 && Math.abs(this.p - this.ph) < .001 && !this.vurguOda && !this.vurguSonuyor && this.dunya.evre === this.dunya.hedef.gece
+    if (t - this.son < (this.yavas ? 110 : durgun ? 46 : 0)) return
     const ham = this.son ? t - this.son : 16; this.son = t; const dt = Math.min(.05, ham / 1000); this.zaman += dt
-    if (!this.yavas && !this.donuk) this.uyarla(ham)
+    if (!this.yavas && !this.donuk && !durgun) this.uyarla(ham)
     this.poz(dt); this.gorunum(); this.dunya.guncelle(dt, this.kam)
     const ic = this.daire.kok.visible; if (ic) this.daire.guncelle(dt, this.zaman, this.oda && !this.gecisK ? o => this.gorur.has(o) : undefined)
-    if (ic && !this.oda) for (const o in this.daire.vurgu) { const u = this.daire.vurgu[o].material.uniforms.g, h = this.vurguOda === o ? 1 : 0; u.value += (h - u.value) * (1 - Math.exp(-9 * dt)); this.daire.vurgu[o].visible = u.value > .01 }
+    if (ic && !this.oda) this.vurguSonuyor = false, Object.keys(this.daire.vurgu || {}).forEach(o => { const u = this.daire.vurgu[o].material.uniforms.g, h = this.vurguOda === o ? 1 : 0; u.value += (h - u.value) * (1 - Math.exp(-9 * dt)); this.daire.vurgu[o].visible = u.value > .01; if (u.value > .01) this.vurguSonuyor = true })
     this.ciz(); for (const f of this.sonraki) f(dt, this.zaman)
   }
   ciz() {
-    if (this.daire.golgeKirli || this.dunya.degisti || this.kirli) { this.gs = (this.gs || 0) + 1; if (this.gs % 2 || this.kirli) { this.cizici.shadowMap.needsUpdate = true; this.daire.golgeKirli = this.dunya.degisti = this.kirli = false } }
+    if (this.daire.golgeKirli || this.dunya.degisti || this.kirli) { const t = performance.now(); if (this.kirli || t - (this.gs || 0) > (this.oda ? 70 : 260)) { this.gs = t; this.cizici.shadowMap.needsUpdate = true; this.daire.golgeKirli = this.dunya.degisti = this.kirli = false } }
     this.cizici.render(this.sahne, this.kam)
   }
   // Uyarlanır kalite: kare süresi uzarsa çözünürlük kademeli düşer
-  uyarla(ms) { if (ms > 250) return; this.dtl.push(ms); if (this.dtl.length < 45) return; const s = [...this.dtl].sort((a, b) => a - b)[22]; this.dtl = []; const en = mobil ? .8 : .85; if (s > 21 && this.kalite > en) { this.kalite = Math.max(en, this.kalite * .84); this.iyi = 0; this.boyut() } else if (s < 12 && this.kalite < this.enKalite && (this.iyi = (this.iyi || 0) + 1) > 8) { this.kalite = Math.min(this.enKalite, this.kalite * 1.12); this.iyi = 0; this.boyut() } }
+  uyarla(ms) { if (ms > 250) return; this.dtl.push(ms); if (this.dtl.length < 24) return; const s = [...this.dtl].sort((a, b) => a - b)[12]; this.dtl = []; const en = mobil ? .8 : .85; if (s > 21 && this.kalite > en) { this.kalite = Math.max(en, this.kalite * .8); this.iyi = 0; this.boyut() } else if (s < 12 && this.kalite < this.enKalite && (this.iyi = (this.iyi || 0) + 1) > 16) { this.kalite = Math.min(this.enKalite, this.kalite * 1.12); this.iyi = 0; this.boyut() } }
   gorunum(zorla) {
-    const p = this.ph, d = this.daire, w = this.dunya, icte = this.oda && this.kam.position.y < 2.98, yakin = p > .3
+    const p = this.ph, d = this.daire, w = this.dunya, icte = this.oda && this.kam.position.y < 2.98, yakin = p > .3 && !!this.icHazir
     const imza = [yakin, p > .985, p > .83, icte, this.oda, !!this.gecisK].join(); U.uSil.value = kis(.64, .86, p)
     const ki = w.katIsik; ki.visible = p < .43; ki.material.transparent = true; ki.material.opacity = 1 - kis(.31, .43, p)
     if (imza === this.imza && !zorla) return; this.imza = imza
-    d.kok.visible = yakin; for (const i in d.isik) d.isik[i].visible = yakin; w.ustKat.visible = p < .87 || false; d.tavan.visible = p < .83 || icte; d.cati.visible = !!icte
+    d.kok.visible = yakin; for (const i in d.isik) d.isik[i].visible = yakin; w.ustKat.visible = p < .87 || false; if (d.tavan) { d.tavan.visible = p < .83 || icte; d.cati.visible = !!icte } w.uzak.forEach(n => { n.visible = p < .985 || icte })
     const tip = p > .6 ? 'ic' : 'dis'; if (w.golgeTip !== tip) w.golgeAlani(tip)
     this.gorur = new Set(this.oda && icte && !this.gecisK ? [this.oda, ...KOMSU[this.oda]] : Object.keys(ODALAR)); for (const o in d.odaKok || {}) d.odaKok[o].visible = this.gorur.has(o)
     if (this.oda) for (const o in d.vurgu) d.vurgu[o].visible = false; this.kirli = true
   }
   poz(dt) {
-    const k = this.kam; this.ph += (this.p - this.ph) * (dt ? 1 - Math.exp(-4.2 * dt) : 1); if (Math.abs(this.p - this.ph) < .0003) this.ph = this.p
+    const k = this.kam; const hd = this.icHazir ? this.p : Math.min(this.p, SINIR); this.ph += (hd - this.ph) * (dt ? 1 - Math.exp(-4.2 * dt) : 1); if (Math.abs(hd - this.ph) < .0003) this.ph = hd
     let fov, yakin = .5
     if (this.oda && !this.gecisK) {
       const h = 1 - Math.exp(-9 * dt); this.jiro?.(); this.yaw += (this.yawH - this.yaw) * h; this.pitch += (this.pitchH - this.pitch) * h; this.goz.lerp(this.gozH, 1 - Math.exp(-3.2 * dt))
       k.position.copy(this.goz); k.position.y += Math.sin(this.zaman * 1.1) * .006; k.quaternion.setFromEuler(new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ')); fov = this.icFov(); yakin = .05
     } else {
       const t = Math.min(1, this.ph / .88), u = t < .5 ? t : t, q = this.yol.getPoint(u), b = this.bak.getPoint(u), g = 1 - this.ph
-      if (this.ph < .3) { const s = Math.sin(this.zaman * .22) * 1.6 * g; q.x += s + this.fareX * 3 * g; q.y += Math.cos(this.zaman * .17) * .8 * g - this.fareY * 2 * g } else if (!this.oda) { const a = this.ph > .85 ? .9 : .4; q.x += this.fareX * a; q.z += this.fareY * a }
+      if (this.ph < .3) { const s = Math.sin(this.zaman * .22) * 1.6 * g; q.x += s + this.fareX * 3 * g; q.y += Math.cos(this.zaman * .17) * .8 * g - this.fareY * 2 * g } else if (!this.oda) { const a = .4 * (1 - kis(.7, .95, this.ph)); q.x += this.fareX * a; q.z += this.fareY * a }
       const m = new THREE.Matrix4().lookAt(q, b, this.dik ? V(-kis(.55, .85, this.ph), 1 - kis(.55, .85, this.ph) + .0001, 0).normalize() : V(0, 1, 0)); this.kq = new THREE.Quaternion().setFromRotationMatrix(m); this.kp = q; fov = THREE.MathUtils.lerp(47, 36, kis(.1, .85, this.ph)); yakin = this.ph > .4 ? .6 : 1
       if (!this.gecisK) { k.position.copy(q); k.quaternion.copy(this.kq) } else {
         const e = this.gecisK.k, hp = this.gozH, a = this.kp.clone().lerp(hp, kis(0, 1, e)); a.y = THREE.MathUtils.lerp(this.kp.y, hp.y, 1 - Math.pow(1 - kis(0, .97, e), 1.7)); const he = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitchH, this.yawH, 0, 'YXZ'))

@@ -1,6 +1,6 @@
-# Akıllı Ev: Özdemir Ailesi
+# Akıllı Ev
 
-Antalya'da 27. kattaki bir evin 3D gezilebilen, çok sayfalı sitesi ve mobil uygulaması.
+Antalya'da 27. kattaki bir evin akıllı ev uygulaması ve 3D gezilebilen, çok sayfalı tanıtım sitesi.
 Web Tasarımının Temelleri ve Grafik Animasyon 1 derslerinin ortak final projesi.
 
 Canlı site: https://basriefe.github.io/akilli-ev/
@@ -27,11 +27,12 @@ npm run preview   # dist/ klasörünü yerelde açar
 
 | Dosya | İçerik |
 |---|---|
-| `index.html` | Kurşun kalem çizimden gerçek sahneye giriş, kaydırmalı kamera, kuş bakışı, 9 alan, cihaz ekranları |
-| `odalar.html` | 81 cihaz: arama, süzme, aç/kapat, 3D'de aç |
-| `uygulama.html` | Çalışan mobil uygulama (telefonda tam ekran, bilgisayarda iPhone çerçevesinde) |
+| `index.html` | Kurşun kalem çizimden gerçek sahneye giriş, kaydırmalı kamera, kuş bakışı, 9 alan, uygulama tanıtımı |
+| `odalar.html` | 54 cihaz: arama, süzme, aç/kapat, 3D'de aç |
+| `uygulama.html` | Uygulamanın tanıtımı, QR kod ve kurulum adımları |
+| `app.html` | Uygulamanın kendisi: tam ekran açılır, telefona ve bilgisayara kurulur, çevrimdışı çalışır |
 | `enerji.html` | Canlı güç, kaynak grafikleri, sahne modları, otomasyon kuralları |
-| `hakkimizda.html` | Aile, zaman çizgisi, Photoshop tasarım süreci |
+| `hakkimizda.html` | Photoshop tasarım süreci |
 | `iletisim.html` | Doğrulamalı form |
 | `kaynaklar.html` | Dış kaynaklar ve lisanslar (`kaynak.txt` ile aynı liste) |
 

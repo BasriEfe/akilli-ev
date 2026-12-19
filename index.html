@@ -2,9 +2,11 @@
 <html lang="tr">
 <head>
 <!-- @kafa -->
-<title data-en="Özdemir Smart Home | Walk through a home on the 27th floor">Özdemir Akıllı Ev | 27. kattaki evin içinde gez</title>
-<meta name="description" content="Özdemir ailesinin Antalya'daki akıllı evini 3D gez: dokuz alan, 81 cihaz. Işığı, perdeyi, kahveyi ve dolabı sitenin içinden yönet." data-en-content="Walk through the Özdemir family's smart home in Antalya in 3D: nine areas, 81 devices. Control the lights, curtains, coffee and wardrobe right from the site.">
+<title data-en="Smart Home | One app for the whole house">Akıllı Ev | Bütün ev tek uygulamada</title>
+<meta name="description" content="Işık, iklim, güvenlik ve enerjiyi tek uygulamadan yönet. Evi 3D gez, 54 cihazı dene, uygulamayı telefonuna kur." data-en-content="Control lights, climate, security and energy from one app. Walk the house in 3D, try 54 devices and install the app on your phone.">
 <meta property="og:image" content="/img/kule-gun.webp">
+<script>/* İlk girişte ekran ilk andan beyaz başlar */
+(function(h){try{if(!sessionStorage.getItem('ozd-giris')&&!/oda=|cihaz=/.test(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('beyaz-giris')}catch(e){}})(document.documentElement)</script>
 <script type="module" src="/src/pages/index.js"></script>
 </head>
 <body class="ana">
@@ -12,16 +14,22 @@
 <main id="icerik">
   <section class="deneyim" id="deneyim" aria-label="Evin 3D gezisi" data-en-aria-label="3D tour of the house">
     <div class="sahne" id="sahne">
-      <canvas id="ev" aria-label="Deniz ve dağların önünde yükselen kule ve Özdemir ailesinin dairesi" data-en-aria-label="A tower rising in front of the sea and mountains, and the Özdemir family's flat" role="img"></canvas>
+      <canvas id="ev" aria-label="Deniz ve dağların önünde yükselen kule ve içindeki akıllı ev" data-en-aria-label="A tower rising in front of the sea and mountains, with the smart home inside" role="img"></canvas>
       <img class="yedek" id="yedek" src="/img/kule-gun.webp" alt="" hidden loading="lazy">
       <h1 class="dev"><span class="dev-1" data-en="Home">Geleceğin</span> <span class="dev-2"><em data-en="Reimagined">Evi</em></span></h1>
+      <div class="acilis" id="acilis">
+        <div class="dugmeler"><a class="dugme acik" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a><button class="dugme cam-dugme" id="btn-gez" type="button"><i data-ikon="kus"></i><span data-en="Tour the house">Evi 3D gez</span></button></div>
+      </div>
       <div class="altyazi" aria-live="off">
-        <p data-a=".13,.27" data-en="Antalya, Konyaaltı. <em>Forty floors, one sea.</em>">Antalya, Konyaaltı. <em>Kırk kat, tek deniz.</em></p>
-        <p data-a=".31,.45" data-en="The lit floor is the 27th. <em>The Özdemir family lives here.</em>">Işığı yanan yer 27.&nbsp;kat. <em>Özdemir ailesi burada oturuyor.</em></p>
-        <p data-a=".5,.64" data-en="Travertine, arches, walnut. <em>Let us lift the roof.</em>">Traverten, kemer, ceviz. <em>Şimdi çatıyı kaldıralım.</em></p>
+        <p data-a=".2,.42" data-en="9 areas, 54 smart devices.">9 alan, 54 akıllı cihaz.</p>
       </div>
       <p class="kaydir-ipucu" id="ipucu"><i></i><span data-en="Scroll down">Aşağı kaydır</span></p>
       <div class="etiketler" id="etiketler" role="group" aria-label="Odalar" data-en-aria-label="Rooms"></div>
+      <div class="kus-cubuk" id="kus-cubuk">
+        <p><i data-ikon="dokun"></i><span data-en="Pick a room to walk in">İçeri girmek için bir oda seç</span></p>
+        <button class="dugme acik" id="btn-devam" type="button"><span data-en="Continue">Devam et</span><i data-ikon="asagi"></i></button>
+      </div>
+      <p class="ic-yukle" id="ic-yukle" role="status"><i></i><span></span></p>
       <p class="oda-baslik" id="oda-baslik" aria-live="polite"></p>
       <div class="noktalar" id="noktalar"></div>
       <div class="hud" id="hud" hidden>
@@ -35,29 +43,29 @@
     </div>
   </section>
 
-  <section class="bolum giris">
-    <div class="sar">
-      <h2 class="buyuk-metin" data-b="kaydir" data-en="The Özdemir family lives on the 27th floor. The curtains open with the sun, <em>coffee is ready at 7:15,</em> a dirty shirt finds its own way to the basket. All 81 devices in nine areas <em>speak one language.</em>">Özdemir ailesi 27. katta oturuyor. Perdeler güneşle açılıyor, <em>kahve 07.15'te hazır,</em> kirli gömlek sepete kendi gidiyor. Dokuz alandaki 81 cihaz <em>aynı dili konuşuyor.</em></h2>
-      <dl class="canli" id="canli" data-g></dl>
-      <div class="dugmeler" data-g><a class="dugme" href="./odalar.html"><span data-en="See all devices">Bütün cihazları gör</span><i data-ikon="ok"></i></a><button class="dugme cizgili" type="button" id="btn-tekrar"><span data-en="Watch the intro again">Girişi tekrar izle</span></button></div>
+  <section class="bolum telefon-bolum" id="uygulama">
+    <div class="sar telefon-ic">
+      <div class="telefon-gorsel"><img src="/photoshop/mockup-uygulama.webp" width="1600" height="1500" loading="lazy" alt="Akıllı Ev uygulamasının üç telefondaki ekranları" data-en-alt="Screens of the Smart Home app on three phones"></div>
+      <div>
+        <h2 data-b><span data-en="Smart Home">Akıllı Ev</span> <em data-en="app">uygulaması</em></h2>
+        <p class="buyuk soluk" data-b data-en="Control every device, watch the cameras and follow the energy use from your phone. It installs on iPhone, Android and computers.">Bütün cihazları telefonundan yönet, kameraları izle, enerji kullanımını takip et. iPhone, Android ve bilgisayara kurulur.</p>
+        <div class="dugmeler" data-g><a class="dugme" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a><a class="dugme cizgili" href="./uygulama.html#kur"><i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></a></div>
+      </div>
     </div>
   </section>
 
   <section class="bolum sahneler">
     <div class="sar">
-      <h2 data-b><span data-en="One word,">Tek kelime,</span> <em data-en="the whole house.">bütün ev.</em></h2>
+      <h2 data-b><span data-en="Scenes">Sahneler</span></h2>
       <div class="mod-izgara"><ul class="mod-liste" id="mod-liste"></ul><div class="mod-gorsel" aria-hidden="true" id="mod-gorsel"></div></div>
     </div>
   </section>
 
-  <section class="bolum telefon-bolum">
-    <div class="sar telefon-ic">
-      <div class="telefon-gorsel"><img src="/photoshop/mockup-uygulama.webp" width="1600" height="1500" loading="lazy" alt="Özdemir Akıllı Ev uygulamasının üç telefondaki ekranları" data-en-alt="Screens of the Özdemir Smart Home app on three phones"></div>
-      <div>
-        <h2 data-b><span data-en="The same house">Aynı ev</span> <em data-en="in your pocket.">cebinde.</em></h2>
-        <p class="buyuk soluk" data-b data-en="The app and the 3D house share one memory. Dim a lamp on the phone and the lamp in the living room dims too, even in another tab.">Uygulama ve 3D ev aynı hafızayı kullanır. Telefonda lambayı kıs, salondaki lamba da kısılır; başka sekmede açık olsa bile.</p>
-        <div class="dugmeler" data-g><a class="dugme" href="./uygulama.html"><span data-en="Open the app">Uygulamayı aç</span><i data-ikon="ok"></i></a></div>
-      </div>
+  <section class="bolum giris">
+    <div class="sar">
+      <h2 data-b><span data-en="The house">Evin</span> <em data-en="right now">şu anki durumu</em></h2>
+      <dl class="canli" id="canli" data-g></dl>
+      <div class="dugmeler" data-g><a class="dugme" href="./odalar.html"><span data-en="See all devices">Bütün cihazları gör</span><i data-ikon="ok"></i></a><button class="dugme cizgili" type="button" id="btn-tekrar"><span data-en="Watch the intro again">Girişi tekrar izle</span></button></div>
     </div>
   </section>
 </main>

@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { ac } from './cek.mjs'
 const K = 'public/img'; mkdirSync(K + '/cihaz', { recursive: true })
 const { t, s, hata } = await ac({ w: 1200, h: 900 }), ne = process.argv[2] || 'hepsi'
-await s.goto('http://localhost:5173/#oda=salon'); await s.waitForFunction('window.ev?.hazir&&ev.oda&&!ev.gecisK', null, { timeout: 90000 })
+await s.goto('http://localhost:5173/#oda=salon'); await s.waitForFunction('window.ev?.icHazir&&ev.oda&&!ev.gecisK', null, { timeout: 90000 })
 await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(canvas){display:none!important}' })
 const bek = n => s.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i > n ? r() : requestAnimationFrame(f)); f() }), n)
 const kaydet = async (ad, g = 1200, q = 80) => sharp(await s.screenshot()).resize(g).webp({ quality: q }).toFile(`${K}/${ad}.webp`)

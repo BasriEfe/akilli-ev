@@ -1,8 +1,9 @@
-// Özdemir dairesi: duvarlar, kemerler, zeminler, mobilyalar, cihazlar ve oda ışıkları
-import { THREE, M, G, DG, B, S, K, H, L, X, D2, Boru, mk, model, birlestir, ISIKLAR, tuval, isikli, yaklas, mobil, kemerSekli } from './lib3.js'
+// Daire: duvarlar, kemerler, zeminler, mobilyalar, cihazlar ve oda ışıkları
+import { modelYukle, THREE, M, G, DG, B, S, K, H, L, X, D2, Boru, mk, model, birlestir, ISIKLAR, tuval, isikli, yaklas, mobil, kemerSekli } from './lib3.js'
 import { YAPI } from './esyalar.js'
-import { CIHAZLAR, ODALAR } from '../core/devices.js'
+import { ESYALAR, CIHAZ, ODALAR } from '../core/devices.js'
 import { durum, genel } from '../core/store.js'
+const MODELLER = ['ClassicNightstand_01', 'Ottoman_01', 'bar_chair_round_01', 'brass_vase_01', 'brass_vase_03', 'carrot_cake', 'carved_wooden_elephant', 'ceramic_vase_01', 'ceramic_vase_02', 'ceramic_vase_03', 'croissant', 'dining_chair_02', 'food_apple_01', 'food_avocado_01', 'horse_head', 'lemon', 'marble_bust_01', 'mid_century_lounge_chair', 'modern_arm_chair_01', 'modern_ceiling_lamp_01', 'modern_coffee_table_02', 'modern_wooden_cabinet', 'ornate_mirror_01', 'outdoor_table_chair_set_01', 'planter_box_01', 'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'rubber_duck_toy', 'side_table_01', 'tea_set_01', 'throw_pillows_01', 'wicker_basket_01', 'wooden_bowl_01']
 const P = Math.PI, SAG = P / 2, SOL = -P / 2, YUK = 3
 const nefes = () => new Promise(r => setTimeout(r, 0))
 // Duvar: yerden başlayan kemerli geçişler ve denizlikli kemerli pencereler
@@ -87,17 +88,19 @@ export class Daire {
   }
   async odaKur(o) {
     const u = G(this.kok); u.userData.oda = o
-    for (const c of CIHAZLAR.filter(c => c.oda === o)) {
+    for (const c of ESYALAR.filter(c => c.oda === o)) {
       const y = YAPI[c.yapi](c), g = G(u, c.yer, c.don); g.add(y.g); this.cihaz[c.id] = { c, g, ...y }
       if (y.askilar) y.askilar.forEach(a => a.a.traverse(n => { n.userData.kiyafet = a.a.userData.kiyafet }))
     }
-    await Promise.all(this.mobilya[o](u).filter(p => p?.then)); await Promise.all(CIHAZLAR.filter(c => c.oda === o && this.cihaz[c.id].y).map(c => this.cihaz[c.id].y))
+    await Promise.all(this.mobilya[o](u).filter(p => p?.then)); await Promise.all(ESYALAR.filter(c => c.oda === o && this.cihaz[c.id].y).map(c => this.cihaz[c.id].y))
     // Temas gölgesi niteliğinde sabit parçaları birleştir; cihazlar kendi içinde birleşir
-    for (const c of CIHAZLAR.filter(c => c.oda === o)) { const d = this.cihaz[c.id]; birlestir(d.g); d.g.userData.dyn = true; d.g.updateWorldMatrix(true, true); const k = new THREE.Box3().setFromObject(d.g), b = k.getSize(new THREE.Vector3()), m = k.getCenter(new THREE.Vector3()), enaz = .22
+    for (const c of ESYALAR.filter(c => c.oda === o)) { const d = this.cihaz[c.id]; birlestir(d.g); d.g.userData.dyn = true; d.g.updateWorldMatrix(true, true); const k = new THREE.Box3().setFromObject(d.g), b = k.getSize(new THREE.Vector3()), m = k.getCenter(new THREE.Vector3()), enaz = .22
       if (c.yapi === 'perde') b.set(b.x, b.y, .2); if (c.id === 'oyuncak') { m.set(c.yer[0], .25, c.yer[2]); b.set(.9, .6, .6) } if (c.yapi === 'robot') { b.y = .3 } if (c.yapi === 'dus') b.x = 1.2
-      const v = new THREE.Mesh(new THREE.BoxGeometry(Math.max(b.x, enaz), Math.max(b.y, enaz), Math.max(b.z, enaz)), gorunmez); v.position.copy(m); v.userData.cihaz = c.id; v.userData.oda = o; this.kok.add(v); v.layers.set(1); this.vurucu.push(v); d.kutu = k; d.merkez = m; d.boyut = b }
+      const v = new THREE.Mesh(new THREE.BoxGeometry(Math.max(b.x, enaz), Math.max(b.y, enaz), Math.max(b.z, enaz)), gorunmez); v.position.copy(m); v.userData.cihaz = c.id; v.userData.oda = o; if (CIHAZ[c.id]) { this.kok.add(v); v.layers.set(1); this.vurucu.push(v) } d.kutu = k; d.merkez = m; d.boyut = b }
     birlestir(u); this.odaKok ??= {}; this.odaKok[o] = u; this.hazirOda.add(o); this.golgeKirli = true
   }
+  // Modeller önceden iner, odalar sonra kurulur
+  async indir(ilerle) { const l = [...MODELLER]; let n = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (l.length) { await modelYukle(l.shift()).catch(() => {}); ilerle?.(++n / MODELLER.length) } })) }
   // Sırayla kurar ki ana iş parçacığı uzun süre kilitlenmesin
   kur(ilerle) { return (this.sozu ??= (async () => { this.mimari(); await nefes(); const l = Object.keys(ODALAR); for (const o of l) { await this.odaKur(o); ilerle?.(this.hazirOda.size / l.length); await nefes() } this.kok.visible = true })()) }
   guncelle(dt, t, gor) {

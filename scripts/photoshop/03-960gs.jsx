@@ -25,8 +25,8 @@ $.evalFile(ROOT + '/scripts/photoshop/lib.jsx');
     var s = resim(K + gorsel, 'Kule Sahnesi (Akilli Nesne)', kh, x, y, w, h); s.grouped = true;
     var kar = dik(d, x, y, w, tip == 'masa' ? 84 : 70, '0E1A2B', 'Menu Karartmasi', kh); kar.opacity = 42; kar.grouped = true;
     var sol = tip == 'masa' ? 250 : x + (tip == 'tablet' ? 34 : 22), sag = tip == 'masa' ? 1190 : x + w - (tip == 'tablet' ? 34 : 22), my = y + (tip == 'masa' ? 50 : 44);
-    resim(LOGO, 'Logo (Akilli Nesne)', m, sol, my - 26, 36, 36); yazi(d, '\u00D6zdemir', sol + 46, my, 22, 'F3EAD9', BAS, 'Marka Adi', m);
-    if (tip == 'masa') { var mg = grup(m, 'Menu Baglantilari'), ml = ['Ev', 'Odalar', 'Uygulama', 'Enerji', 'Ailemiz', '\u0130leti\u015Fim'], mx = [490, 535, 608, 702, 775, 854]; for (var i = 0; i < ml.length; i++) yazi(d, ml[i], mx[i], my - 2, 15, 'F3EAD9', GOV, ml[i], mg); dik(d, 490, my + 6, 18, 2, 'E2C08E', 'Aktif Sayfa', mg); }
+    resim(LOGO, 'Logo (Akilli Nesne)', m, sol, my - 26, 36, 36); yazi(d, 'Ak\u0131ll\u0131 Ev', sol + 46, my, 22, 'F3EAD9', BAS, 'Marka Adi', m);
+    if (tip == 'masa') { var mg = grup(m, 'Menu Baglantilari'), ml = ['Ana Sayfa', 'Uygulama', 'Odalar', 'Enerji', 'Tasar\u0131m', '\u0130leti\u015Fim'], mx = [450, 548, 644, 720, 790, 868]; for (var i = 0; i < ml.length; i++) yazi(d, ml[i], mx[i], my - 2, 15, 'F3EAD9', GOV, ml[i], mg); dik(d, 450, my + 6, 18, 2, 'E2C08E', 'Aktif Sayfa', mg); }
     else { var hg = grup(m, 'Hamburger'); dik(d, sag - 22, my - 14, 22, 2, 'F3EAD9', 'Cizgi 1', hg); dik(d, sag - 22, my - 6, 22, 2, 'F3EAD9', 'Cizgi 2', hg); }
     var tg = grup(m, 'Gece Gunduz Dugmesi'), tx = (tip == 'masa' ? sag : sag - 40) - 52; yuvarlakDik(d, tx, my - 22, 52, 28, 14, '7FB4DD', 'Ray', tg); yuvarlakDik(d, tx + 4, my - 18, 20, 20, 10, 'FFD27A', 'Gunes', tg); yazi(d, 'TR', tx - 34, my - 2, 15, 'E2C08E', GOV, 'Dil', m);
     if (tip == 'masa') { yazi(d, 'Gelece\u011Fin', 250, 470, 88, 'FFFFFF', BAS, 'Baslik Sol', b); yazi(d, 'Evi', 900, 470, 112, 'FFFFFF', ITA, 'Baslik Sag', b); }
@@ -35,7 +35,7 @@ $.evalFile(ROOT + '/scripts/photoshop/lib.jsx');
     var v = [['2.879 W', '\u015Eu an \u00E7ekilen g\u00FC\u00E7'], ['11', 'Yanan \u0131\u015F\u0131k'], ['%85', 'Salon perdesi'], ['Kilitli', 'Kap\u0131']], bx = sol, by = tip == 'masa' ? 740 : y + h - (tip == 'tablet' ? 210 : 226), gen = sag - sol, bh = tip == 'masa' ? 110 : 190;
     var pn = yuvarlakDik(d, bx, by, gen, bh, 18, '0E1A2B', 'Panel', c); pn.opacity = 86;
     for (i = 0; i < 4; i++) { var gx = tip == 'masa' ? bx + 24 + i * 240 : bx + 20 + (i % 2) * gen / 2, gy = tip == 'masa' ? by + 56 : by + 52 + Math.floor(i / 2) * 84, gg = grup(c, v[i][1]); yazi(d, v[i][0], gx, gy, tip == 'mobil' ? 27 : 32, 'F3EAD9', BAS, 'Deger', gg); yazi(d, v[i][1], gx, gy + 26, tip == 'mobil' ? 14 : 15, 'B9BCC6', GOV, 'Etiket', gg); }
-    if (tip == 'masa') { yuvarlakDik(d, 250, 510, 214, 52, 26, 'E2C08E', 'Dugme', a); yazi(d, 'B\u00FCt\u00FCn cihazlar\u0131 g\u00F6r', 274, 542, 17, '0E1A2B', GOV, 'Dugme Yazisi', a); }
+    if (tip == 'masa') { yuvarlakDik(d, 250, 510, 214, 52, 26, 'E2C08E', 'Dugme', a); yazi(d, 'Uygulamay\u0131 a\u00E7', 296, 542, 17, '0E1A2B', GOV, 'Dugme Yazisi', a); }
     return u;
   }
   var mob = yerlesim('Mobil 390', 'mobil', 517, 10, 406, 880, 'sahne-390.png'), tab = yerlesim('Tablet 768', 'tablet', 390, 10, 660, 880, 'sahne-768.png'), mas = yerlesim('Masaustu 960', 'masa', 0, 0, 1440, 900, 'sahne-1440.png');
@@ -51,7 +51,7 @@ $.evalFile(ROOT + '/scripts/photoshop/lib.jsx');
   coklu([cizgi(70, 396, 590, 392, 1.4), cizgi(70, 498, 590, 500, 1.4), cizgi(860, 392, 1050, 392, 1.4), cizgi(860, 500, 1050, 498, 1.4)], '7A7A80', 'Yazi Kilavuzu', ar);
   coklu(kutuCiz(704, 818, 30, 46, 2), N, 'Kaydir Isareti', ar); coklu([cizgi(626, 250, 560, 190, 2), cizgi(560, 190, 420, 190, 2), cizgi(792, 560, 900, 640, 2), cizgi(900, 640, 1040, 640, 2)], 'A5532B', 'Not Cizgileri', ar);
   var ny = grup(e, 'El Yazisi'); yazi(d, 'Gelece\u011Fin', 78, 484, 118, N, EL, 'Baslik Sol', ny); yazi(d, 'Evi', 872, 484, 124, N, EL, 'Baslik Sag', ny);
-  yazi(d, '27. kat, \u00D6zdemirler', 300, 180, 24, 'A5532B', EL, 'Not 27. Kat', ny); yazi(d, 'kayd\u0131r\u0131nca \u00F6ne gelir', 908, 630, 24, 'A5532B', EL, 'Not Kaydirma', ny); yazi(d, '12 kolon, 60 + 20', 1010, 868, 22, '2F62A8', EL, 'Not Izgara', ny);
+  yazi(d, '27. kat', 300, 180, 24, 'A5532B', EL, 'Not 27. Kat', ny); yazi(d, 'kayd\u0131r\u0131nca \u00F6ne gelir', 908, 630, 24, 'A5532B', EL, 'Not Kaydirma', ny); yazi(d, '12 kolon, 60 + 20', 1010, 868, 22, '2F62A8', EL, 'Not Izgara', ny);
 
   // --- 960 ızgara en üstte ---
   var iz = grup(d, '960 Izgara'); for (q = 0; q < 12; q++) dik(d, 250 + q * 80, 0, 60, 900, '2F62A8', 'Kolon ' + (q + 1), iz); iz.opacity = 11;

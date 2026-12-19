@@ -1,4 +1,4 @@
-/* Özdemir Akıllı Ev: ortak tasarım sistemi (önce mobil) */
+/* Akıllı Ev: ortak tasarım sistemi (önce mobil) */
 @import '@fontsource/marcellus/latin.css';
 @import '@fontsource/marcellus/latin-ext.css';
 @import '@fontsource-variable/figtree/wght.css';
@@ -15,7 +15,7 @@
 :root {
   --zemin: #f3ead9; --zemin2: #eadfca; --kart: #fbf6ec; --yazi: #0e1a2b; --soluk: #4f5363; --vurgu: #8a5426; --cizgi: #0e1a2b26;
   --lacivert: #0e1a2b; --lacivert2: #1a2c47; --bronz: #c79a5e; --bronz2: #e2c08e; --ceviz: #4a2c1a; --fildisi: #f3ead9;
-  --dolgu: #0e1a2b; --dolgu-yazi: #f3ead9; --cam: #fbf6ecd9; --golge: 0 18px 50px -18px #2b1a0c59;
+  --dolgu: #0e1a2b; --dolgu-yazi: #f3ead9; --cam: #fbf6ecd9; --cam-a: #fffdf8a6; --cam-b: #fbf6ec73; --cam-isik: #ffffffd9; --cam-kenar: #ffffff73; --golge: 0 18px 50px -18px #2b1a0c59;
   --baslik: 'Marcellus', 'Times New Roman', serif; --italik: 'Cormorant Garamond Variable', Georgia, serif; --govde: 'Figtree Variable', system-ui, sans-serif;
   --kenar: clamp(1.25rem, 5vw, 5rem); --ara: clamp(5rem, 12vw, 11rem); --r: 14px; --r2: 26px;
   --yay: cubic-bezier(.2, .8, .2, 1); --yumusak: cubic-bezier(.65, 0, .25, 1);
@@ -25,9 +25,10 @@
 :root[data-tema='gece'] {
   --zemin: #0b1422; --zemin2: #101d31; --kart: #14233a; --yazi: #f3ead9; --soluk: #b3b6bf; --vurgu: #e2c08e; --cizgi: #f3ead926;
   --dolgu: #e2c08e; --dolgu-yazi: #0e1a2b; --cam: #101d31e0; --golge: 0 18px 50px -18px #000000b3; color-scheme: dark;
+  --cam-a: #2a3d5c80; --cam-b: #14233a73; --cam-isik: #ffffff47; --cam-kenar: #ffffff24;
 }
 *, *::before, *::after { box-sizing: border-box }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--bronz) transparent }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; scrollbar-color: var(--bronz) transparent }
 body { margin: 0; background: var(--zemin); color: var(--yazi); font: 400 1.0625rem/1.65 var(--govde); -webkit-font-smoothing: antialiased; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column }
 main { flex: 1 0 auto }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
@@ -64,6 +65,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; touch-action:
 .dugme { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 52px; padding: .75rem 1.6rem; border-radius: 99px; background: var(--dolgu); color: var(--dolgu-yazi); text-decoration: none; font-weight: 560; line-height: 1.2; position: relative; overflow: hidden; isolation: isolate; transition: transform .35s var(--yay), color .35s }
 .dugme::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bronz); border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform: translateY(102%); transition: transform .5s var(--yay) }
 .dugme .ik { width: 20px; height: 20px; transition: transform .35s var(--yay) }
+.dugme.acik { background: #f7efe1; color: #0e1a2b }
 .dugme.cizgili { background: transparent; color: var(--yazi); box-shadow: inset 0 0 0 1.5px var(--yazi) }
 .dugme:active { transform: scale(.97) }
 .dugme:disabled { opacity: .45; cursor: not-allowed }
@@ -79,11 +81,16 @@ button { cursor: pointer; background: none; border: 0; padding: 0; touch-action:
 .marka-ad { font: 400 1.2rem/1 var(--baslik); display: grid; gap: .1rem }
 .marka-ad i { font: italic 500 1rem/1 var(--italik); opacity: .85 }
 
-/* Üst menü: kaydırınca küçülür */
+/* Üst menü: buzlu cam çubuk. Cam ::before üstünde durur ki içindeki tam ekran menü ekrana göre yerleşsin */
 .ust { position: fixed; inset: 0 0 auto; z-index: 90; transition: transform .6s var(--yay) }
-.ust-ic { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem var(--kenar); transition: padding .5s var(--yay), background-color .5s, margin .5s var(--yay), border-radius .5s, box-shadow .5s }
-.ust.kucuk .ust-ic { margin: .6rem clamp(.6rem, 2vw, 2rem) 0; padding: .4rem .6rem .4rem 1.1rem; background: var(--cam); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-radius: 99px; box-shadow: 0 0 0 1px var(--cizgi), var(--golge) }
-.ust .simge { transition: width .5s var(--yay) } .ust.kucuk .simge { width: 28px }
+.cam, .ust-ic::before, .sekmeler::before { background: linear-gradient(180deg, var(--cam-a), var(--cam-b)); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 1px 0 var(--cam-isik), inset 0 0 0 1px var(--cam-kenar), 0 12px 36px -16px #0b142266 }
+.ust-ic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: max(.7rem, env(safe-area-inset-top)) clamp(.7rem, 2vw, 2rem) 0; padding: .45rem .5rem .45rem 1.1rem; transition: padding .5s var(--yay) }
+.ust-ic::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 99px; transition: opacity .4s }
+.ust.kucuk .ust-ic { padding-block: .25rem }
+.ust .simge { transition: width .5s var(--yay); width: 30px }
+.uyg-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1.05rem 0 .85rem; border-radius: 99px; background: var(--dolgu); color: var(--dolgu-yazi); text-decoration: none; font-weight: 600; font-size: .96rem; white-space: nowrap; margin-left: .3rem; transition: background-color .3s, color .3s, transform .3s var(--yay) }
+.uyg-btn:active { transform: scale(.96) } @media (hover: hover) { .uyg-btn:hover { background: #c79a5e; color: #0e1a2b } }
+.ayarlar { display: flex; align-items: center; gap: .3rem }
 .araclar { display: flex; align-items: center; gap: .3rem }
 .yuvarlak { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: background-color .25s }
 .yuvarlak .ik { width: 22px; height: 22px }
@@ -101,9 +108,10 @@ html[lang='tr'] .dil-btn span:first-child, html[lang='en'] .dil-btn span:last-ch
 .menu a { text-decoration: none; position: relative }
 @media (hover: hover) { .yuvarlak:hover { background: color-mix(in srgb, var(--bronz) 26%, transparent) } }
 @media (max-width: 1099px) {
-  .menu { position: fixed; inset: 0; z-index: -1; background: var(--zemin); display: flex; flex-direction: column; justify-content: center; padding: 6rem var(--kenar) 3rem; gap: .1rem; visibility: hidden; clip-path: ellipse(90% 0% at 50% 0%); transition: clip-path .8s var(--yumusak), visibility 0s .8s; height: 100dvh; overflow: auto }
+  .menu { position: fixed; inset: 0; z-index: -1; background: color-mix(in srgb, var(--zemin) 80%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); display: flex; flex-direction: column; justify-content: center; padding: 6rem var(--kenar) 6.5rem; gap: .1rem; visibility: hidden; clip-path: ellipse(90% 0% at 50% 0%); transition: clip-path .8s var(--yumusak), visibility 0s .8s; height: 100dvh; overflow: auto }
   .menu-acik .menu { visibility: visible; clip-path: ellipse(160% 130% at 50% 0%); transition: clip-path .8s var(--yumusak) }
-  .menu-acik .ust-ic { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none }
+  .menu-acik .ust-ic::before { opacity: 0 }
+  .ayarlar { display: none } .menu-acik .ayarlar { display: flex; position: fixed; left: calc(var(--kenar) - .6rem); bottom: max(1.6rem, env(safe-area-inset-bottom)); animation: bil-gir .6s .35s var(--yay) backwards }
   .menu a { font: 400 clamp(2rem, 9vw, 3.4rem)/1.1 var(--baslik); padding: .55rem 0; opacity: 0; transform: translateY(40px); transition: opacity .5s, transform .7s var(--yay) }
   .menu-acik .menu a { opacity: 1; transform: none; transition-delay: calc(.18s + var(--i, 0) * .05s) }
   .menu a[aria-current] { color: var(--vurgu); font-style: italic; font-family: var(--italik); font-size: clamp(2.3rem, 10vw, 3.8rem) }
@@ -158,6 +166,8 @@ html.iceride .bildirimler { bottom: auto; top: 5rem }
 .as-oneri { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.2rem; padding-inline: 1.2rem } .as-oneri button { white-space: nowrap; min-height: 44px; padding: 0 1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px #e2c08e55; font-size: .95rem }
 .as-form { display: flex; gap: .5rem } .as-form input { flex: 1; min-width: 0; height: 48px; border-radius: 99px; border: 1px solid #f3ead94d; background: #14233a; color: #f3ead9; padding: 0 1.1rem } .as-form input::placeholder { color: #a9afbd } .as-form button { width: 48px; height: 48px; border-radius: 50%; background: #c79a5e; color: #0e1a2b; display: grid; place-items: center; flex: none }
 
+@media (max-width: 899px) { .asistan-btn { width: 50px; height: 50px; transition: transform .45s var(--yay), opacity .3s } .asagi-kayar .asistan-btn:not([aria-expanded='true']) { transform: translateY(90px); opacity: 0; pointer-events: none } }
+
 /* Alt bilgi */
 .alt { background: var(--lacivert); color: var(--fildisi); padding-block: clamp(4rem, 9vw, 8rem) 1.8rem; position: relative; overflow: hidden }
 .alt em { color: #e2c08e } .alt-baslik { font: 400 clamp(2.8rem, 1rem + 8.6vw, 9rem)/.98 var(--baslik); letter-spacing: -.02em; max-width: none }
@@ -169,10 +179,9 @@ html.iceride .bildirimler { bottom: auto; top: 5rem }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important }
   .b-k { opacity: 1 !important; transform: none !important; filter: none !important } .js [data-g] { opacity: 1; transform: none }
 }
-/* Küçük telefon: üst çubuk taşmasın */
-@media (max-width: 479px) { .ust-ic { gap: .4rem } .araclar { gap: 0 } html[lang='tr'] .dil-btn span:first-child, html[lang='en'] .dil-btn span:last-child { display: none } .dil-btn { min-width: 44px; justify-content: center } .dil-btn span { opacity: 1 } .tema-btn { width: 64px } .tema-gok { width: 56px } [data-tema='gece'] .tema-top { transform: translateX(24px) } .ust.kucuk .ust-ic { padding-left: .9rem; padding-right: .3rem } }
-@media (max-width: 359px) { .marka-ad { display: none } }
+@media (max-width: 479px) { .araclar { gap: .1rem } .ust-ic { gap: .4rem; padding-left: .85rem } .marka { gap: .5rem } .marka-ad { font-size: 1.1rem } }
+@media (max-width: 345px) { .marka-ad { display: none } }
 /* Dokunma alanı: kısa adlı bağlantılar da en az 44px */
 .ust a, .alt a { min-width: 44px }
 /* Üst menü alt sayfalarda içerik kolonuyla aynı hizada durur */
-@media (min-width: 97.5rem) { body:not(.ana) .ust-ic { max-width: 97.5rem; margin-inline: auto } body:not(.ana) .ust.kucuk .ust-ic { margin-inline: auto } }
+@media (min-width: 97.5rem) { body:not(.ana) .ust-ic { max-width: 95rem; margin-inline: auto } }

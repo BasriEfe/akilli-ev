@@ -22,12 +22,12 @@ for (const o in ODALAR) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'etiket'; b.onclick = () => odaAc(o); b.onpointerenter = b.onfocus = () => vurgula(o); b.onpointerleave = b.onblur = () => vurgula(null); $('#etiketler').append(b); etiket[o] = b
   const c = document.createElement('button'); c.type = 'button'; c.onclick = () => odaAc(o); $('#hud-oda').append(c); hudOda[o] = c
 }
-const odaYaz = () => { for (const o in ODALAR) { etiket[o].innerHTML = `${ikon(odaIkon(o), 20)}<span>${T(ODALAR[o].ad)}</span>`; hudOda[o].innerHTML = ikon(odaIkon(o), 22) + `<span>${T(ODALAR[o].ad)}</span>` } $('#hud-not').textContent = dokun ? T(['Bakmak için sürükle, cihaza dokun', 'Drag to look, tap a device']) : T(['Bakmak için sürükle, yürümek için WASD, cihaza tıkla', 'Drag to look, WASD to walk, click a device']); noktalariKur() }
+const odaYaz = () => { for (const o in ODALAR) { etiket[o].innerHTML = `${ikon(odaIkon(o), 20)}<span>${T(ODALAR[o].kisa || ODALAR[o].ad)}</span>`; hudOda[o].innerHTML = ikon(odaIkon(o), 22) + `<span>${T(ODALAR[o].ad)}</span>` } $('#hud-not').textContent = dokun ? T(['Bakmak için sürükle, cihaza dokun', 'Drag to look, tap a device']) : T(['Bakmak için sürükle, yürümek için WASD, cihaza tıkla', 'Drag to look, WASD to walk, click a device']); noktalariKur() }
 function vurgula(o) { if (!ev || ev.oda) return; ev.vurguOda = o; for (const i in etiket) etiket[i].classList.toggle('secili', i === o); sahne.style.cursor = o ? 'pointer' : '' }
 // --- Odaya giriş / çıkış ---
 let odada = null
 async function odaAc(o, aninda) {
-  if (!ev || ev.gecisK) return; vurgula(null); const ilk = !odada; odada = o; kok.classList.add('iceride'); lenis?.stop(); document.body.style.overflow = 'hidden'; if (ilk) scrollTo(0, bolum.offsetTop + bolum.offsetHeight - innerHeight); cal('gecis'); noktalariKur(true)
+  if (!ev?.icHazir || ev.gecisK) return; vurgula(null); const ilk = !odada; odada = o; kok.classList.add('iceride'); lenis?.stop(); document.body.style.overflow = 'hidden'; if (ilk) scrollTo(0, bolum.offsetTop + bolum.offsetHeight - innerHeight); cal('gecis'); noktalariKur(true)
   for (const i in hudOda) hudOda[i].setAttribute('aria-pressed', i === o); hudOda[o].scrollIntoView({ block: 'nearest', inline: 'center' })
   const h = new URLSearchParams(location.hash.slice(1)); h.set('oda', o); h.delete('cihaz'); history.replaceState(null, '', '#' + h)
   if (!ilk) { $('#kararma').animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: azHareket ? 1 : 620 }); await new Promise(r => setTimeout(r, azHareket ? 0 : 260)) }
@@ -35,10 +35,14 @@ async function odaAc(o, aninda) {
 }
 async function kus() { if (!odada || ev.gecisK) return; jiroKapat(); $('#hud').hidden = true; noktalariKur(true); cal('gecis'); await ev.kusaDon(); const o = odada; odada = null; kok.classList.remove('iceride'); document.body.style.overflow = ''; lenis?.start(); history.replaceState(null, '', location.pathname); etiket[o].focus({ preventScroll: true }) }
 $('#btn-kus').onclick = kus
+// Görünür yol: tek dokunuşla kuş bakışına, oradan da sitenin devamına
+const kay = (y, s) => lenis ? lenis.scrollTo(y, { duration: s, easing: t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 }) : scrollTo({ top: y })
+$('#btn-gez').onclick = () => kay(bolum.offsetTop + bolum.offsetHeight - innerHeight, 5.5)
+$('#btn-devam').onclick = () => kay(bolum.offsetTop + bolum.offsetHeight - 10, 1.4)
 addEventListener('ozd-oda', e => { if (ekranAcik()) cihazKapat(); konumla(); odaAc(e.detail) })
 // --- Cihaz noktaları: klavyeyle de gezilebilir ---
 let nokta = []
-function noktalariKur(bos) { const k = $('#noktalar'); k.innerHTML = ''; nokta = []; if (bos || !odada || !ev?.hazir) return; for (const c of CIHAZLAR.filter(c => c.oda === odada)) { const d = ev.daire.cihaz[c.id]; if (!d) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'nokta'; b.innerHTML = `<i></i><span>${T(c.ad)}</span>`; b.onclick = () => ac(c.id); k.append(b); nokta.push({ b, d, v: d.merkez.clone(), id: c.id }) } }
+function noktalariKur(bos) { const k = $('#noktalar'); k.innerHTML = ''; nokta = []; if (bos || !odada || !ev?.icHazir) return; for (const c of CIHAZLAR.filter(c => c.oda === odada)) { const d = ev.daire.cihaz[c.id]; if (!d) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'nokta'; b.innerHTML = `<i></i><span>${T(c.ad)}</span>`; b.onclick = () => ac(c.id); k.append(b); nokta.push({ b, d, v: d.merkez.clone(), id: c.id }) } }
 function ac(id, kiyafet) { const d = ev.daire.cihaz[id], q = ev.ekranaYansit(d.merkez), m = ev.kam.position.distanceTo(d.merkez), boy = Math.max(d.boyut.x, d.boyut.y, d.boyut.z) / m / (2 * Math.tan(ev.kam.fov * Math.PI / 360)) * ev.h; ev.yavas = true; jiroKapat(); cihazAc(id, { kaynak: { x: q.x, y: q.y, boy }, kiyafet, kapaninca: () => { ev.yavas = false } }) }
 // --- Kaydırma ---
 const alt = [...document.querySelectorAll('.altyazi p')].map(p => ({ p, a: p.dataset.a.split(',').map(Number) }))
@@ -46,13 +50,13 @@ const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 function oku() {
   const r = bolum.getBoundingClientRect(), h = r.height - innerHeight; ilerleme = Math.min(1, Math.max(0, -r.top / h)); if (ev && !odada) ev.p = ilerleme
   const a = ss(0, .13, ilerleme); sahne.style.setProperty('--ayr', a.toFixed(4)); for (const { p, a: [x, y] } of alt) { const o = ss(x, x + .035, ilerleme) * (1 - ss(y - .03, y, ilerleme)); p.style.opacity = o; p.style.transform = `translateY(${(1 - ss(x, x + .05, ilerleme)) * 40 - ss(y - .04, y, ilerleme) * 40}px)`; p.style.filter = o > .98 ? '' : `blur(${(1 - o) * 8}px)`; p.style.visibility = o < .01 ? 'hidden' : 'visible' }
-  $('#ipucu').classList.toggle('yok', ilerleme > .03); kok.classList.toggle('kusta', ilerleme > .93)
+  $('#ipucu').classList.toggle('yok', ilerleme > .03); $('#ic-yukle')?.classList.toggle('gor', ilerleme > .2); $('#acilis').classList.toggle('kapali', ilerleme > .06); const us = r.bottom - innerHeight; kok.classList.toggle('kusta', ilerleme > .93 && us > -innerHeight * .25); kok.classList.toggle('gecti', r.bottom < innerHeight * .4)
 }
 addEventListener('scroll', oku, { passive: true }); addEventListener('resize', oku)
 const konumla = () => { const y = bolum.offsetTop + bolum.offsetHeight - innerHeight; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); oku(); if (ev) { ev.p = ev.ph = 1 } }
 // Her karede etiket ve nokta konumları
 function kare() {
-  const kusta = ilerleme > .93 && !odada && !ev.gecisK && !ev.oda; $('#etiketler').classList.toggle('var', kusta)
+  const kusta = ilerleme > .93 && ev.ph > .9 && !odada && !ev.gecisK && !ev.oda; $('#etiketler').classList.toggle('var', kusta)
   if (kusta) for (const o in etiket) { const k = ODALAR[o].kutu, q = ev.ekranaYansit(ev.kusBak.clone().set(o === 'koridor' && ev.dik ? -10.4 : (k[0] + k[1]) / 2, .6, (k[2] + k[3]) / 2)); etiket[o].style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)` }
   if (nokta.length) for (const n of nokta) { const q = ev.ekranaYansit(n.v), m = ev.kam.position.distanceTo(n.v); n.b.classList.toggle('yok', !q.on); if (q.on) n.b.style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${Math.max(.8, Math.min(1.1, 3.4 / m)).toFixed(3)})` }
 }
@@ -89,12 +93,15 @@ dinle(() => { canli(); document.querySelectorAll('#mod-liste [data-mod]').forEac
 dilDegisince(() => { odaYaz(); canli(); modlar() }); canli(); modlar(); odaYaz(); cihazEkranKur()
 // --- Açılış ---
 $('#btn-atla').onclick = () => cizim?.atla()
-async function girisOyna() { $('#btn-atla').hidden = false; kok.classList.add('cizimde'); lenis?.stop(); document.body.style.overflow = 'hidden'; cizim = new Cizim(ev); ev.ayar(); await cizim.oyna(a => { if (a === 'boya') cal('gecis'); if (a === 'bitti') kok.classList.add('sahnede') }); cizim = null; $('#btn-atla').hidden = true; kok.classList.remove('cizimde'); lenis?.start(); document.body.style.overflow = ''; depo.yaz('ozd-giris', '1') }
+async function girisOyna() { $('#btn-atla').hidden = false; kok.classList.add('cizimde'); lenis?.stop(); document.body.style.overflow = 'hidden'; cizim = new Cizim(ev); ev.durdur = false; ev.ayar(); await cizim.oyna(a => { if (a === 'basla') kok.classList.add('cizildi'); if (a === 'boya') cal('gecis'); if (a === 'bitti') kok.classList.add('sahnede') }); cizim = null; $('#btn-atla').hidden = true; kok.classList.remove('cizimde'); lenis?.start(); document.body.style.overflow = ''; depo.yaz('ozd-giris', '1') }
 $('#btn-tekrar').onclick = async () => { if (!ev) return; lenis ? lenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0); ev.p = ev.ph = 0; kok.classList.remove('sahnede'); oku(); await girisOyna() }
 const hedef = new URLSearchParams(location.hash.slice(1)), hOda = CIHAZ[hedef.get('cihaz')]?.oda || hedef.get('oda'); let goruldu = false; try { goruldu = sessionStorage.getItem('ozd-giris') === '1'; sessionStorage.setItem('ozd-giris', '1') } catch { /* */ }
 const girisVar = ev && !ODALAR[hOda] && !azHareket && !goruldu && scrollY < 80
 if (girisVar) { history.scrollRestoration = 'manual'; scrollTo(0, 0); kok.classList.add('cizimde') }
 oku(); if (ev) { girdiler(); ev.sonraki.push(kare) }
-let hazirla; const on = kabuk({ yukle: ev && (async i => { if (girisVar) { ev.p = ev.ph = 0 } await ev.yukle(i); if (girisVar) { ev.durdur = true; ev.ayar() } }) })
-on.then(async () => { if (ev) ev.durdur = false; if (girisVar) await girisOyna(); else { ev?.ayar(); kok.classList.add('sahnede'); if (ev && ODALAR[hOda]) { konumla(); await odaAc(hOda, true); const c = hedef.get('cihaz'); if (CIHAZ[c]) ac(c) } } })
+// Önce kule ve manzara gelir, daire arkadan kurulur. Doğrudan bir odaya gelindiyse hepsi beklenir
+const dogrudan = !!ODALAR[hOda]; let girisBitti; const girisSonu = new Promise(r => (girisBitti = r)), ic = $('#ic-yukle')
+const icYaz = q => { ic.firstElementChild.style.setProperty('--p', q); ic.lastElementChild.textContent = T(['Ev hazırlanıyor', 'Preparing the house']) + ` ${T([`%${Math.round(q * 100)}`, `${Math.round(q * 100)}%`])}`; if (q >= 1) ic.remove() }
+const on = kabuk({ beyaz: girisVar, yukle: ev && (async i => { if (girisVar) ev.p = ev.ph = 0; if (dogrudan) { await ev.yukle(i); ic.remove(); return } await ev.yukleDis(i); ev.yukleIc(icYaz, girisSonu).catch(e => console.error(e)); if (girisVar) { ev.durdur = true; ev.ayar() } }) })
+on.then(async () => { if (ev && !girisVar) ev.durdur = false; if (girisVar) { await girisOyna(); girisBitti() } else { girisBitti(); ev?.ayar(); kok.classList.add('sahnede'); if (ev && ODALAR[hOda]) { konumla(); await odaAc(hOda, true); const c = hedef.get('cihaz'); if (CIHAZ[c]) ac(c) } } })
 if (import.meta.env.DEV) window.ev = ev

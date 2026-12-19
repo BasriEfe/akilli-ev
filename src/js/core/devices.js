@@ -2,13 +2,13 @@
 export const ODALAR = {
   salon: { ad: ['Salon', 'Living Room'], kutu: [-12, -4, -5.5, 1], bas: [-5.3, 0.3, -11, -3.2], m2: 52 },
   mutfak: { ad: ['Mutfak', 'Kitchen'], kutu: [-4, 0, -5.5, 1], bas: [-3.2, 0.45, -0.6, -2.6], m2: 26 },
-  yatak: { ad: ['Ebeveyn Yatak Odası', 'Main Bedroom'], kutu: [0, 8, -8, 1], bas: [4.4, 0.2, 3.4, -5], m2: 72 },
-  banyo1: { ad: ['Ebeveyn Banyosu', 'En-suite Bathroom'], kutu: [8, 12, -8, -1.5], bas: [9.2, -6.2, 10.6, -2], m2: 26 },
+  yatak: { ad: ['Ebeveyn Yatak Odası', 'Main Bedroom'], kisa: ['Yatak Odası', 'Bedroom'], kutu: [0, 8, -8, 1], bas: [4.4, 0.2, 3.4, -5], m2: 72 },
+  banyo1: { ad: ['Ebeveyn Banyosu', 'En-suite Bathroom'], kisa: ['Banyo 1', 'Bath 1'], kutu: [8, 12, -8, -1.5], bas: [9.2, -6.2, 10.6, -2], m2: 26 },
   cocuk: { ad: ['Çocuk Odası', "Kids' Room"], kutu: [0, 8, 3, 8], bas: [3.4, 3.7, 5, 7.2], m2: 40 },
-  calisma: { ad: ['Çalışma Odası ve Kütüphane', 'Study and Library'], kutu: [-12, -4, 3, 8], bas: [-6, 3.8, -9.6, 5.8], m2: 40 },
-  banyo2: { ad: ['Genel Banyo', 'Guest Bathroom'], kutu: [-4, 0, 3, 8], bas: [-2, 3.6, -2, 7], m2: 20 },
+  calisma: { ad: ['Çalışma Odası', 'Study'], kisa: ['Çalışma', 'Study'], kutu: [-12, -4, 3, 8], bas: [-6, 3.8, -9.6, 5.8], m2: 40 },
+  banyo2: { ad: ['Genel Banyo', 'Guest Bathroom'], kisa: ['Banyo 2', 'Bath 2'], kutu: [-4, 0, 3, 8], bas: [-2, 3.6, -2, 7], m2: 20 },
   balkon: { ad: ['Balkon', 'Balcony'], kutu: [-12, 0, -8, -5.5], bas: [-2.6, -6.1, -8, -8.6], m2: 30 },
-  koridor: { ad: ['Koridor ve Giriş', 'Hallway and Entrance'], kutu: [-12, 8, 1, 3], bas: [2.2, 2, 8, 2], m2: 40 }
+  koridor: { ad: ['Koridor ve Giriş', 'Hallway and Entrance'], kisa: ['Koridor', 'Hallway'], kutu: [-12, 8, 1, 3], bas: [2.2, 2, 8, 2], m2: 40 }
 }
 // --- Kontrol kısaltmaları ---
 const tog = (k, ad) => ({ t: 'tog', k, ad })
@@ -23,7 +23,10 @@ const PAR = sld('bri', ['Parlaklık', 'Brightness'], 5, 100, 1, '%')
 const SES = sld('ses', ['Ses', 'Volume'], 0, 100, 1, '%')
 export const CIHAZLAR = []
 export const CIHAZ = {}
-const D = (id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ek = {}) => { const c = { id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ...ek }; CIHAZLAR.push(c); CIHAZ[id] = c }
+// Evde duran ama akıllı olmayan eşyalar: 3D odada yerindedir, cihaz listesine ve uygulamaya girmez
+const DEKOR = new Set(['yastik', 'satranc', 'bust', 'cerceve', 'tarti', 'musluk', 'meyve', 'dolap-mutfak', 'yatak', 'makyaj', 'kasa', 'dolap', 'sepet', 'oyuncak', 'tablet', 'masa', 'pc', 'kitaplik', 'yazici', 'gurultu', 'havluluk1', 'havluluk2', 'klozet1', 'klozet2', 'ordek', 'ayakkabi', 'foto'])
+export const ESYALAR = []
+const D = (id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ek = {}) => { const c = { id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ...ek }; ESYALAR.push(c); if (!DEKOR.has(id)) { CIHAZLAR.push(c); CIHAZ[id] = c } }
 const P = Math.PI, SAG = P / 2, SOL = -P / 2
 // Ortak şablonlar
 const isik = (oda, yer, bri = 70, tip = 'halka') => D('isik-' + oda, oda, 'isik', 'isik', ['Akıllı Aydınlatma', 'Smart Lighting'], yer, 0, 48, { on: true, bri, renk: '#ffd9a8', zaman: 0 }, [PAR, renk(), opt('renk', ['Işık sahnesi', 'Light scene'], [['#ffd9a8', ['Sıcak', 'Warm']], ['#fff1dc', ['Doğal', 'Natural']], ['#dbe9ff', ['Soğuk', 'Cool']], ['#ff8a4c', ['Gün batımı', 'Sunset']]]), zaman], { tip })
@@ -100,7 +103,7 @@ isik('calisma', [-8, 3, 5.5], 65, 'halka')
 
 // --- BANYO 1 ---
 ayna('ayna1', 'banyo1', [10, 0, -1.62], P)
-D('dus', 'banyo1', 'bakim', 'dus', ['Akıllı Duş', 'Smart Shower'], [11.22, 0, -3.4], SOL, 20, { on: false, isi: 38, kisi: 'efe', buhar: false }, [opt('kisi', ['Kimin ayarı', 'Preset'], [['efe', ['Efe 38°', 'Efe 38°']], ['anne', ['Anne 40°', 'Mum 40°']], ['baba', ['Baba 36°', 'Dad 36°']]]), sld('isi', ['Sıcaklık', 'Temperature'], 20, 44, 1, '°C'), tog('buhar', ['Buhar modu', 'Steam mode']), bilgi(['Su tüketimi', 'Water use'], s => (s.on ? '7,2 L/dk' : '0 L/dk'))])
+D('dus', 'banyo1', 'bakim', 'dus', ['Akıllı Duş', 'Smart Shower'], [11.22, 0, -3.4], SOL, 20, { on: false, isi: 38, kisi: 'efe', buhar: false }, [opt('kisi', ['Kimin ayarı', 'Preset'], [['efe', ['Profil 1, 38°', 'Profile 1, 38°']], ['anne', ['Profil 2, 40°', 'Profile 2, 40°']], ['baba', ['Profil 3, 36°', 'Profile 3, 36°']]]), sld('isi', ['Sıcaklık', 'Temperature'], 20, 44, 1, '°C'), tog('buhar', ['Buhar modu', 'Steam mode']), bilgi(['Su tüketimi', 'Water use'], s => (s.on ? '7,2 L/dk' : '0 L/dk'))])
 havluluk('havluluk1', 'banyo1', [8.1, 1.25, -4.75], SAG)
 klozet('klozet1', 'banyo1', [8.1, 0, -3.1], SAG)
 sizinti('sizinti-banyo1', 'banyo1', [10.2, 0, -4.4])
@@ -109,7 +112,7 @@ isik('banyo1', [10, 3, -4.6], 75, 'halka')
 
 // --- BANYO 2 ---
 ayna('ayna2', 'banyo2', [-3.88, 0, 4.9], SAG)
-D('camasir', 'banyo2', 'temizlik', 'camasir', ['Çamaşır Makinesi', 'Washing Machine'], [-0.36, 0, 3.75], SOL, 1900, { on: false, prog: 'renkli', isi: 40, devir: 1200 }, [opt('prog', ['Program', 'Programme'], [['renkli', ['Renkli', 'Colours']], ['beyaz', ['Beyaz', 'Whites']], ['hassas', ['Hassas', 'Delicates']], ['hizli', ['Hızlı 15 dk', 'Quick 15 min']]]), sld('isi', ['Sıcaklık', 'Temperature'], 20, 90, 10, '°C'), sld('devir', ['Sıkma', 'Spin'], 400, 1600, 200, ' rpm'), act('_yika', ['Sepeti yükle ve başlat', 'Load the basket and start'], ['Çamaşırlar makinede, yıkama başladı.', 'Laundry loaded, the wash has started.'], { birincil: true, yama: { on: true } })])
+D('camasir', 'banyo2', 'temizlik', 'camasir', ['Çamaşır Makinesi', 'Washing Machine'], [-0.36, 0, 3.75], SOL, 1900, { on: false, prog: 'renkli', isi: 40, devir: 1200 }, [opt('prog', ['Program', 'Programme'], [['renkli', ['Renkli', 'Colours']], ['beyaz', ['Beyaz', 'Whites']], ['hassas', ['Hassas', 'Delicates']], ['hizli', ['Hızlı 15 dk', 'Quick 15 min']]]), sld('isi', ['Sıcaklık', 'Temperature'], 20, 90, 10, '°C'), sld('devir', ['Sıkma', 'Spin'], 400, 1600, 200, ' rpm'), act('_yika', ['Yıkamayı başlat', 'Start the wash'], ['Yıkama başladı.', 'The wash has started.'], { birincil: true, yama: { on: true } })])
 D('kurutucu', 'banyo2', 'temizlik', 'kurutucu', ['Kurutma Makinesi', 'Tumble Dryer'], [-0.36, 0, 4.42], SOL, 1500, { on: false, prog: 'dolap', kir: true }, [opt('prog', ['Kuruluk', 'Dryness'], [['dolap', ['Dolap kuru', 'Cupboard dry']], ['utu', ['Ütü kuru', 'Iron dry']], ['ekstra', ['Ekstra kuru', 'Extra dry']]]), tog('kir', ['Kırışık önleme', 'Anti-crease'])])
 klozet('klozet2', 'banyo2', [-0.1, 0, 5.75], SOL)
 havluluk('havluluk2', 'banyo2', [-3.9, 1.25, 6.35], SAG)
@@ -135,7 +138,7 @@ D('ayakkabi', 'koridor', 'esya', 'ayakkabi', ['Akıllı Ayakkabılık', 'Smart S
 D('foto', 'koridor', 'esya', 'foto', ['Duvar Saati', 'Wall Clock'], [2.2, 1.75, 2.9], P, 0, { gong: false }, [bilgi(['Saat', 'Time'], () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })), tog('gong', ['Saat başı çal', 'Chime on the hour'])])
 isik('koridor', [-1, 3, 2], 55, 'spot')
 
-export const TURLER = { isik: ['Aydınlatma', 'Lighting'], iklim: ['İklim', 'Climate'], medya: ['Medya', 'Media'], mutfak: ['Mutfak', 'Kitchen'], guvenlik: ['Güvenlik', 'Security'], sensor: ['Sensör', 'Sensors'], temizlik: ['Temizlik', 'Cleaning'], konfor: ['Konfor', 'Comfort'], bakim: ['Banyo ve bakım', 'Bath and care'], esya: ['Akıllanan eşya', 'Smartened objects'] }
+export const TURLER = { isik: ['Aydınlatma', 'Lighting'], iklim: ['İklim', 'Climate'], medya: ['Medya', 'Media'], mutfak: ['Mutfak', 'Kitchen'], guvenlik: ['Güvenlik', 'Security'], sensor: ['Sensör', 'Sensors'], temizlik: ['Temizlik', 'Cleaning'], konfor: ['Konfor', 'Comfort'], bakim: ['Banyo ve bakım', 'Bath and care'], esya: ['Diğer', 'Other'] }
 export const turGrubu = t => ({ isik2: 'isik', perde: 'konfor', asistan: 'medya', bahce: 'konfor', enerji: 'sensor' }[t] || t)
 // Dolaptaki kıyafetler (3D askılarla aynı sırada)
 export const KIYAFET = [[['Lacivert ceket', 'Navy blazer'], '#1d2f4d', 'ceket'], [['Keten gömlek', 'Linen shirt'], '#efe6d6', 'gomlek'], [['Karamel kaban', 'Camel coat'], '#b07a45', 'kaban'], [['Beyaz tişört', 'White tee'], '#f7f5f0', 'tisort'], [['Bordo elbise', 'Burgundy dress'], '#6d2230', 'elbise'], [['Gri kazak', 'Grey jumper'], '#8d8f92', 'kazak'], [['Siyah pantolon', 'Black trousers'], '#23242a', 'pantolon'], [['Kot ceket', 'Denim jacket'], '#4a6a8c', 'ceket'], [['Zeytin gömlek', 'Olive shirt'], '#6f7350', 'gomlek']]

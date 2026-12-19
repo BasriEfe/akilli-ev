@@ -1,10 +1,10 @@
 // Evin tek gerçek durumu. 3D sahne, kontrol paneli ve mobil uygulama aynı depoyu kullanır.
 // BroadcastChannel sayesinde başka sekmede açık olan sayfa da anında güncellenir.
-import { CIHAZLAR, CIHAZ } from './devices.js'
+import { CIHAZLAR, CIHAZ, ESYALAR } from './devices.js'
 import { depo } from './i18n.js'
-const ANAHTAR = 'ozd-ev-2'
+const ANAHTAR = 'ozd-ev-3'
 const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('ozd-ev') : null
-const varsayilan = () => Object.fromEntries(CIHAZLAR.map(c => [c.id, { ...structuredClone(c.durum) }]))
+const varsayilan = () => Object.fromEntries(ESYALAR.map(c => [c.id, { ...structuredClone(c.durum) }]))
 function yukle() {
   const v = varsayilan()
   try { const k = JSON.parse(depo.oku(ANAHTAR, '{}')); for (const i in k) if (v[i]) Object.assign(v[i], k[i]) } catch { /* bozuk kayıt */ }
@@ -44,13 +44,9 @@ export const odaGucu = oda => CIHAZLAR.filter(c => c.oda === oda).reduce((t, c) 
 export const toplamGuc = () => CIHAZLAR.reduce((t, c) => t + guc(c.id), 0)
 // Tek seferlik haberler (ör. "çamaşırlar bitti") arayüzde bildirim olarak çıkar
 export const olay = (mesaj, dugme) => haber('olay', { mesaj, dugme })
-// Kirli sepetini makineye yükler; yıkama bitince kıyafetler askısına döner
-export function yikamayiBaslat() {
-  const d = durum.dolap; if (!d.kirli.length) { olay(['Sepet boş, yıkanacak kıyafet yok.', 'The basket is empty, nothing to wash.']); return false }
-  ayarla('camasir', { on: true, _yika: Date.now() }); ayarla('dolap', { yikanan: [...d.yikanan, ...d.kirli], kirli: [], secili: -1 })
-  olay(['Çamaşırlar makinede, yıkama başladı.', 'Laundry loaded, the wash has started.']); return true
-}
-setInterval(() => { const d = durum.dolap, c = durum.camasir; if (d.yikanan.length && Date.now() - (c._yika || 0) > 16000) { ayarla('dolap', { yikanan: [] }); ayarla('camasir', { on: false }); olay(['Yıkama bitti, kıyafetler temiz ve askıda.', 'Wash finished, the clothes are clean and back on their hangers.']) } }, 1500)
+// Çamaşır makinesi: yıkama bitince makine kapanır ve haber verir
+export function yikamayiBaslat() { ayarla('camasir', { on: true, _yika: Date.now() }); olay(['Yıkama başladı.', 'The wash has started.']); return true }
+setInterval(() => { const c = durum.camasir; if (c._yika && c.on && Date.now() - c._yika > 16000) { ayarla('camasir', { on: false, _yika: 0 }); olay(['Yıkama bitti.', 'The wash is finished.']) } }, 1500)
 // Bir kontrol şemasındaki eylemi çalıştırır
 export function eylem(id, c) {
   if (id === 'camasir' && c.k === '_yika') return yikamayiBaslat()
@@ -75,7 +71,7 @@ export const MODLAR = {
     yap: () => ({ ...hepsi('isik', { on: false }), 'isik-salon': { on: true, bri: 14, renk: '#ff9a5c' }, 'isik-koridor': { on: true, bri: 12, renk: '#ffb070' }, 'perde-salon': { acik: 0 }, tv: { on: true, app: 'film', ses: 32 }, soundbar: { on: true, mod: 'sinema' }, somine: { on: true, alev: 55 }, robot: { on: false } }) },
   cikis: { ad: ['Evden Çıktım', 'Away'], ikon: 'kapi', aciklama: ['Her şey kapanır, kapı kilitlenir, alarm ve kameralar devreye girer.', 'Everything turns off, the door locks, alarm and cameras arm.'],
     yap: () => ({ ...Object.fromEntries(CIHAZLAR.filter(c => 'on' in c.durum && !['sensor', 'guvenlik'].includes(c.tur)).map(c => [c.id, { on: false }])), ...hepsi('perde', { acik: 30 }), kilit: { on: true, kilitli: true }, alarmpanel: { on: true, mod: 'disari' }, kamera: { on: true }, hareket: { on: true }, robot: { on: true } }) },
-  uyku: { ad: ['Uyku', 'Sleep'], ikon: 'ay', aciklama: ['Ev kararır, yatak ısınır, çocuk odasında gece lambası kalır.', 'The house goes dark, the bed warms up, the night light stays on.'], gece: true,
+  uyku: { ad: ['Uyku', 'Sleep'], ikon: 'ay', aciklama: ['Işıklar ve perdeler kapanır, çocuk odasında gece lambası kalır.', 'Lights and curtains close, the night light stays on.'], gece: true,
     yap: () => ({ ...hepsi('isik', { on: false }), ...hepsi('perde', { acik: 0 }), tv: { on: false }, soundbar: { on: false }, somine: { on: false }, pc: { on: false }, yatak: { on: true, isit: 2 }, basucu: { on: true, bri: 12, renk: '#ff9248' }, gecelamba: { on: true, bri: 25, renk: '#ffb46b' }, 'klima-yatak': { on: true, isi: 20, mod: 'uyku' }, gurultu: { on: true }, kilit: { kilitli: true }, alarmpanel: { on: true, mod: 'gece' } }) },
   misafir: { ad: ['Misafir', 'Guests'], ikon: 'kadeh', aciklama: ['Salon ve balkon aydınlanır, müzik başlar, misafir şifresi açılır.', 'The living room and balcony light up, music starts, the guest code opens.'],
     yap: () => ({ ...hepsi('isik', { on: true, bri: 75, renk: '#ffdcae' }), soundbar: { on: true, mod: 'muzik' }, asistan: { on: true }, somine: { on: true, alev: 40 }, 'isik-balkon': { on: true, bri: 80, renk: '#ffc98a' }, 'perde-salon': { acik: 100 }, kilit: { misafir: true }, temizleyici: { on: true } }) },

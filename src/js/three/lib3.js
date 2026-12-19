@@ -31,10 +31,14 @@ C.lights_fragment_begin = `
 vec3 evYer = transpose(mat3(viewMatrix)) * (-vViewPosition - viewMatrix[3].xyz);
 float evAO = 1.;
 ` + C.lights_fragment_begin
-  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', `getPointLightInfo( pointLight, geometryPosition, directLight );
+  // Işık bu odada değilse ya da sönükse hesabı hiç yapılmaz: kuş bakışını hızlandıran asıl adım
+  .replace(/(pointLight = pointLights\[ i \];)([\s\S]*?RE_Direct\([^;]*;)/, `$1
 #if NUM_POINT_LIGHTS == ${N}
-  if(!odada(evYer, UNROLLED_LOOP_INDEX)) directLight.color = vec3(0.);
-#endif`)
+  if(pointLight.color.r + pointLight.color.g > .001 && odada(evYer, UNROLLED_LOOP_INDEX)) {
+#else
+  {
+#endif
+$2 }`)
   .replace('vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
 #if NUM_POINT_LIGHTS == ${N}
   vec3 evN = inverseTransformDirection(geometryNormal, viewMatrix);

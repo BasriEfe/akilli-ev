@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Özdemir Akıllı Ev - çok sayfalı 3D akıllı ev sitesi",
+  "description": "Akıllı Ev - çok sayfalı 3D akıllı ev sitesi",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
