@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://basriefe.github.io/akilli-ev/sitemap.xml

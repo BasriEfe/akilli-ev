@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const kok = import.meta.dirname
-const sayfalar = ['index', 'odalar', 'uygulama', 'app', 'enerji', 'hakkimizda', 'iletisim', 'kaynaklar']
+const sayfalar = ['index', 'odalar', 'uygulama', 'app', 'enerji', 'hakkimizda', 'iletisim', 'kaynaklar', '404']
 // Ortak HTML parçaları: <!-- @ust --> gibi işaretler src/parca içindeki dosyayla değişir.
 // Böylece üst menü ve alt bilgi tek yerde yazılır ama her sayfada gerçek HTML olarak bulunur.
 const parcalar = () => ({
@@ -27,8 +27,41 @@ const cevrimdisi = () => ({
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync(resolve(kok, 'src/sw.js'), 'utf8').replace('__SURUM__', h.digest('hex').slice(0, 10)).replace('__LISTE__', JSON.stringify(liste)) })
   }
 })
+// Arama motorları ve paylaşım: başlık ile açıklama sayfadan okunur, canonical, Open Graph, JSON-LD ve site haritası üretilir
+const ADRES = 'https://basriefe.github.io/akilli-ev/', adresi = ad => ADRES + (ad === 'index' ? '' : ad + '.html')
+const arama = () => ({
+  name: 'arama',
+  transformIndexHtml: { order: 'pre', handler(html, { path }) {
+    const ad = path.replace(/^\//, '').replace(/\.html$/, '') || 'index', al = r => (html.match(r)?.[1] ?? '').replaceAll('"', '&quot;')
+    // 404 sayfası her adreste açılabilir, dosyalarını sitenin kökünden ister
+    if (ad === '404') return process.env.NODE_ENV === 'production' ? html.replace('<head>', `<head>\n<base href="${new URL(ADRES).pathname}">`) : html
+    const baslik = al(/<title[^>]*>([^<]+)/), aciklama = al(/name="description" content="([^"]+)/), url = adresi(ad), gorsel = `${ADRES}img/og/${ad}.jpg`
+    const ev = { '@type': 'WebSite', '@id': ADRES + '#site', url: ADRES, name: 'Akıllı Ev', alternateName: 'Smart Home', inLanguage: ['tr', 'en'], description: '27. kattaki bir evin 3D gezilebilen tanıtım sitesi ve telefona kurulan akıllı ev uygulaması.' }
+    const sayfa = { '@type': ad === 'iletisim' ? 'ContactPage' : ad === 'hakkimizda' ? 'AboutPage' : ad === 'odalar' ? 'CollectionPage' : 'WebPage', '@id': url, url, name: baslik, description: aciklama, isPartOf: { '@id': ADRES + '#site' }, inLanguage: ['tr', 'en'], primaryImageOfPage: gorsel }
+    const grafik = [ev, sayfa]
+    if (ad !== 'index') grafik.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: ADRES }, { '@type': 'ListItem', position: 2, name: baslik.split(' | ')[0], item: url }] })
+    if (['index', 'uygulama', 'app'].includes(ad)) grafik.push({ '@type': 'WebApplication', '@id': ADRES + 'app.html#uygulama', name: 'Akıllı Ev', url: ADRES + 'app.html', applicationCategory: 'LifestyleApplication', operatingSystem: 'iOS, Android, Windows, macOS', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }, featureList: ['Oda ve cihaz kontrolü', 'Güvenlik ve kameralar', 'Enerji takibi', 'Sahneler ve otomasyonlar', 'Çevrimdışı çalışma'] })
+    return html.replace(/<meta property="og:image"[^>]*>/, `<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akıllı Ev">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="${baslik}">
+<meta property="og:description" content="${aciklama}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${gorsel}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': grafik })}</script>`)
+  } },
+  generateBundle() {
+    const s = sayfalar.filter(a => a !== '404').map(a => `  <url><loc>${adresi(a)}</loc><priority>${a === 'index' ? '1.0' : ['uygulama', 'odalar'].includes(a) ? '0.9' : a === 'kaynaklar' ? '0.3' : '0.7'}</priority></url>`)
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${s.join('\n')}\n</urlset>\n` })
+  }
+})
 export default defineConfig({
   base: './', // dist klasörü herhangi bir alt adreste çalışır
-  plugins: [parcalar(), cevrimdisi()],
+  plugins: [parcalar(), arama(), cevrimdisi()],
   build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: Object.fromEntries(sayfalar.map(s => [s, resolve(kok, s + '.html')])) } }
 })

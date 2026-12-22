@@ -1,0 +1,20 @@
+# Akıllı Ev
+
+> Antalya'da bir kulenin 27. katındaki evin 3D gezilebilen tanıtım sitesi ve telefona kurulabilen akıllı ev uygulaması. Akdeniz Üniversitesi Bilgisayar Programcılığı, Web Tasarımının Temelleri ve Grafik Animasyon 1 derslerinin ortak final projesi.
+
+Site Türkçe ve İngilizcedir; dil düğmesi sayfayı yenilemeden değiştirir. Evde 9 alan ve 54 cihaz vardır. Cihazların durumu tarayıcıda saklanır, sunucuya veri gönderilmez. Gösterilen tüketim ve sensör değerleri örnek veridir.
+
+## Sayfalar
+
+- [Ana sayfa](https://basriefe.github.io/akilli-ev/): çizimden 3D sahneye giriş, kule, evin kuş bakışı görünümü ve odalarda gezinti
+- [Uygulama](https://basriefe.github.io/akilli-ev/uygulama.html): uygulamanın özellikleri, QR kod ve iPhone, Android, bilgisayar için kurulum adımları
+- [Uygulamayı aç](https://basriefe.github.io/akilli-ev/app.html): ev durumu, odalar, cihazlar, güvenlik, enerji ve otomasyonlar
+- [Odalar ve cihazlar](https://basriefe.github.io/akilli-ev/odalar.html): 54 cihazın listesi, arama ve süzme
+- [Enerji](https://basriefe.github.io/akilli-ev/enerji.html): anlık güç, güneş paneli ve pil, günlük ve yıllık tüketim, otomasyon kuralları
+- [Tasarım süreci](https://basriefe.github.io/akilli-ev/hakkimizda.html): eskiz, ızgara, stil rehberi, dokular ve maketler
+- [İletişim](https://basriefe.github.io/akilli-ev/iletisim.html): iletişim formu
+
+## Kaynaklar
+
+- [Kaynaklar ve lisanslar](https://basriefe.github.io/akilli-ev/kaynaklar.html): 3D modeller, dokular, yazı tipleri ve kütüphaneler
+- [Kaynak kod](https://github.com/BasriEfe/akilli-ev): HTML, CSS, JavaScript, Three.js, GSAP, Vite
