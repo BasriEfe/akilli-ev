@@ -72,9 +72,9 @@ const ADIM = {
 const NOT = { bilgisayar: ["Mac'te Safari kullanıyorsan Dosya menüsünden Dock'a Ekle'yi seç.", 'On a Mac with Safari, choose File, then Add to Dock.'], android: ["Düğme görünmezse Chrome menüsünden Uygulamayı yükle'yi seç.", 'If there is no button, choose Install app from the Chrome menu.'] }
 let secili = platform()
 function kurYaz(odak) {
-  $('#kur-sekme').innerHTML = Object.entries(CIHAZ).map(([k, [ad, i]]) => `<button type="button" role="tab" id="sek-${k}" data-cihaz="${k}" aria-selected="${k === secili}" aria-controls="kur-adim" tabindex="${k === secili ? 0 : -1}">${ikon(i, 22)}${T(ad)}</button>`).join('') + '<i aria-hidden="true"></i>'
+  $('#kur-sekme').innerHTML = Object.entries(CIHAZ).map(([k, [ad, i]]) => `<button type="button" role="tab" id="sek-${k}" data-cihaz="${k}" aria-selected="${k === secili}" aria-controls="kur-panel" tabindex="${k === secili ? 0 : -1}">${ikon(i, 22)}${T(ad)}</button>`).join('') + '<i aria-hidden="true"></i>'
   $('#kur-adim').innerHTML = ADIM[secili]().map(([metin, cizim], i) => `<li style="--i:${i}">${cizim}<p><b>${i + 1}</b>${metin}</p></li>`).join('')
-  $('#kur-adim').setAttribute('aria-labelledby', 'sek-' + secili)
+  $('#kur-panel').setAttribute('aria-labelledby', 'sek-' + secili)
   $('#kur-not').textContent = T(NOT[secili] || '')
   sekmeIsaret(); if (odak) $('#sek-' + secili).focus()
 }

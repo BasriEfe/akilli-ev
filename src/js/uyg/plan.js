@@ -16,10 +16,13 @@ function parlaklik(o) {
   const l = acikIsik(o); if (!l.length) return 0
   const ana = durum['isik-' + o]; return ana?.on ? .4 + .6 * ana.bri / 100 : .38
 }
-// Ekran okuyucu için odanın tek cümlelik hâli
-function anlat(o, calisan) {
-  const n = acikIsik(o), i = iklim(o), c = calisan.map(x => T(CIHAZ[x.id].ad)).join(', ')
-  return T([`${T(ODALAR[o].ad)}: ${n.length ? 'ışık açık' : 'ışık kapalı'}, ${i.isi} derece, ${sayi(odaGucu(o))} watt${c ? `, çalışıyor: ${c}` : ''}`, `${T(ODALAR[o].ad)}: ${n.length ? 'lights on' : 'lights off'}, ${i.isi} degrees, ${sayi(odaGucu(o))} watts${c ? `, running: ${c}` : ''}`])
+// Ekran okuyucu için odanın tek cümlelik hâli. Ekranda yazan ad ve değerle başlar
+function anlat(o, calisan, deger) {
+  const acik = acikIsik(o).length > 0, isi = iklim(o).isi, watt = sayi(odaGucu(o)), liste = calisan.map(x => T(CIHAZ[x.id].ad)).join(', ')
+  return T([
+    `${kisaAd(o)} ${deger}, ${acik ? 'ışık açık' : 'ışık kapalı'}, ${isi} derece, ${watt} watt${liste ? `, çalışıyor: ${liste}` : ''}`,
+    `${kisaAd(o)} ${deger}, ${acik ? 'lights on' : 'lights off'}, ${isi} degrees, ${watt} watts${liste ? `, running: ${liste}` : ''}`
+  ])
 }
 
 // guc: true verilirse odalar ışığa değil anlık elektrik kullanımına göre renklenir (Enerji sayfası)
@@ -45,8 +48,8 @@ export function planGuncelle(kok) {
     const b = p.querySelector(`[data-oda=${o}]`), l = c.filter(x => CIHAZ[x.id].oda === o)
     const g = p.querySelector(`[data-guc=${o}]`)
     if (g) g.style.opacity = Math.sqrt(odaGucu(o) / enCok) * .82
-    b.querySelector('small').textContent = g ? `${sayi(odaGucu(o))} W` : iklim(o).isi + '°'
-    b.classList.toggle('calisiyor', l.length > 0); b.setAttribute('aria-label', anlat(o, l))
+    const deger = b.querySelector('small').textContent = g ? `${sayi(odaGucu(o))} W` : iklim(o).isi + '°'
+    b.classList.toggle('calisiyor', l.length > 0); b.setAttribute('aria-label', anlat(o, l, deger))
   }
 }
 

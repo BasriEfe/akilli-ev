@@ -18,7 +18,7 @@
         <p class="buyuk soluk" data-b data-en="Lights, climate, cameras, door lock and energy on one screen.">Işık, iklim, kamera, kapı kilidi ve enerji tek ekranda.</p>
         <div class="dugmeler"><button class="dugme" type="button" data-kur><i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></button><a class="dugme cizgili" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open in browser">Tarayıcıda aç</span></a></div>
         <div class="u-kare"><img src="/img/uygulama-kare.svg" width="132" height="132" alt="Uygulamayı telefonda açan kare kod" data-en-alt="QR code that opens the app on a phone"><p data-en="Scan with your phone camera to open the app there.">Telefonda açmak için kamerayla okut.</p></div>
-        <a class="u-cerceve u-ilk" href="./app.html" aria-label="Uygulamayı aç" data-en-aria-label="Open the app"><img class="tema-gun" src="/img/uyg/ev.webp" width="780" height="1520" alt=""><img class="tema-gece" src="/img/uyg/ev-gece.webp" width="780" height="1520" alt=""></a>
+        <a class="u-cerceve u-ilk" href="./app.html" aria-label="Uygulamayı aç" data-en-aria-label="Open the app"><img class="tema-gun" src="/img/uyg/ev.webp" width="780" height="1520" fetchpriority="high" alt=""><img class="tema-gece" src="/img/uyg/ev-gece.webp" width="780" height="1520" loading="lazy" alt=""></a>
       </div>
       <h2 class="gizli" data-en="Features">Özellikler</h2>
       <ol class="u-ozellik" id="ozellik"></ol>
@@ -27,7 +27,7 @@
   </div></section>
   <section class="bolum u-kur" id="kur"><div class="sar">
     <div class="u-kur-bas"><h2 data-b><span data-en="Installation">Kurulum</span></h2><div class="u-sekme" id="kur-sekme" role="tablist" aria-label="Cihaz seç" data-en-aria-label="Choose a device"></div></div>
-    <ol class="u-adim" id="kur-adim" role="tabpanel" tabindex="0"></ol>
+    <div id="kur-panel" role="tabpanel" tabindex="0"><ol class="u-adim" id="kur-adim"></ol></div>
     <p class="u-kur-not soluk" id="kur-not"></p>
   </div></section>
 </main>

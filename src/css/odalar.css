@@ -44,7 +44,7 @@
 @media (hover: hover) { .o-serit a:hover { color: var(--yazi) } }
 
 /* ---------- Oda bölümü ---------- */
-.oda { padding-block: clamp(2.8rem, 6vw, 5.5rem); scroll-margin-top: 90px }
+.oda { padding-block: clamp(2.8rem, 6vw, 5.5rem); scroll-margin-top: 0 }
 .oda + .oda { border-top: 1px solid var(--cizgi) }
 .oda .sar { display: grid; gap: 1.8rem }
 .oda .sar > * { min-width: 0 }

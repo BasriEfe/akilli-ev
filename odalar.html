@@ -5,6 +5,10 @@
 <title data-en="Rooms and Devices | Smart Home">Odalar ve Cihazlar | Akıllı Ev</title>
 <meta name="description" content="Dokuz alandaki 54 akıllı cihaz canlı ev planında. Odaya dokun, cihazı ara, buradan aç kapat ya da 3D evin içinde kontrol et." data-en-content="54 smart devices in nine areas on a live floor plan. Tap a room, search a device, switch it here or control it inside the 3D house.">
 <meta property="og:image" content="/img/kule-gun.webp">
+<script>
+/* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
+(function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
+</script>
 <script type="module" src="/src/pages/odalar.js"></script>
 </head>
 <body class="odalar-sayfa">

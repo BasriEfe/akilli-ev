@@ -75,7 +75,7 @@ $('#temizle').onclick = () => { ara = tur = $('#ara').value = $('#tur').value = 
 const PAY = 150
 function git(o, bekle = 0) {
   const e = document.getElementById(o); if (!e || e.hidden) return
-  setTimeout(() => { lenis && !azHareket ? lenis.scrollTo(e, { offset: -PAY + 60, duration: 1.3, lock: true }) : e.scrollIntoView(); history.replaceState(null, '', '#' + o) }, bekle)
+  setTimeout(() => { lenis && !azHareket ? lenis.scrollTo(e, { duration: 1.3, lock: true }) : e.scrollIntoView(); history.replaceState(null, '', '#' + o) }, bekle)
 }
 $('#plan').addEventListener('click', e => {
   const o = e.target.closest('[data-oda]')?.dataset.oda; if (!o) return

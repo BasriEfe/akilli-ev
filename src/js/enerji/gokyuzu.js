@@ -44,7 +44,7 @@ export function gokyuzu({ azHareket }) {
     const r = kok.getBoundingClientRect(), d = dik.matches, rw = d ? 860 : 1920, rh = d ? 1529 : 1080, px = d ? 1 : .62, py = d ? .3 : .3
     W = r.width; H = r.height; olcek = Math.max(W / rw, H / rh)
     kx = (W - rw * olcek) * px + rw * olcek * (d ? .5 : .6605); ky = (H - rh * olcek) * py + rh * olcek * (d ? .388 : .339)
-    kok.style.setProperty('--kx', kx + 'px'); kok.style.setProperty('--ky', ky + 'px'); kok.style.setProperty('--kg', rw * olcek * (d ? .105 : .046) + 'px')
+    kok.classList.add('yerlesti'); kok.style.setProperty('--kx', kx + 'px'); kok.style.setProperty('--ky', ky + 'px'); kok.style.setProperty('--kg', rw * olcek * (d ? .105 : .046) + 'px')
     akan.setAttribute('viewBox', `0 0 ${W} ${H}`); cetvelCiz(); son = ''; ciz()
   }
 

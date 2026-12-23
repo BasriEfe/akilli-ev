@@ -30,7 +30,7 @@ export function gunBolumu({ azHareket, git, evdeGor }) {
     b.disabled = acik; b.firstElementChild.textContent = acik ? T(['Bu sahne açık', 'This scene is on']) : T(['Bu sahneyi uygula', 'Apply this scene'])
   }
   function kur() {
-    serit.innerHTML = GUN.map(([k, d]) => `<li><button type="button" data-sira="${k}">${ikon(MODLAR[k].ikon, 22)}<span>${T(MODLAR[k].ad)}</span><small>${d === null ? T(['Hafta sonu', 'Weekend']) : saatYaz(d)}</small></button></li>`).join('')
+    serit.innerHTML = GUN.map(([k, d]) => `<li><button type="button" data-sira="${k}" aria-label="${T(MODLAR[k].ad)}">${ikon(MODLAR[k].ikon, 22)}<span>${T(MODLAR[k].ad)}</span><small>${d === null ? T(['Hafta sonu', 'Weekend']) : saatYaz(d)}</small></button></li>`).join('')
     const i = Math.max(0, simdi); simdi = -1; yaz(i); kaydir()
   }
 

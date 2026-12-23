@@ -42,7 +42,7 @@ const RENKLER = [
 const renkYaz = () => {
   $('#renk').innerHTML = RENKLER.map(([d, ad, is], i) => {
     const hex = degisken(d).toUpperCase()
-    return `<li style="--renk:${hex};--i:${i}"><button type="button" data-hex="${hex}" aria-label="${T([`${ad[0]}, ${hex}, kopyala`, `${ad[1]}, ${hex}, copy`])}"><i></i><span><b>${T(ad)}</b><code>${hex}</code><small>${T(is)}</small></span></button></li>`
+    return `<li style="--renk:${hex};--i:${i}"><button type="button" data-hex="${hex}"><i></i><span><b>${T(ad)}</b><code>${hex}</code><small>${T(is)}</small></span><span class="gizli">${T(['kopyala', 'copy'])}</span></button></li>`
   }).join('')
 }
 $('#renk').onclick = async e => {

@@ -6,6 +6,10 @@
 <title data-en="Smart Home">Akıllı Ev</title>
 <meta name="description" content="Akıllı Ev uygulaması: odalar, cihazlar, kameralar, enerji ve sahneler." data-en-content="The Smart Home app: rooms, devices, cameras, energy and scenes.">
 <meta property="og:image" content="/img/kule-gun.webp">
+<script>
+/* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
+(function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
+</script>
 <script type="module" src="/src/pages/app.js"></script>
 </head>
 <body class="app-sayfa">

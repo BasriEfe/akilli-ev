@@ -44,6 +44,8 @@
 
 /* Etiketler: ev 27. katın yanında, pil ve şebeke altında */
 .gk-etiket { position: absolute; z-index: 2; left: calc(var(--kx) + var(--kg) + 26px); top: var(--ky); display: grid; gap: .55rem; justify-items: start; list-style: none }
+/* Kulenin yeri ölçülmeden etiketler görünmez */
+.gokyuzu:not(.yerlesti) .gk-etiket { visibility: hidden }
 .gk-etiket li {
   display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 .65rem; min-height: 54px; padding: .35rem 1.15rem .4rem .8rem; border-radius: 16px; line-height: 1.15;
   background: #0b1422a8; -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px #ffffff26;
