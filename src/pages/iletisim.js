@@ -56,7 +56,7 @@ kabuk().then(() => {
     .to(h('.h-ara, .h-yapi, .h-agac, .h-liman'), { opacity: 1, duration: .9, stagger: .12 }, 1)
     .to(h('.h-ad, .h-dalga, .h-kayik'), { opacity: 1, duration: .8, stagger: .06 }, 1.4)
     .set(h('.h-ev'), { opacity: 1 }, 1.7)
-    .from(h('.h-igne'), { y: -160, duration: .9, ease: 'bounce.out' }, 1.7)
+    .from(h('.h-igne'), { y: -160, duration: .9, ease: 'bounce.out' }, 1.7).timeScale(1.8)
   // Yelkenli yalnızca harita ekrandayken yol alır
   let son = 0, u = tur * .12, kare
   const yuru = t => { u += Math.min(.05, (t - son) / 1000) * 15; son = t; kayikKoy(u); kare = requestAnimationFrame(yuru) }

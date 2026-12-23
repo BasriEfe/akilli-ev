@@ -62,3 +62,4 @@
   .i-harita { position: absolute; inset: 0; height: auto; margin: 0 }
   .i-sahne .form { margin-top: 0 }
 }
+.form-not { font-size: var(--yazi-kucuk); color: var(--soluk); max-width: none }

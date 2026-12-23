@@ -12,9 +12,7 @@
 .ara input::placeholder { color: var(--soluk); opacity: 1 }
 .ara:focus-within, .o-tur select:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); outline: none }
 .o-tur select {
-  width: 100%; padding: 0 2.8rem 0 1.3rem; border: 0; cursor: pointer; -webkit-appearance: none; appearance: none; color: inherit;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
-  background-position: calc(100% - 1.55rem) 55%, calc(100% - 1.2rem) 55%; background-size: .36rem .36rem; background-repeat: no-repeat;
+  width: 100%; padding: 0 2.8rem 0 1.3rem; border: 0; cursor: pointer;
 }
 .o-plan { --yr: var(--r) }
 .o-plan .plan { box-shadow: var(--golge) }
@@ -36,12 +34,14 @@
 }
 
 /* ---------- Oda şeridi ---------- */
-.o-serit { position: sticky; top: 4.6rem; z-index: 20; background: color-mix(in srgb, var(--zemin) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-block: 1px solid var(--cizgi) }
+.o-serit { position: sticky; top: 5.1rem; z-index: 20; background: color-mix(in srgb, var(--zemin) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-block: 1px solid var(--cizgi) }
 .o-serit ul { position: relative; display: flex; justify-content: space-between; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--kenar) * -1); padding-inline: calc(var(--kenar) - .8rem) }
 .o-serit a { display: flex; align-items: center; min-height: 54px; padding: 0 .8rem; white-space: nowrap; text-decoration: none; font-weight: 500; color: var(--soluk); transition: color .3s }
 .o-serit a[aria-current] { color: var(--yazi) }
 .o-serit ul > i { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--bronz); opacity: 0; transition: transform .55s var(--yay), width .55s var(--yay), opacity .3s }
 @media (hover: hover) { .o-serit a:hover { color: var(--yazi) } }
+/* Dar ekranda şeridin sağı solar: devamı olduğu anlaşılır */
+@media (max-width: 899px) { .o-serit ul { -webkit-mask-image: linear-gradient(90deg, #000 84%, #0000); mask-image: linear-gradient(90deg, #000 84%, #0000); padding-right: 4.5rem } }
 
 /* ---------- Oda bölümü ---------- */
 .oda { padding-block: clamp(2.8rem, 6vw, 5.5rem); scroll-margin-top: 0 }
@@ -72,8 +72,11 @@
   position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: .2rem 1rem; padding: .7rem .8rem .7rem .7rem;
   background: var(--kart); border-radius: var(--r); transition: transform .5s var(--yay), box-shadow .5s;
 }
+/* Bağlantı bütün kartı kaplar, klavye odağı da bütün kartı sarar */
+.cihaz:has(h3 a:focus-visible) { outline: 3px solid var(--vurgu); outline-offset: 3px }
+.cihaz h3 a:focus-visible { outline: none }
 /* Cihaz açıkken arkası ampul ışığı, kapalıyken nötr */
-.cihaz img { width: 92px; height: 92px; object-fit: contain; border-radius: 10px; background: radial-gradient(circle at 50% 42%, #cdbfa6, #dcd1bd 72%); transition: transform .7s var(--yay), background-color .5s }
+.cihaz img { width: 92px; height: 92px; object-fit: contain; border-radius: 10px; background: radial-gradient(circle at 50% 42%, #b5a486, #cfc1a6 72%); transition: transform .7s var(--yay), background-color .5s }
 .cihaz.acik img { background: radial-gradient(circle at 50% 40%, #e6bd78, #dcc8a6 74%) }
 [data-tema='gece'] .cihaz img { background: radial-gradient(circle at 50% 42%, #4c5c77, #2c3e5c 75%) }
 [data-tema='gece'] .cihaz.acik img { background: radial-gradient(circle at 50% 40%, #a98350, #44506a 78%) }
