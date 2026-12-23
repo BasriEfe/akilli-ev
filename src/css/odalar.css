@@ -124,7 +124,7 @@
   position: sticky;
   top: 5.1rem;
   z-index: 20;
-  background: color-mix(in srgb, var(--zemin) 78%, transparent);
+  background: color-mix(in srgb, var(--zemin) 88%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
   border-block: 1px solid var(--cizgi);

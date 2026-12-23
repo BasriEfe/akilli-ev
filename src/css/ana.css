@@ -298,6 +298,13 @@ html[lang='en'] .dev-2 {
   text-shadow: 0 1px 10px #0b1422;
   white-space: nowrap;
 }
+.kaydir-ipucu::before {
+  content: '';
+  position: absolute;
+  inset: -1.4rem -2.6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, #0b142299, #0b142200);
+}
 .sahnede .kaydir-ipucu:not(.yok) {
   opacity: 1;
 }
@@ -390,7 +397,7 @@ html[lang='en'] .dev-2 {
   min-height: 44px;
   padding: 0.3rem 0.95rem;
   border-radius: var(--r-tam);
-  background: linear-gradient(180deg, #2a3d5ca6, #0e1a2b8c);
+  background: linear-gradient(180deg, #22334ecc, #0e1a2bc4);
   -webkit-backdrop-filter: blur(14px) saturate(1.6);
   backdrop-filter: blur(14px) saturate(1.6);
   color: #fff;
