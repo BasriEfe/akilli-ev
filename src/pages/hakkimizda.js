@@ -37,13 +37,13 @@ kiyasSurgu.oninput = () => kiyas.style.setProperty('--k', kiyasSurgu.value + '%'
 // --- Renkler: degiskenler.css'teki değerler ---
 const RENKLER = [
   ['--lacivert', ['Lacivert', 'Navy'], ['Ana renk', 'Primary']],
-  ['--lacivert2', ['Gece mavisi', 'Midnight'], ['Koyu kart', 'Dark card']],
-  ['--bronz', ['Bronz', 'Bronze'], ['İkinci renk', 'Secondary']],
-  ['--bronz2', ['Açık bronz', 'Light bronze'], ['Gece vurgusu', 'Night accent']],
-  ['--tarcin', ['Tarçın', 'Cinnamon'], ['Gündüz vurgusu', 'Day accent']],
-  ['--gri', ['Gri', 'Grey'], ['İkincil yazı', 'Muted text']],
-  ['--fildisi', ['Fildişi', 'Ivory'], ['Zemin', 'Background']],
-  ['--krem', ['Krem', 'Cream'], ['Kart', 'Card']]
+  ['--lacivert2', ['Gece mavisi', 'Midnight'], ['Ana, koyu kart', 'Primary, dark card']],
+  ['--bronz', ['Bronz', 'Bronze'], ['İkincil renk', 'Secondary']],
+  ['--bronz2', ['Açık bronz', 'Light bronze'], ['İkincil, gece', 'Secondary, night']],
+  ['--tarcin', ['Tarçın', 'Cinnamon'], ['İkincil, yazı', 'Secondary, text']],
+  ['--gri', ['Gri', 'Grey'], ['Nötr, yazı', 'Neutral, text']],
+  ['--fildisi', ['Fildişi', 'Ivory'], ['Nötr, zemin', 'Neutral, page']],
+  ['--krem', ['Krem', 'Cream'], ['Nötr, kart', 'Neutral, card']]
 ]
 const renkYaz = () => {
   $('#renk').innerHTML = RENKLER.map(([d, ad, is], i) => {
