@@ -1,80 +1,149 @@
-// Akıllı Ev uygulaması: kilit ekranı, beş sekme, oda ve cihaz ekranları (app.html ve tanıtım sayfası ortak kullanır)
+// Akıllı Ev uygulaması: üç sekme (Ev, Cihazlar, Takip).
+// app.html ve tanıtım sayfasındaki telefon aynı kodu kullanır.
 import '../../css/panel.css'
 import '../../css/sayfa.css'
 import '../../css/uygulama.css'
-import { T, dilDegisince, dil, dilSec, sayi, depo } from '../core/i18n.js'
+import '../../css/uyg.css'
+import { T, dil, dilSec, dilDegisince, depo } from '../core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../core/devices.js'
-import { durum, genel, genelAyarla, ayarla, dinle, MODLAR, sifirla, olay, toplamGuc, odaGucu } from '../core/store.js'
-import { gunOzet, gun } from '../core/enerji.js'
-import { KURALLAR, kuralAcik, kuralSec } from '../core/otomasyon.js'
-import { bagla, guncelle, acilir } from './bagla.js'
-import { panelKur, ozet } from './panel.js'
-import { yigin, cubuk } from './grafik.js'
-import { kameraCiz } from '../core/kamera.js'
-import { ikon, odaIkon } from './ikon.js'
+import { durum, genel, genelAyarla, ayarla, dinle, birlikte, geriAl, sifirla, olay } from '../core/store.js'
+import { gunlukDinle, gorulmeyen } from '../core/gunluk.js'
+import { otoGece } from '../core/otomasyon.js'
+import { bagla, guncelle as baglariYaz } from './bagla.js'
+import { ikon } from './ikon.js'
 import { sesSec, acik as sesAcik } from './ses.js'
-const $ = s => document.querySelector(s), B = import.meta.env.BASE_URL, kok = $('#uyg')
-let yol = location.hash.slice(2).split('/').filter(Boolean); const tam = document.body.classList.contains('app-sayfa'); if (!yol.length) yol = [tam ? 'ev' : 'kilit']
-let gecmis = [], temiz = []
+import { evEkrani } from '../uyg/ekran-ev.js'
+import { cihazlarEkrani, cihazEkrani } from '../uyg/ekran-cihazlar.js'
+import { takipEkrani, akisYaz, kayitUygula } from '../uyg/ekran-takip.js'
+import { otomasyonEkrani, ayarEkrani, kilitEkrani } from '../uyg/ekran-diger.js'
+
+const kok = document.querySelector('#uyg')
+const tam = document.body.classList.contains('app-sayfa') // uygulamanın kendi sayfası mı, telefon çerçevesi mi
+const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const EKRAN = { ev: evEkrani, cihazlar: cihazlarEkrani, cihaz: cihazEkrani, takip: takipEkrani, otomasyon: otomasyonEkrani, ayar: ayarEkrani }
+const SEKME = [['ev', 'ev', ['Ev', 'Home']], ['cihazlar', 'odalar', ['Cihazlar', 'Devices']], ['takip', 'takip', ['Takip', 'Monitor']]]
+// Geniş ekranda sol sütuna eklenen iki kısayol
+const RAY = [['otomasyon', 'otomasyon', ['Otomasyonlar', 'Automations']], ['ayar', 'ayar', ['Ayarlar', 'Settings']]]
+const UST = { cihaz: 'cihazlar', otomasyon: 'ev', ayar: 'ev' } // geri düğmesinin gideceği ekran
+// Eski adresler yeni ekranlara gider: yer imleri ve ana ekran kısayolları çalışmaya devam eder
+const TAKMA = { odalar: 'ev', guvenlik: 'takip/guvenlik', enerji: 'takip/enerji', bildirim: 'takip/akis', daha: 'ayar' }
+
+function coz(adres) {
+  const [a, p] = adres.split('/').filter(Boolean)
+  if (!a) return ['ev']
+  if (a === 'oda') return coz('ev/' + p)
+  if (TAKMA[a]) return TAKMA[a].split('/')
+  if (!EKRAN[a] || a === 'ev' && p && !ODALAR[p] || a === 'cihaz' && !CIHAZ[p]) return ['ev']
+  return p ? [a, p] : [a]
+}
+
+// --- Gezinme ---
+let yol = coz(location.hash.slice(2)), simdiki = null, govde
+const yigin = [] // telefon çerçevesinde geri dönüş yolu (tam sayfada tarayıcının geçmişi kullanılır)
+let derinlik = 0
+
+function git(adres, { yerine = false } = {}) {
+  const yeni = coz(adres); if (yeni.join('/') === yol.join('/')) return
+  const sekme = SEKME.some(s => s[0] === yeni[0]) && yeni[0] !== yol[0] && !(yeni[0] === 'ev' && yeni[1])
+  if (!yerine) { yigin.push(yol); derinlik++ }
+  yol = yeni
+  if (tam) history[yerine ? 'replaceState' : 'pushState'](null, '', '#/' + yol.join('/'))
+  goster(sekme ? 'sekme' : 'ileri')
+}
+function geri() {
+  if (!derinlik) return git(yol[0] === 'ev' ? 'ev' : UST[yol[0]] || 'ev', { yerine: true })
+  if (tam) return history.back()
+  derinlik--; yol = yigin.pop(); goster('geri')
+}
+if (tam) {
+  history.replaceState(null, '', '#/' + yol.join('/'))
+  addEventListener('hashchange', () => { const y = coz(location.hash.slice(2)); if (y.join('/') === yol.join('/')) return; derinlik = Math.max(0, derinlik - 1); yigin.pop(); yol = y; goster('geri') })
+}
+
 const saat = () => new Date().toLocaleTimeString(dil === 'en' ? 'en-GB' : 'tr-TR', { hour: '2-digit', minute: '2-digit' })
-const tarih = () => new Date().toLocaleDateString(dil === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })
-const anahtar = (id, ad) => `<button type="button" class="anahtar" role="switch" data-tog="${id}" aria-label="${T(ad)}"><i></i></button>`
-const sekmeBtn = (y, i, ad) => `<button type="button" class="satir" data-git="${y}"><span>${ikon(i)}${T(ad)}</span>${ikon('sag', 20)}</button>`
-const geriBtn = `<button type="button" class="yuvarlak geri-btn" data-geri aria-label="${'%G'}">${ikon('geri')}</button>`
-const gb = () => geriBtn.replace('%G', T(['Geri', 'Back']))
-// Bildirimler: evdeki olaylar burada birikir
-let bild = []; try { bild = JSON.parse(depo.oku('ozd-bildirim', 'null')) || [] } catch { /* bozuk kayıt */ }
-if (!bild.length) bild = [{ m: ['Kahve makinesi yarın 07.15 için hazır.', 'The coffee machine is set for 7:15 tomorrow.'], t: Date.now() - 18e5 }, { m: ['Bütün pencereler kapalı, kapı kilitli.', 'All windows are closed and the door is locked.'], t: Date.now() - 54e5 }]
-let yeni = 0
-const HAVA = { gunesli: [['Güneşli', 'Sunny'], 'gunes', 19], bulutlu: [['Bulutlu', 'Cloudy'], 'bulut', 16], yagmurlu: [['Yağmurlu', 'Rainy'], 'yagmur', 13] }
-const FAV = ['isik-salon', 'perde-salon', 'kahve', 'tv', 'klima-yatak', 'kilit']
-const karo = id => `<div class="karo" data-kart><img src="${B}img/cihaz/${id}.webp" alt="" width="440" height="440">${acilir(id) ? anahtar(id, CIHAZ[id].ad) : ''}<button type="button" data-git="cihaz/${id}">${T(CIHAZ[id].ad)}<small data-oz="${id}"></small></button></div>`
-const satir = c => `<li data-kart><img src="${B}img/cihaz/${c.id}.webp" alt="" width="440" height="440" loading="lazy"><button type="button" data-git="cihaz/${c.id}">${T(c.ad)}<small data-oz="${c.id}"></small></button>${acilir(c.id) ? anahtar(c.id, c.ad) : ikon('sag', 20)}</li>`
-const modlar = () => `<div class="serit">${Object.entries(MODLAR).map(([k, m]) => `<button type="button" data-mod="${k}">${ikon(m.ikon, 26)}${T(m.ad)}</button>`).join('')}</div>`
-const EKRAN = {
-  ev: () => { const s = new Date().getHours(), h = HAVA[genel.hava] || HAVA.gunesli; return `<header class="e-bas"><div><p>${tarih()}</p><h2>${T(s < 5 || s > 21 ? ['İyi geceler', 'Good night'] : s < 12 ? ['Günaydın', 'Good morning'] : s < 18 ? ['İyi günler', 'Good afternoon'] : ['İyi akşamlar', 'Good evening'])}</h2></div><div class="e-dugme"><button type="button" class="yuvarlak mik" data-asistan aria-label="${T(['Sesli asistanı aç', 'Open the voice assistant'])}">${ikon('mikrofon')}</button><button type="button" class="yuvarlak" data-git="bildirim" aria-label="${T(['Bildirimler', 'Notifications'])}">${ikon('zil')}${yeni ? `<b>${yeni}</b>` : ''}</button></div></header>
-    <div class="havakart" data-h="${genel.hava}"><div><b>${h[2]}°</b><p>Antalya, ${T(h[0]).toLocaleLowerCase(dil)}<br>${T(['Evde', 'Inside'])} <span data-oz="termostat"></span></p></div>${ikon(genel.gece && genel.hava === 'gunesli' ? 'ay' : h[1], 64)}</div>
-    <div class="ikikart"><button type="button" class="kutu" data-git="enerji">${ikon('enerji')}<b data-watt="*"></b><small>${T(['şu an çekilen güç', 'power right now'])}</small></button><button type="button" class="kutu" data-git="guvenlik">${ikon('guvenlik')}<b data-oz="kilit"></b><small>${T(['giriş kapısı', 'front door'])}</small></button></div>
-    ${tam ? `<button type="button" class="kur-serit" data-kur>${ikon('indir')}<span>${T(['Uygulamayı cihazına kur', 'Install the app on your device'])}</span>${ikon('sag', 20)}</button>` : ''}<h3>${T(['Sahneler', 'Scenes'])}</h3>${modlar()}<h3>${T(['Sık kullanılanlar', 'Favourites'])}</h3><div class="karolar">${FAV.map(karo).join('')}</div>` },
-  odalar: () => `<header class="e-bas"><h2>${T(['Odalar', 'Rooms'])}</h2></header>${Object.entries(ODALAR).map(([o, v]) => `<button type="button" class="odak" data-git="oda/${o}"><img src="${B}img/oda-${o}.webp" alt="" width="1200" height="900" loading="lazy"><b>${T(v.ad)}</b><small>${CIHAZLAR.filter(c => c.oda === o).length} ${T(['cihaz', 'devices'])}, <span data-watt="${o}"></span></small></button>`).join('')}`,
-  oda: o => `${gb()}<div class="oda-kapak"><img src="${B}img/oda-${o}.webp" alt="" width="1200" height="900"></div><header class="e-bas"><div><h2>${T(ODALAR[o].ad)}</h2><p>${ODALAR[o].m2} m², <span data-watt="${o}"></span></p></div><button type="button" class="yuvarlak" data-kapat="${o}" aria-label="${T(['Odadaki her şeyi kapat', 'Turn everything in the room off'])}">${ikon('guc')}</button></header><ul class="liste">${CIHAZLAR.filter(c => c.oda === o).map(satir).join('')}</ul><a class="satir" href="./index.html#oda=${o}"><span>${ikon('kus')}${T(['Odayı 3D gez', 'Walk the room in 3D'])}</span>${ikon('sag', 20)}</a>`,
-  cihaz: id => `${gb()}<div class="cihaz-gor"><img src="${B}img/cihaz/${id}.webp" alt="" width="440" height="440"></div><div id="u-panel"></div><a class="satir" href="./index.html#oda=${CIHAZ[id].oda}&cihaz=${id}"><span>${ikon('kus')}${T(['3D evde göster', 'Show in the 3D house'])}</span>${ikon('sag', 20)}</a>`,
-  guvenlik: () => `<header class="e-bas"><h2>${T(['Güvenlik', 'Security'])}</h2></header><div class="parcali" role="group" aria-label="${T(['Alarm modu', 'Alarm mode'])}">${[['evde', ['Evdeyim', 'Home']], ['gece', ['Gece', 'Night']], ['disari', ['Dışarıda', 'Away']]].map(([k, a]) => `<button type="button" data-alarm="${k}" aria-pressed="${durum.alarmpanel.mod === k}">${T(a)}</button>`).join('')}</div><div class="kam-izgara">${[['kapi', ['Kapı önü', 'Front door']], ['koridor', ['Koridor', 'Hallway']], ['cocuk', ['Çocuk odası', "Kids' room"]]].map(([k, a]) => `<div class="kam"><canvas data-kam="${k}" width="640" height="${k === 'kapi' ? 400 : 480}" role="img" aria-label="${T(a)}"></canvas><span>${T(a)}</span></div>`).join('')}</div><div id="u-panel"></div><h3>${T(['Sensörler', 'Sensors'])}</h3><ul class="liste">${CIHAZLAR.filter(c => ['hareket', 'duman', 'sizinti-mutfak', 'sensor-cocuk'].includes(c.id)).map(satir).join('')}</ul>`,
-  enerji: () => { const g = gunOzet(), d = gun().doluluk[new Date().getHours()]; return `<header class="e-bas"><h2>${T(['Enerji', 'Energy'])}</h2></header><div class="ikikart"><div class="kutu">${ikon('enerji')}<b data-watt="*"></b><small>${T(['şu an', 'right now'])}</small></div><div class="kutu">${ikon('gunes')}<b>${sayi(g.uretim, 1)} kWh</b><small>${T(['bugün üretilen', 'produced today'])}</small></div></div><div class="kutu"><small>${T(['Ev pili', 'Home battery'])}</small><b>${T([`%${sayi(d)}`, `${sayi(d)}%`])}</b><div class="pilcubuk"><i style="width:${d}%"></i></div></div><div class="e-kart" id="u-gun"></div><h3>${T(['Odalara göre', 'By room'])}</h3><div class="e-kart"><ul class="cubuklar" id="u-oda"></ul></div>` },
-  daha: () => `<header class="e-bas"><h2>${T(['Daha fazlası', 'More'])}</h2></header><div>${sekmeBtn('otomasyon', 'otomasyon', ['Otomasyonlar', 'Automations'])}${sekmeBtn('bildirim', 'zil', ['Bildirimler', 'Notifications'])}${sekmeBtn('ayar', 'ayar', ['Ayarlar', 'Settings'])}<a class="satir" href="./index.html"><span>${ikon('ev')}${T(['Siteye dön', 'Back to the site'])}</span>${ikon('sag', 20)}</a></div>`,
-  otomasyon: () => `${gb()}<header class="e-bas" style="padding-left:3.2rem"><h2>${T(['Otomasyonlar', 'Automations'])}</h2></header>${modlar()}<ul class="liste">${KURALLAR.map(k => `<li>${ikon(k.ikon, 28)}<div><b style="font-weight:560">${T(k.eger)}</b><small>${T(k.yap)}</small></div><button type="button" class="anahtar" role="switch" aria-checked="${kuralAcik(k.id)}" data-kural="${k.id}" aria-label="${T(k.eger)}"><i></i></button></li>`).join('')}</ul>`,
-  bildirim: () => { yeni = 0; return `${gb()}<header class="e-bas" style="padding-left:3.2rem"><h2>${T(['Bildirimler', 'Notifications'])}</h2></header><ul class="bild">${bild.map(b => { const d = Math.round((Date.now() - b.t) / 6e4); return `<li>${ikon('zil')}<div>${T(b.m)}<br><small>${d < 1 ? T(['şimdi', 'now']) : d < 60 ? T([`${d} dk önce`, `${d} min ago`]) : T([`${Math.round(d / 60)} saat önce`, `${Math.round(d / 60)} h ago`])}</small></div></li>` }).join('')}</ul>` },
-  ayar: () => `${gb()}<header class="e-bas" style="padding-left:3.2rem"><h2>${T(['Ayarlar', 'Settings'])}</h2></header><div>${[['gece', 'ay', ['Gece görünümü', 'Night view'], genel.gece], ['ses', 'ses', ['Dokunma sesleri', 'Touch sounds'], sesAcik]].map(([k, i, a, v]) => `<div class="satir"><span>${ikon(i)}${T(a)}</span><button type="button" class="anahtar" role="switch" aria-checked="${v}" data-ayar="${k}" aria-label="${T(a)}"><i></i></button></div>`).join('')}</div><h3>${T(['Dil', 'Language'])}</h3><div class="parcali" style="grid-template-columns:1fr 1fr"><button type="button" data-dil="tr" aria-pressed="${dil === 'tr'}">Türkçe</button><button type="button" data-dil="en" aria-pressed="${dil === 'en'}">English</button></div><h3>${T(['Manzaradaki hava', 'Weather in the view'])}</h3><div class="parcali">${Object.entries(HAVA).map(([k, h]) => `<button type="button" data-hava="${k}" aria-pressed="${genel.hava === k}">${T(h[0])}</button>`).join('')}</div><button type="button" class="satir" data-sifirla><span>${ikon('dondur')}${T(['Evi ilk haline getir', 'Reset the house'])}</span></button>`
+const arac = { git, geri, kok, tam, sonYaz: akisYaz }
+
+// Çerçeve: durum çubuğu, ekran alanı ve sekmeler. Dil değişince baştan kurulur
+function cerceve() {
+  simdiki?.temizle?.(); simdiki = null
+  const dugme = ([k, i, ad]) => `<button type="button" data-git="${k}" data-sekme="${k}">${ikon(i, 22)}<span>${T(ad)}</span>${k === 'takip' ? '<b class="rozet" hidden></b>' : ''}</button>`
+  kok.innerHTML = `
+    <div class="u-durum" aria-hidden="true"><time>${saat()}</time><span>${ikon('wifi', 18)}${ikon('pil', 20)}</span></div>
+    <div class="ekr" data-lenis-prevent></div>
+    <nav class="sekmeler" aria-label="${T(['Uygulama menüsü', 'App menu'])}">
+      <i class="s-iz" aria-hidden="true"></i>${SEKME.map(dugme).join('')}
+      ${tam ? `<span class="s-alt"><button type="button" data-asistan>${ikon('mikrofon', 22)}<span>${T(['Sesli asistan', 'Voice assistant'])}</span></button>${RAY.map(dugme).join('')}<a href="./index.html">${ikon('geri', 22)}<span>${T(['Siteye dön', 'Back to the site'])}</span></a></span>` : ''}
+    </nav>`
+  govde = kok.querySelector('.ekr'); goster('')
 }
-const SEKME = [['ev', 'ev', ['Ev', 'Home']], ['odalar', 'odalar', ['Odalar', 'Rooms']], ['guvenlik', 'guvenlik', ['Güvenlik', 'Security']], ['enerji', 'enerji', ['Enerji', 'Energy']], ['daha', 'ayar', ['Daha', 'More']]]
-const ust = { oda: 'odalar', cihaz: 'odalar', otomasyon: 'daha', bildirim: 'daha', ayar: 'daha' }
-function ciz(yon = '') {
-  temiz.forEach(f => f()); temiz = []; const [a, p] = yol, ok = a === 'kilit' || EKRAN[a] && (a !== 'oda' || ODALAR[p]) && (a !== 'cihaz' || CIHAZ[p]); if (!ok) { yol = ['ev']; return ciz(yon) }
-  document.body.classList.toggle('kilitte', a === 'kilit'); document.body.dataset.ekran = a; if (tam || a !== 'kilit') history.replaceState(null, '', '#/' + yol.join('/'))
-  const durumC = `<div class="u-durum" aria-hidden="true"><time>${saat()}</time><span>${ikon('wifi', 18)}${ikon('pil', 20)}</span></div>`
-  if (a === 'kilit') { kok.innerHTML = `${durumC}<div class="kilit" style="--duvar:url(${new URL(`${B}img/kule-${genel.gece ? 'gece' : 'gun'}.webp`, document.baseURI)})"><div><p>${tarih()}</p><time>${saat()}</time></div><ul><li>${ikon('kilit')}<span>${T(['Kapı', 'Door'])}: <span data-oz="kilit"></span></span></li><li>${ikon('enerji')}<span>${T(['Ev şu an', 'The house draws'])} <span data-watt="*"></span>${T([' çekiyor', ''])}</span></li></ul><button type="button" class="kilit-ac">${T(['Açmak için kaydır ya da dokun', 'Swipe or tap to open'])}</button><a class="site-don" href="./index.html">${T(['Siteye dön', 'Back to the site'])}</a></div>`; kilitKur(); guncelle(kok); return }
-  kok.innerHTML = `${durumC}<div class="ekr ${yon}" data-lenis-prevent>${EKRAN[a](p)}</div><nav class="sekmeler" aria-label="${T(['Uygulama menüsü', 'App menu'])}">${SEKME.map(([k, i, ad]) => `<button type="button" data-git="${k}" ${(ust[a] || a) === k ? 'aria-current="page"' : ''}>${ikon(i, 22)}${T(ad)}</button>`).join('')}${tam ? `<a href="./index.html" class="ray-don">${ikon('geri', 20)}${T(['Siteye dön', 'Back to site'])}</a>` : ''}</nav>`
-  if (a === 'cihaz') temiz.push(panelKur($('#u-panel'), p)); if (a === 'guvenlik') { temiz.push(panelKur($('#u-panel'), 'kilit', { baslik: false })); kameralar() }
-  if (a === 'enerji') { yigin($('#u-gun'), { birim: 'kW', ondalik: 2, baslik: ['Bugünkü elektriğin kaynağı', "Source of today's electricity"], her: 6, veri: () => { const g = gun(); return { et: Array.from({ length: 24 }, (_, i) => `${i}:00`), seri: [['gunes', ['Güneş', 'Solar'], '--g1'], ['pil', ['Pil', 'Battery'], '--g3'], ['sebeke', ['Şebeke', 'Grid'], '--g2']].map(([k, ad, renk]) => ({ ad, renk, v: g[k] })) } } }); const c = cubuk($('#u-oda'), { birim: 'W', veri: () => Object.entries(ODALAR).map(([o, v]) => ({ ad: v.ad, v: odaGucu(o), yol: '#/oda/' + o })) }); c(); temiz.push(dinle(c)) }
-  guncelle(kok)
+
+function goster(yon) {
+  const [a, p] = yol
+  // Aynı ekranın alt sayfası (oda, takip bölümü): ekran yerinde kalır, yalnızca içeriği değişir
+  if (simdiki?.ad === a && simdiki.param) { simdiki.param(p); simdiki.guncelle?.(); return isaretle() }
+  const kur = () => {
+    simdiki?.temizle?.()
+    const yeni = govde.cloneNode(false); govde.replaceWith(yeni); govde = yeni // eski dinleyiciler eski ekranla gider
+    govde.className = `ekr ekr-${a} ${gecis ? '' : yon}`; govde.scrollTop = 0; document.body.dataset.ekran = a
+    simdiki = { ad: a, ...EKRAN[a](govde, p, arac) }; baglariYaz(kok); isaretle()
+  }
+  const gecis = yon && tam && !azHareket && document.startViewTransition && !document.hidden
+  if (!gecis) { kur(); if (yon) odakla(); return }
+  // Listedeki cihaz görseli, cihaz ekranındaki büyük görsele dönüşür
+  const id = a === 'cihaz' ? p : simdiki?.ad === 'cihaz' && sonCihaz, kaynak = () => govde.querySelector(`[data-cihaz="${id}"] img, [data-is="${id}"] img, .c-gorsel`)
+  sonCihaz = a === 'cihaz' ? p : sonCihaz
+  const eski = kaynak(); if (id && eski) eski.style.viewTransitionName = 'cihaz'
+  document.documentElement.dataset.yon = yon
+  const g = document.startViewTransition(() => { if (eski) eski.style.viewTransitionName = ''; kur(); const y = id && kaynak(); if (y) y.style.viewTransitionName = 'cihaz' })
+  g.finished.finally(() => { delete document.documentElement.dataset.yon; const y = kaynak(); if (y) y.style.viewTransitionName = ''; odakla() })
 }
-const git = y => { const n = y.split('/'); if (n.join() === yol.join()) return; const s = SEKME.some(x => x[0] === y); if (s) gecmis = []; else gecmis.push(yol); yol = n; ciz(s ? 'sekme' : 'ileri') }
-const geri = () => { yol = gecmis.pop() || [ust[yol[0]] || 'ev']; ciz('geri') }
-// Kilit: yukarı kaydır, dokun ya da Enter
-function kilitKur() { const k = $('.kilit'); let b = null; const ac = () => { k.style.transform = ''; k.classList.add('git'); setTimeout(() => { yol = ['ev']; ciz('sekme') }, 380) }; k.onpointerdown = e => { if (e.target.closest('a,button')) return; b = e.clientY; k.setPointerCapture(e.pointerId); k.style.transition = 'none' }; k.onpointermove = e => { if (b !== null) k.style.transform = `translateY(${Math.min(0, e.clientY - b)}px)` }; k.onpointerup = k.onpointercancel = e => { if (b === null) return; const d = b - e.clientY; b = null; k.style.transition = ''; d > 70 || Math.abs(d) < 6 ? ac() : (k.style.transform = '') }; $('.kilit-ac').onclick = ac }
-function kameralar() { let ac = true; const c = [...kok.querySelectorAll('[data-kam]')].map(e => [e, e.getContext('2d')]), k = t => { if (!ac) return; if (!document.hidden) for (const [e, x] of c) kameraCiz(x, e.width, e.height, e.dataset.kam, t / 1000, e.dataset.kam === 'kapi' && Date.now() - (durum.zil._cal || 0) < 2e4); setTimeout(() => requestAnimationFrame(k), 90) }; k(performance.now()); temiz.push(() => (ac = false)) }
+let sonCihaz = null
+const odakla = () => govde.querySelector('h2')?.focus({ preventScroll: true })
+
+// Seçili sekme ve kaydırılan pirinç iz
+function isaretle() {
+  const a = UST[yol[0]] && !RAY.some(r => r[0] === yol[0]) ? UST[yol[0]] : yol[0], genis = tam && matchMedia('(min-width: 900px)').matches
+  const hedef = RAY.some(r => r[0] === a) && !genis ? 'ev' : a
+  kok.querySelectorAll('[data-sekme]').forEach(b => {
+    const s = b.dataset.sekme === hedef; s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')
+    if (s) { const iz = kok.querySelector('.s-iz'), n = iz.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(), o = n.width / iz.parentElement.offsetWidth || 1; Object.assign(iz.style, { width: b.offsetWidth + 'px', height: b.offsetHeight + 'px', transform: `translate(${(r.left - n.left) / o}px, ${(r.top - n.top) / o}px)` }) }
+  })
+  rozet()
+}
+function rozet() { const r = kok.querySelector('.sekmeler .rozet'), n = yol[0] === 'takip' ? 0 : gorulmeyen(); r.hidden = !n; r.textContent = n }
+
+// --- Dokunmalar ---
+function odayiKapat(o) {
+  const kayit = birlikte(() => { for (const c of CIHAZLAR) if (c.oda === o && 'on' in durum[c.id] && !['guvenlik', 'sensor'].includes(c.tur)) ayarla(c.id, { on: false }) }), n = kayit.n
+  olay(n ? [`${ODALAR[o].ad[0]}: ${n} cihaz kapandı.`, `${ODALAR[o].ad[1]}: ${n} devices off.`] : [`${ODALAR[o].ad[0]} zaten kapalı.`, `${ODALAR[o].ad[1]} is already off.`], n && { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) })
+}
 kok.addEventListener('click', e => {
   if (e.target.closest('[data-asistan]')) { e.stopPropagation(); document.querySelector('#btn-asistan')?.click(); return }
-  const g = e.target.closest('[data-git]'); if (g) return git(g.dataset.git); if (e.target.closest('[data-geri]')) return geri()
+  if (e.target.closest('[data-geri]')) return geri()
+  const g = e.target.closest('[data-git]'); if (g) { navigator.vibrate?.(5); return git(g.dataset.git) }
   const h = e.target.closest('a[href^="#/"]'); if (h) { e.preventDefault(); return git(h.getAttribute('href').slice(2)) }
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset
-  if (d.kapat) { for (const c of CIHAZLAR) if (c.oda === d.kapat && 'on' in durum[c.id] && !['guvenlik', 'sensor'].includes(c.tur)) ayarla(c.id, { on: false }); olay([`${ODALAR[d.kapat].ad[0]}: her şey kapandı.`, `${ODALAR[d.kapat].ad[1]}: everything is off.`]) }
-  if (d.alarm) { ayarla('alarmpanel', { on: d.alarm !== 'evde', mod: d.alarm }); ciz() } if (d.kural) { const v = !kuralAcik(d.kural); kuralSec(d.kural, v); b.setAttribute('aria-checked', v) }
-  if (d.ayar === 'gece') genelAyarla({ gece: !genel.gece }); if (d.ayar === 'ses') sesSec(!sesAcik); if (d.ayar) b.setAttribute('aria-checked', d.ayar === 'gece' ? genel.gece : sesAcik)
-  if (d.dil) dilSec(d.dil); if (d.hava) { genelAyarla({ hava: d.hava }); ciz() } if ('sifirla' in d) { sifirla(); olay(['Ev ilk haline döndü.', 'The house is back to its first state.']) }
+  const d = e.target.closest('button')?.dataset; if (!d) return
+  if (d.kapat) odayiKapat(d.kapat)
+  if (d.alarm) ayarla('alarmpanel', { on: d.alarm !== 'evde', mod: d.alarm })
+  if (d.uygula) kayitUygula(d.uygula)
+  if (d.dil) dilSec(d.dil)
+  if (d.hava) genelAyarla({ hava: d.hava })
+  if ('sifirla' in d) { const kayit = sifirla(); olay(['Ev ilk haline döndü.', 'The house is back to its first state.'], { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) }) }
+  if (d.ayar === 'gece') genelAyarla({ gece: !genel.gece })
+  if (d.ayar === 'ses') { sesSec(!sesAcik); e.target.closest('button').setAttribute('aria-checked', sesAcik) }
+  if (d.ayar === 'oto') { const v = depo.oku('ozd-oto-gece', '') !== '1'; depo.yaz('ozd-oto-gece', v ? '1' : '0'); e.target.closest('button').setAttribute('aria-checked', v); if (v) otoGece() }
 })
-addEventListener('ozd-cihaz', e => git('cihaz/' + e.detail)); addEventListener('ozd-oda', e => git('oda/' + e.detail)); addEventListener('hashchange', () => { yol = location.hash.slice(2).split('/').filter(Boolean); ciz() })
-dinle((t, v) => { if (t === 'olay') { bild = [{ m: v.mesaj, t: Date.now() }, ...bild].slice(0, 20); depo.yaz('ozd-bildirim', JSON.stringify(bild)); yeni++; if (yol[0] === 'bildirim') ciz() } if (t === 'genel' && (yol[0] === 'kilit' || yol[0] === 'ev')) ciz() })
-setInterval(() => { const s = saat(); kok.querySelectorAll('time').forEach(t => t.textContent !== s && (t.textContent = s)) }, 5000)
-dilDegisince(() => ciz()); bagla(kok); ciz()
-export const ekranAc = y => { yol = y.split('/'); gecmis = []; ciz('sekme') }
+addEventListener('ozd-cihaz', e => git('cihaz/' + e.detail)); addEventListener('ozd-oda', e => git('ev/' + e.detail))
+
+// --- Evdeki her değişiklik ekrana yansır ---
+let bekle; const tazele = () => { cancelAnimationFrame(bekle); bekle = requestAnimationFrame(() => { simdiki?.guncelle?.(); rozet() }) }
+dinle(tazele); gunlukDinle(tazele)
+setInterval(() => { if (document.hidden) return; const s = saat(); kok.querySelectorAll('.u-durum time, .kilit time').forEach(t => t.textContent !== s && (t.textContent = s)); simdiki?.sn?.() }, 1000)
+addEventListener('resize', isaretle)
+
+dilDegisince(cerceve); bagla(kok); cerceve()
+let kilit = !tam && !location.hash && kilitEkrani(kok, () => { document.body.classList.remove('kilitte'); kilit = null })
+if (kilit) { document.body.classList.add('kilitte'); kilit.e.querySelector('time').textContent = saat(); baglariYaz(kok) }
+
+export const ekranAc = y => { kilit?.ac(); git(y) }
