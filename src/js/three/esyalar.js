@@ -30,13 +30,14 @@ let yaprakG; const yaprakKoy = (g, yer, yon, egim, boy, en, mal = M.yaprakCift) 
   const m = new THREE.Mesh(yaprakG, mal); m.position.set(...yer); m.rotation.set(egim, yon, 0, 'YXZ'); m.scale.set(en, boy, boy); m.castShadow = m.receiveShadow = true; g.add(m); return m
 }
 export const YAPI = {
-  isik(c) {
+  // tek: cihaz ekranında gösterilirken sıradaki lambalardan yalnızca birkaçı çizilir
+  isik(c, tek) {
     const g = new THREE.Group(), m = isikli('#ffd9a8', 1), tip = c?.tip || 'halka'
     if (tip === 'avize') { for (const [r, y] of [[.62, -.75], [.42, -.55]]) { H(g, r, .022, M.pirinc, [0, y, 0], { don: [P / 2, 0, 0], seg: 64 }); H(g, r, .014, m, [0, y - .022, 0], { don: [P / 2, 0, 0], seg: 64, golge: false }); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * P + r; Boru(g, [[Math.cos(a) * r, y, Math.sin(a) * r], [0, -.02, 0]], .0035, M.pirinc, { seg: 2, s2: 4 }) } } S(g, .07, .07, .03, M.pirinc, [0, -.015, 0]) }
     else if (tip === 'sarkit') for (const z of [-.75, 0, .75]) { S(g, .004, .004, .8, M.siyah, [0, -.4, z], { seg: 6 }); L(g, [[0, .2], [.03, .2], [.05, .16], [.13, .02], [.135, 0], [.12, .01], [.04, .15]], M.pirinc, [0, -1, z]); K(g, .055, m, [0, -.95, z], { golge: false }); S(g, .05, .05, .02, M.pirinc, [0, -.01, z]) }
     else if (tip === 'bulut') { for (const [x, y, z, r] of [[0, 0, 0, .2], [.2, -.03, .03, .15], [-.2, -.02, -.02, .16], [.08, .06, -.1, .14], [-.08, .04, .1, .15]]) K(g, r, m, [x, y - .45, z], { golge: false }); S(g, .004, .004, .4, M.beyaz, [0, -.2, 0], { seg: 6 }) }
-    else if (tip === 'fener') for (const x of [-4.6, -1.5, 1.5, 4.6]) { B(g, .16, .02, .16, M.pirinc, [x, -.25, .98]); B(g, .13, .24, .13, m, [x, -.38, .98], { golge: false }); B(g, .16, .02, .16, M.pirinc, [x, -.51, .98]); B(g, .05, .05, .2, M.pirinc, [x, -.3, 1.1]) }
-    else if (tip === 'spot') for (const x of [-9, -6, -3, 0, 3, 6.5]) { S(g, .07, .07, .06, M.siyah, [x, -.03, 0]); S(g, .055, .055, .01, m, [x, -.062, 0], { golge: false }) }
+    else if (tip === 'fener') for (const x of tek ? [0] : [-4.6, -1.5, 1.5, 4.6]) { B(g, .16, .02, .16, M.pirinc, [x, -.25, .98]); B(g, .13, .24, .13, m, [x, -.38, .98], { golge: false }); B(g, .16, .02, .16, M.pirinc, [x, -.51, .98]); B(g, .05, .05, .2, M.pirinc, [x, -.3, 1.1]) }
+    else if (tip === 'spot') for (const x of tek ? [-.24, 0, .24] : [-9, -6, -3, 0, 3, 6.5]) { S(g, .07, .07, .06, M.siyah, [x, -.03, 0]); S(g, .055, .055, .01, m, [x, -.062, 0], { golge: false }) }
     else { H(g, .42, .03, M.pirinc, [0, -.3, 0], { don: [P / 2, 0, 0], seg: 64 }); H(g, .42, .018, m, [0, -.328, 0], { don: [P / 2, 0, 0], seg: 64, golge: false }); S(g, .05, .05, .03, M.pirinc, [0, -.015, 0]); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * P; Boru(g, [[Math.cos(a) * .42, -.3, Math.sin(a) * .42], [0, 0, 0]], .003, M.pirinc, { seg: 2, s2: 4 }) } }
     return { g, odak: tip === 'fener' ? [4.6, -.4, 1] : tip === 'spot' ? [0, 0, 0] : 0, tik(s, t, dt) { m.emissive.set(s.renk); m.emissiveIntensity = yaklas(m.emissiveIntensity, s.on ? .6 + s.bri / 100 * 2.4 : 0, dt, 6) } }
   },
@@ -50,7 +51,8 @@ export const YAPI = {
     return { g, tik(s, z, dt) { g1 = yaklas(g1, s.on ? .35 + .65 * s.bri / 100 : 0, dt, 5); m.color.setScalar(Math.max(.012, g1)); l.emissiveIntensity = s.on ? 2 : .3; if (s.on && z - son > .2) { son = z; const k = s.kaynak === 'hdmi1' ? 'film' : s.kaynak === 'hdmi2' ? 'ev' : s.app; t.ciz((c, w, h) => ciz[k](c, w, h, z)) } } }
   },
   soundbar() { const g = new THREE.Group(), m = isikli('#e2c08e', 0); B(g, 1.2, .07, .1, M.mat, [0, 0, 0], { r: .03, seg: 4 }); B(g, 1.12, .045, .004, M.siyah, [0, 0, .051]); const h = []; for (let i = 0; i < 16; i++) h.push(B(g, .03, .006, .004, m, [-.45 + i * .06, 0, .055], { dyn: true, golge: false })); const p = parcacik(g, 10, [0, .05, .05], { renk: '#e2c08e', boy: .02, hiz: [0, .14, .05], yay: [.5, 0, .02], omur: 2.2, op: .6, ek: true }); return { g, tik(s, t, dt) { m.emissiveIntensity = yaklas(m.emissiveIntensity, s.on ? 2.2 : 0, dt); h.forEach((b, i) => { b.scale.y = s.on ? 1 + 5 * Math.abs(Math.sin(t * (4 + i % 5) + i)) * s.ses / 100 : 1 }); p(s.on, dt) } } },
-  perde(c) {
+  perde(c, tek) {
+    if (tek) c = { ...c, gen: 3.1 }
     const g = new THREE.Group(), w = c?.gen || 2.4, h = 2.72; S(g, .018, .018, w + .2, M.pirinc, [0, 2.8, 0], { don: [0, 0, P / 2], seg: 12 }); for (const x of [-1, 1]) K(g, .035, M.pirinc, [x * (w / 2 + .1), 2.8, 0])
     const tul = ozel('#f6efe2', .95, 0, { transparent: true, opacity: .55, side: 2, depthWrite: false }), kar = ozel('#2a3f63', .9, 0, { side: 2 }), p = [-1, 1].map(y => { const d = DG(g, [y * w / 2, 0, 0]); const k = kumas(d, w / 2, h, tul, [-y * w / 4, h / 2 + .06, 0]); return [d, k] }); let a = -1
     return { g, tik(s, t, dt) { const eski = a; a = a < 0 ? s.acik / 100 : yaklas(a, s.acik / 100, dt, 2.2); p.forEach(([d, k], i) => { d.scale.x = 1 - a * .86; k.material = s.kumas === 'karart' ? kar : tul; k.castShadow = s.kumas === 'karart'; d.position.z = Math.sin(t * .7 + i) * .006 }); return Math.abs(eski - a) > .0015 } }

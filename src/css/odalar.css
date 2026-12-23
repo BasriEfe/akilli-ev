@@ -1,0 +1,104 @@
+/* Odalar sayfası: canlı plan, oda şeridi, oda bölümleri ve cihaz kartları */
+
+/* ---------- Açılış: başlık, arama ve canlı plan ---------- */
+.o-ust { padding: clamp(6.5rem, 14vh, 9rem) 0 clamp(1.5rem, 3vw, 2.5rem) }
+.o-ust-ic { display: grid; gap: 1.8rem }
+.o-ust-ic > * { min-width: 0 }
+.o-metin .buyuk { margin-top: 1rem; min-height: 3em; font-variant-numeric: tabular-nums }
+.o-ara { display: grid; gap: .6rem; margin-top: 1.4rem }
+.ara, .o-tur select { height: 54px; border-radius: 99px; background: var(--kart); box-shadow: inset 0 0 0 1.5px var(--cizgi); transition: box-shadow .25s }
+.ara { display: flex; align-items: center; gap: .7rem; padding: 0 1.2rem }
+.ara input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none }
+.ara input::placeholder { color: var(--soluk); opacity: 1 }
+.ara:focus-within, .o-tur select:focus-visible { box-shadow: inset 0 0 0 2px var(--vurgu); outline: none }
+.o-tur select {
+  width: 100%; padding: 0 2.8rem 0 1.3rem; border: 0; cursor: pointer; -webkit-appearance: none; appearance: none; color: inherit;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: calc(100% - 1.55rem) 55%, calc(100% - 1.2rem) 55%; background-size: .36rem .36rem; background-repeat: no-repeat;
+}
+.o-plan { --yr: var(--r) }
+.o-plan .plan { box-shadow: var(--golge) }
+.o-plan .plan-ipucu { margin-top: .7rem; font-size: 1rem }
+/* Arama yapılırken plan yer kaplamaz, sonuçlar hemen altta görünür */
+.ariyor .o-plan, .ariyor .o-serit { display: none }
+@media (min-width: 600px) { .o-ara { grid-template-columns: minmax(0, 1fr) 13rem } .o-plan .p-oda span { font-size: .95rem } .o-plan .p-oda small { font-size: .9rem } }
+@media (min-width: 1000px) {
+  .o-ust-ic { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--oluk); align-items: center; min-height: min(46rem, calc(100svh - 14rem)) }
+  .o-metin { grid-column: 1 / span 5; padding-right: 1.5vw }
+  .o-metin h1 { font-size: clamp(3.4rem, 1.4rem + 4.4vw, 6.2rem) }
+  .o-ara { grid-template-columns: 1fr }
+  .o-plan { grid-column: 6 / -1 }
+  .ariyor .o-ust-ic { min-height: 0 }
+}
+@media (hover: hover) {
+  .o-plan .p-oda:hover { background: #ffe2a62e; box-shadow: inset 0 0 0 2px #e2c08e }
+  .o-plan .p-oda:hover span { background: #0e1a2b; transform: translateY(-3px) }
+}
+
+/* ---------- Oda şeridi ---------- */
+.o-serit { position: sticky; top: 4.6rem; z-index: 20; background: color-mix(in srgb, var(--zemin) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-block: 1px solid var(--cizgi) }
+.o-serit ul { position: relative; display: flex; justify-content: space-between; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--kenar) * -1); padding-inline: calc(var(--kenar) - .8rem) }
+.o-serit a { display: flex; align-items: center; min-height: 54px; padding: 0 .8rem; white-space: nowrap; text-decoration: none; font-weight: 540; color: var(--soluk); transition: color .3s }
+.o-serit a[aria-current] { color: var(--yazi) }
+.o-serit ul > i { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--bronz); opacity: 0; transition: transform .55s var(--yay), width .55s var(--yay), opacity .3s }
+@media (hover: hover) { .o-serit a:hover { color: var(--yazi) } }
+
+/* ---------- Oda bölümü ---------- */
+.oda { padding-block: clamp(2.8rem, 6vw, 5.5rem); scroll-margin-top: 90px }
+.oda + .oda { border-top: 1px solid var(--cizgi) }
+.oda .sar { display: grid; gap: 1.8rem }
+.oda .sar > * { min-width: 0 }
+.oda-kunye { display: grid; gap: .8rem; align-content: start }
+.oda-gorsel { position: relative; aspect-ratio: 4/3; overflow: hidden; border-radius: 50vw 50vw var(--r) var(--r) / 34vw 34vw var(--r) var(--r); background: var(--lacivert); isolation: isolate }
+.oda-gorsel a { display: block; height: 100% }
+.oda-gorsel img { width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--parlak, 1)); transition: transform 1.2s var(--yay), filter 1s ease }
+/* Işık kapanınca oda kararır: gündüz pencere ışığı kalır, gece ay ışığı */
+.oda-gorsel.karanlik img { filter: brightness(.56) saturate(.72) }
+[data-tema='gece'] .oda-gorsel.karanlik img { filter: brightness(.3) saturate(.6) hue-rotate(-8deg) }
+.oda-isik {
+  position: absolute; left: 50%; bottom: 1rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: 0 1.2rem 0 .95rem; border-radius: 99px; white-space: nowrap;
+  color: #fff; font-weight: 560; background: #0b1422a6; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff33; transition: background-color .4s, color .4s, transform .3s var(--yay);
+}
+.oda-isik[aria-pressed='true'] { background: #e2c08e; color: #0e1a2b; box-shadow: 0 0 34px #ffcf8f8c }
+.oda-isik:active { transform: scale(.95) }
+.oda h2 { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 4rem); margin-top: .3rem }
+.oda-satir { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap }
+.oda-satir p { color: var(--soluk); font-variant-numeric: tabular-nums }
+@media (hover: hover) { .oda-gorsel a:hover img { transform: scale(1.04) } }
+
+/* ---------- Cihaz kartları ---------- */
+.cihazlar { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-content: start }
+.cihaz {
+  position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: .2rem 1rem; padding: .7rem .8rem .7rem .7rem;
+  background: var(--kart); border-radius: var(--r); transition: transform .5s var(--yay), box-shadow .5s;
+}
+/* Cihaz açıkken arkası ampul ışığı, kapalıyken nötr */
+.cihaz img { width: 92px; height: 92px; object-fit: contain; border-radius: 10px; background: radial-gradient(circle at 50% 42%, #cdbfa6, #dcd1bd 72%); transition: transform .7s var(--yay), background-color .5s }
+.cihaz.acik img { background: radial-gradient(circle at 50% 40%, #e6bd78, #dcc8a6 74%) }
+[data-tema='gece'] .cihaz img { background: radial-gradient(circle at 50% 42%, #4c5c77, #2c3e5c 75%) }
+[data-tema='gece'] .cihaz.acik img { background: radial-gradient(circle at 50% 40%, #a98350, #44506a 78%) }
+.cihaz h3 { font: 560 1.02rem/1.25 var(--govde); letter-spacing: 0 }
+.cihaz h3 a { text-decoration: none }
+.cihaz h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r) }
+.cihaz p { color: var(--soluk); font-size: .95rem; line-height: 1.3; margin-top: .15rem }
+.cihaz .anahtar { position: relative; z-index: 1 }
+@media (hover: hover) {
+  .cihaz:hover { transform: translateY(-4px); box-shadow: var(--golge) }
+  .cihaz:hover img { transform: scale(1.06) }
+  .cihaz::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(260px circle at var(--fx, 50%) var(--fy, 50%), #e2c08e3d, #e2c08e00 70%); opacity: 0; transition: opacity .4s; pointer-events: none }
+  .cihaz:hover::before { opacity: 1 }
+}
+@media (min-width: 1000px) {
+  .oda .sar { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--oluk) }
+  .oda-kunye { grid-column: 1 / span 5; position: sticky; top: 9.6rem; align-self: start }
+  .cihazlar { grid-column: 6 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .oda-gorsel { aspect-ratio: 1/1; max-height: calc(100svh - 20rem); width: 100%; border-radius: 20vw 20vw var(--r) var(--r) }
+}
+@media (min-width: 1180px) {
+  .cihazlar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem }
+  .cihaz { grid-template-columns: minmax(0, 1fr) auto; padding: .6rem .6rem .9rem; align-content: start }
+  .cihaz img { grid-column: 1 / -1; width: 100%; height: clamp(150px, 13.5vw, 230px) }
+  .cihaz > :not(img) { margin-inline: .5rem }
+  .cihaz > .anahtar { margin-left: 0 }
+}
+.bos-sonuc { padding-block: 4rem; display: grid; justify-items: center; gap: 1.4rem; text-align: center }

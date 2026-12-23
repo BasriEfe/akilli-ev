@@ -17,7 +17,7 @@
   --lacivert: #0e1a2b; --lacivert2: #1a2c47; --bronz: #c79a5e; --bronz2: #e2c08e; --ceviz: #4a2c1a; --fildisi: #f3ead9;
   --dolgu: #0e1a2b; --dolgu-yazi: #f3ead9; --cam: #fbf6ecd9; --cam-a: #fffdf8a6; --cam-b: #fbf6ec73; --cam-isik: #ffffffd9; --cam-kenar: #ffffff73; --golge: 0 18px 50px -18px #2b1a0c59;
   --baslik: 'Marcellus', 'Times New Roman', serif; --italik: 'Cormorant Garamond Variable', Georgia, serif; --govde: 'Figtree Variable', system-ui, sans-serif;
-  --kenar: clamp(1.25rem, 5vw, 5rem); --ara: clamp(5rem, 12vw, 11rem); --r: 14px; --r2: 26px;
+  --kenar: clamp(1.25rem, 5vw, 5rem); --ara: clamp(4.5rem, 9vw, 8rem); --oluk: 24px; --r: 14px; --r2: 26px;
   --yay: cubic-bezier(.2, .8, .2, 1); --yumusak: cubic-bezier(.65, 0, .25, 1);
   color-scheme: light;
   transition: --zemin 1.5s ease, --zemin2 1.5s ease, --kart 1.5s ease, --yazi 1.5s ease, --soluk 1.5s ease, --vurgu 1.5s ease, --cizgi 1.5s ease;
