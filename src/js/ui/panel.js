@@ -44,14 +44,20 @@ const TIP = {
 const KALIP = { ceket: 'M22 18 9 24l3 25 6-1v12h11l1-34 1 34h11V48l6 1 3-25-13-6-8 9z', gomlek: 'M22 18 10 24l1 24h6v12h26V48h6l1-24-12-6-8 6z', kaban: 'M22 18 9 24l3 26 5-1-2 14h30l-2-14 5 1 3-26-13-6-8 7z', tisort: 'M22 18 8 25l5 12 6-2v25h22V35l6 2 5-12-14-7c-3 5-13 5-16 0z', elbise: 'M23 18l-3 2 4 16-9 27h30l-9-27 4-16-3-2c-3 5-11 5-14 0z', kazak: 'M21 18 9 25l2 27h7v7h24v-7h7l2-27-12-7c-4 3-14 3-18 0z', pantolon: 'M19 19h22l3 44H33l-3-28-3 28H16z' }
 const aski = t => `<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M30 12c0-6 7-4 5-9M30 12 8 24M30 12l22 12" fill="none" stroke="#c79a5e" stroke-width="2.500" stroke-linecap="round"/><path d="${KALIP[t]}" fill="var(--r)" stroke="#0e1a2b" stroke-opacity=".18"/></svg>`
 // Bir cihazın panelini kurar. Dönen fonksiyon dinleyicileri temizler.
-export function panelKur(kok, id, { baslik = true } = {}) {
-  const c = CIHAZ[id]; let l = [], ac = true, raf
+export function panelKur(kok, id, { baslik = true, kisa = 0, guc: gucDugme = true } = {}) {
+  const c = CIHAZ[id]; let l = [], ac = true, raf, hepsi = false
   const guncel = () => l.forEach(k => k.g(durum[id]))
   const ciz = () => {
     kok.innerHTML = ''; kok.classList.add('panel'); l = []
     if (baslik) { const b = el(`<header class="k-bas"><p>${T(ODALAR[c.oda].ad)}</p><h2 tabindex="-1">${T(c.baslik || c.ad)}</h2></header>`); kok.append(b) }
-    if ('on' in c.durum && !c.kontrol.some(k => k.k === 'on')) { const p = el(`<button type="button" class="k-guc" role="switch" aria-label="${T(c.ad)}"><span class="k-guc-i">${ikon('guc', 26)}</span><span><b></b><small></small></span></button>`); p.onclick = () => { guce(id, !durum[id].on); cal(durum[id].on ? 'ac' : 'kapa') }; kok.append(p); l.push({ g: s => { p.setAttribute('aria-checked', !!s.on); p.querySelector('b').textContent = s.on ? T(['Açık', 'On']) : T(['Kapalı', 'Off']); p.querySelector('small').textContent = s.bitis > Date.now() ? T([`${Math.ceil((s.bitis - Date.now()) / 6e4)} dk sonra kapanır`, `Off in ${Math.ceil((s.bitis - Date.now()) / 6e4)} min`]) : c.watt ? sayi(guc(id), guc(id) % 1 ? 1 : 0) + ' W' : '' } }) }
-    for (const k of c.kontrol) { const t = TIP[k.t](k, id); kok.append(t.e); l.push(t) }
+    if (gucDugme && 'on' in c.durum && !c.kontrol.some(k => k.k === 'on')) { const p = el(`<button type="button" class="k-guc" role="switch" aria-label="${T(c.ad)}"><span class="k-guc-i">${ikon('guc', 26)}</span><span><b></b><small></small></span></button>`); p.onclick = () => { guce(id, !durum[id].on); cal(durum[id].on ? 'ac' : 'kapa') }; kok.append(p); l.push({ g: s => { p.setAttribute('aria-checked', !!s.on); p.querySelector('b').textContent = s.on ? T(['Açık', 'On']) : T(['Kapalı', 'Off']); p.querySelector('small').textContent = s.bitis > Date.now() ? T([`${Math.ceil((s.bitis - Date.now()) / 6e4)} dk sonra kapanır`, `Off in ${Math.ceil((s.bitis - Date.now()) / 6e4)} min`]) : c.watt ? sayi(guc(id), guc(id) % 1 ? 1 : 0) + ' W' : '' } }) }
+    // Çok ayarı olan cihazda önce en çok kullanılanlar görünür, kalanı düğmeyle açılır
+    const cok = kisa && c.kontrol.length > kisa + 1, ek = el('<div class="k-ek"></div>')
+    c.kontrol.forEach((k, i) => { const t = TIP[k.t](k, id); (cok && i >= kisa ? ek : kok).append(t.e); l.push(t) })
+    if (cok) {
+      const b = el(`<button type="button" class="k-hepsi" aria-expanded="${hepsi}"><span></span>${ikon('asagi', 20)}</button>`), yaz = () => { ek.hidden = !hepsi; b.setAttribute('aria-expanded', hepsi); b.firstElementChild.textContent = hepsi ? T(['Daha az göster', 'Show less']) : T([`Tüm ayarlar (${c.kontrol.length - kisa} ayar daha)`, `All settings (${c.kontrol.length - kisa} more)`]) }
+      b.onclick = () => { hepsi = !hepsi; yaz(); guncel() }; yaz(); kok.append(ek, b)
+    }
     const bag = { dolap: 'sepet', sepet: 'camasir', camasir: 'kurutucu', ocak: 'aspirator', zil: 'kilit', tv: 'soundbar', kahve: 'buzdolabi' }[id]; if (bag) { const b = el(`<button type="button" class="k-bag">${T(['Bağlı cihaz', 'Linked device'])}: ${T(CIHAZ[bag].ad)}${ikon('sag', 18)}</button>`); b.onclick = () => dispatchEvent(new CustomEvent('ozd-cihaz', { detail: bag })); kok.append(b) }
     guncel()
   }

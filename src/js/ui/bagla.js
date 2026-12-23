@@ -17,7 +17,7 @@ export function bagla(kok = document) {
     const t = e.target.closest('[data-tog]')
     if (t) { e.preventDefault(); const id = t.dataset.tog, v = !acikMi(id); 'on' in durum[id] ? guce(id, v) : ayarla(id, { acik: v ? 100 : 0 }); cal(v ? 'ac' : 'kapa'); navigator.vibrate?.(8) }
     const m = e.target.closest('button[data-mod]')
-    if (m) { modUygula(m.dataset.mod); cal('gecis'); const a = MODLAR[m.dataset.mod].ad; olay([`${a[0]} sahnesi uygulandı.`, `${a[1]} scene applied.`], { ad: ['Geri al', 'Undo'], yap: geriAl }) }
+    if (m) { const kayit = modUygula(m.dataset.mod); cal('gecis'); const a = MODLAR[m.dataset.mod].ad; olay([`${a[0]} sahnesi uygulandı.`, `${a[1]} scene applied.`], { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) }) }
   })
   let bekle; const g = () => { cancelAnimationFrame(bekle); bekle = requestAnimationFrame(() => guncelle(kok)) }
   dinle(g); dilDegisince(g); guncelle(kok)

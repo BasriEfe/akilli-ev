@@ -1,5 +1,7 @@
 // Bu site için çizilmiş ikon seti: 24'lük kare, 1.5 kalınlıkta çizgi
 const I = {
+  sol: '<path d="m15 5-7 7 7 7"/>',
+  takip: '<path d="M3 12.5h3.6l2.2-6 4.2 12 2.7-8 1.3 2h4"/>',
   gunes: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>',
   ay: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
   bulut: '<path d="M7 18.5h10.2a3.8 3.8 0 0 0 .5-7.6A6 6 0 0 0 6.2 10 4.3 4.3 0 0 0 7 18.5z"/>',

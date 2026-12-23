@@ -9,21 +9,22 @@ export const HAVA = {
   bulutlu: { ad: ['Bulutlu', 'Cloudy'], ikon: 'bulut', isi: 16 },
   yagmurlu: { ad: ['Yağmurlu', 'Rainy'], ikon: 'yagmur', isi: 13 }
 }
-export const hava = () => HAVA[genel.hava] || HAVA.gunesli
+// Gece "güneşli" yerine "açık" denir ve dışarısı birkaç derece serindir
+export const hava = () => { const h = HAVA[genel.hava] || HAVA.gunesli; return genel.gece ? { ...h, ...(h === HAVA.gunesli ? { ad: ['Açık', 'Clear'], ikon: 'ay' } : {}), isi: h.isi - 5 } : h }
 export const isikMi = c => c.tur === 'isik' || c.tur === 'isik2'
 export const acikIsik = oda => CIHAZLAR.filter(c => isikMi(c) && (!oda || c.oda === oda) && durum[c.id].on)
 export const acikCihazlar = () => CIHAZLAR.filter(c => c.tur === 'perde' ? durum[c.id].acik > 0 : durum[c.id].on && c.watt > 2)
 
 // --- Ana ekranın başındaki cümle: evde şu an ne oluyor? ---
 export function evCumlesi() {
-  const n = acikIsik().length, h = hava(), alarm = durum.alarmpanel.mod
+  const n = acikIsik().length, h = hava(), alarm = durum.alarmpanel.mod, ic = iklim('salon').isi
   const isik = n ? [`${n} ışık açık`, `${n} light${n > 1 ? 's' : ''} on`] : ['ışıklar kapalı', 'lights off']
   const kapi = durum.kilit.kilitli ? ['Kapı kilitli', 'Door locked'] : ['Giriş kapısı açık', 'The front door is open']
   const gz = h.ad.map(a => a.toLocaleLowerCase('tr'))
   return {
     uyari: !durum.kilit.kilitli,
     baslik: alarm === 'disari' && durum.kilit.kilitli ? ['Ev korumada, kapı kilitli', 'House armed, door locked'] : [`${kapi[0]}, ${isik[0]}`, `${kapi[1]}, ${isik[1]}`],
-    alt: [`İçerisi ${durum.termostat.isi}°, dışarısı ${h.isi}° ve ${gz[0]}`, `${durum.termostat.isi}° inside, ${h.isi}° and ${gz[1]} outside`]
+    alt: [`İçerisi ${ic}°, dışarısı ${h.isi}° ve ${gz[0]}`, `${ic}° inside, ${h.isi}° and ${gz[1]} outside`]
   }
 }
 

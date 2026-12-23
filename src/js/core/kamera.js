@@ -18,12 +18,16 @@ function yazi(c, metin, x, y, boy, hiza) {
   c.shadowBlur = 0
 }
 
-// Kapıdaki ziyaretçi: yüzü seçilmeyen yumuşak bir siluet ve hareket algılama kutusu
+// Kapıdaki ziyaretçi: yüzü seçilmeyen yumuşak bir siluet, üstten gelen ışık ve hareket algılama kutusu
 function ziyaretci(c, w, h, z) {
-  const x = w * .56, y = h * (.02 * Math.sin(z * 1.4)), koyu = genel.gece ? '#1c2321' : '#26304a'
-  c.save(); c.filter = `blur(${Math.max(2, w * .008)}px)`; c.fillStyle = koyu
-  c.beginPath(); c.ellipse(x, h * .34 + y, w * .052, h * .1, 0, 0, 7); c.fill()
-  c.beginPath(); c.roundRect(x - w * .115, h * .45 + y, w * .23, h * .62, w * .07); c.fill(); c.restore()
+  const x = w * .56, y = h * (.012 * Math.sin(z * 1.4)), gece = genel.gece
+  const r = c.createLinearGradient(x - w * .12, h * .24, x + w * .14, h)
+  r.addColorStop(0, gece ? '#59645f' : '#6b7590'); r.addColorStop(.35, gece ? '#2c3431' : '#333d57'); r.addColorStop(1, gece ? '#141917' : '#1a2236')
+  c.save(); c.filter = `blur(${Math.max(2, w * .009)}px)`; c.fillStyle = r
+  c.beginPath(); c.ellipse(x, h * .33 + y, w * .046, h * .098, 0, 0, 7); c.fill()                     // baş
+  c.beginPath(); c.roundRect(x - w * .026, h * .4 + y, w * .052, h * .09, w * .02); c.fill()             // boyun
+  c.beginPath(); c.moveTo(x - w * .05, h * .455 + y); c.bezierCurveTo(x - w * .13, h * .48 + y, x - w * .135, h * .56 + y, x - w * .135, h * .72 + y); c.lineTo(x - w * .115, h * 1.1); c.lineTo(x + w * .115, h * 1.1); c.lineTo(x + w * .135, h * .72 + y); c.bezierCurveTo(x + w * .135, h * .56 + y, x + w * .13, h * .48 + y, x + w * .05, h * .455 + y); c.closePath(); c.fill() // omuz ve gövde
+  c.restore()
   c.strokeStyle = '#e2c08e'; c.lineWidth = Math.max(1.5, w * .004)
   const k = w * .04, [x0, y0, x1, y1] = [x - w * .15, h * .19 + y, x + w * .15, h * .93]
   c.beginPath()

@@ -29,24 +29,27 @@ export function ayarla(id, yama, yay = true, sessiz = false) {
   Object.assign(durum[id], yama); kaydet(); haber('cihaz', id, { once, yama, yerel: yay, toplu: !!toplu || sessiz })
   if (yay) kanal?.postMessage({ t: 'cihaz', id, yama })
 }
-// Birden çok değişikliği tek iş sayar (sahne, otomasyon). Dönen kayıtla hepsi geri alınabilir
+// Birden çok değişikliği tek iş sayar (sahne, otomasyon) ve eski hâlleri bir kayıtta tutar: geriAl(kayıt)
+// ekle verilirse değişiklikler o kayda katılır, böylece sahnenin tetiklediği kural da sahneyle birlikte geri alınır
 let toplu = null, kesme = 0
 const sakla = (id, yama) => { for (const k in yama) if (k[0] !== '_' && k !== 'acildi' && JSON.stringify(durum[id][k]) !== JSON.stringify(yama[k])) (toplu[id] ??= {})[k] ??= structuredClone(durum[id][k]) }
-export function birlikte(is) {
-  toplu = {}; const g = { ...genel }
-  try { is() } finally { const once = toplu; toplu = null; sonIs = { once, genel: { mod: g.mod, gece: g.gece } } }
-  return Object.keys(sonIs.once).length
+export function birlikte(is, ekle) {
+  const kayit = ekle || { once: {}, genel: { mod: genel.mod, modZ: genel.modZ, gece: genel.gece }, z: Date.now() }
+  toplu = kayit.once
+  try { is() } finally { toplu = null }
+  kayit.n = Object.keys(kayit.once).length
+  return kayit
 }
 // Değişiklikler sırayla görünür (ışıklar tek tek yanar) ama eski hâlleri baştan saklanır
 export function sirayla(l, ara = 230) {
   const k = kesme; if (toplu) for (const [id, yama] of l) sakla(id, yama)
   l.forEach(([id, yama], i) => setTimeout(() => k === kesme && ayarla(id, yama, true, true), i * ara))
 }
-let sonIs = null
-export function geriAl() {
-  if (!sonIs) return
-  const { once, genel: g } = sonIs; sonIs = null; kesme++
-  for (const id in once) ayarla(id, once[id], true, true); genelAyarla(g); haber('geri')
+export function geriAl(kayit) {
+  if (!kayit || kayit.bitti) return
+  kayit.bitti = true; kesme++; genel.geriZ = Date.now()
+  for (const id in kayit.once) ayarla(id, kayit.once[id], true, true)
+  genelAyarla(kayit.genel); haber('geri')
 }
 export function genelAyarla(yama, yay = true) {
   Object.assign(genel, yama)
@@ -63,11 +66,12 @@ kanal?.addEventListener('message', ({ data }) => {
   else haber(data.t, data.v)
 })
 export const yayinla = (t, v) => kanal?.postMessage({ t, v })
-export const sifirla = () => { const v = varsayilan(); birlikte(() => { for (const i in v) ayarla(i, v[i]); genelAyarla({ mod: '' }) }) }
+export const sifirla = () => { const v = varsayilan(); return birlikte(() => { for (const i in v) ayarla(i, v[i]); genelAyarla({ mod: '' }) }) }
 // Anlık güç (W): cihaz kataloğundaki tüketim ve duruma göre
 export const guc = id => {
   const c = CIHAZ[id], s = durum[id]; if (!c.watt) return 0
   if (!s.on) return c.watt < 30 ? 0 : 0.5
+  if (id === 'kahve' && !(Date.now() - s._brew < 9000)) return 28 // demlemiyorsa yalnızca suyu sıcak tutar
   return c.watt * (s.bri !== undefined ? 0.15 + 0.85 * s.bri / 100 : 1)
 }
 export const odaGucu = oda => CIHAZLAR.filter(c => c.oda === oda).reduce((t, c) => t + guc(c.id), 0)
@@ -110,11 +114,12 @@ export const MODLAR = {
 }
 export function modUygula(ad) {
   const m = MODLAR[ad], y = m.yap()
-  const n = birlikte(() => {
+  const kayit = birlikte(() => {
     for (const id in y) if (durum[id]) ayarla(id, y[id])
     genelAyarla({ mod: ad, modZ: Date.now(), ...(m.gece !== undefined ? { gece: m.gece } : {}) })
   })
-  haber('sahne', ad, { n }); return n
+  sonSahne = kayit; haber('sahne', ad, { n: kayit.n }); return kayit
 }
+export let sonSahne = null
 // Sahne uygulanınca kaç cihazın değişeceği (düğmenin altındaki özet)
 export const modSayisi = ad => { const y = MODLAR[ad].yap(); return Object.keys(y).filter(id => durum[id]).length }

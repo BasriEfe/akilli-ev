@@ -1,8 +1,9 @@
 // "Olursa yap" kuralları: cihazlar birbirini tetikler. Açık/kapalı bilgisi, son çalışma saati ve
 // kullanıcının kendi yazdığı kurallar tarayıcıda saklanır.
-import { durum, genel, ayarla, dinle, olay, birlikte, sirayla, geriAl, modUygula, MODLAR } from './store.js'
+import { durum, genel, genelAyarla, ayarla, dinle, olay, birlikte, sirayla, geriAl, modUygula, sonSahne, MODLAR } from './store.js'
 import { CIHAZ, CIHAZLAR } from './devices.js'
 import { kaydet } from './gunluk.js'
+import { gunesSaati } from './takip.js'
 import { depo } from './i18n.js'
 
 const oku = (k, v) => { try { return JSON.parse(depo.oku(k, v)) } catch { return JSON.parse(v) } }
@@ -53,9 +54,11 @@ export const kuralAcik = id => !kapali.includes(id)
 export const kuralSon = id => sonlar[id]
 export function kuralSec(id, v) { kapali = kapali.filter(k => k !== id); if (!v) kapali.push(id); depo.yaz('ozd-kural', JSON.stringify(kapali)) }
 export function calistir(k) {
-  birlikte(() => k.is()); sonlar[k.id] = Date.now(); depo.yaz('ozd-kural-son', JSON.stringify(sonlar))
+  // Kuralı bir sahne tetiklediyse ikisi birlikte geri alınır, ayrıca bildirim çıkmaz
+  const sahne = sonSahne && !sonSahne.bitti && Date.now() - sonSahne.z < 2500 ? sonSahne : null
+  const kayit = birlikte(() => k.is(), sahne); sonlar[k.id] = Date.now(); depo.yaz('ozd-kural-son', JSON.stringify(sonlar))
   const m = [`${k.eger[0]}: ${k.yap[0].toLocaleLowerCase('tr')}`, `${k.eger[1]}: ${k.yap[1].toLowerCase()}`]
-  kaydet('otomasyon', k.ikon, m); olay(m.map(x => x + '.'), { ad: ['Geri al', 'Undo'], yap: geriAl })
+  kaydet('otomasyon', k.ikon, m); if (!sahne) olay(m.map(x => x + '.'), { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) })
 }
 
 // Koşul yanlıştan doğruya geçtiği anda kural çalışır. Sahnenin kendi ışık düzenini bozmamak için
@@ -64,9 +67,17 @@ const once = Object.fromEntries(KURALLAR.map(k => [k.id, !!k.bak()]))
 function tara() {
   for (const k of [...KURALLAR]) {
     const v = !!k.bak(); if (v === once[k.id]) continue; once[k.id] = v
-    if (!v || !kuralAcik(k.id) || document.hidden || (k.id === 'gece' || k.id === 'gunduz') && Date.now() - genel.modZ < 1500) continue
+    if (!v || !kuralAcik(k.id) || document.hidden || (k.id === 'gece' || k.id === 'gunduz') && Date.now() - Math.max(genel.modZ, genel.geriZ || 0) < 1500) continue
     setTimeout(() => calistir(k), 500)
   }
 }
 dinle(t => { if (t === 'cihaz' || t === 'genel') tara() })
 setInterval(tara, 5000)
+
+// Ayarlardaki "gün batımında geceye geç": Antalya'nın gün doğumu ve gün batımına göre
+export function otoGece() {
+  if (depo.oku('ozd-oto-gece', '') !== '1') return
+  const s = gunesSaati(), t = new Date(), simdi = t.getHours() + t.getMinutes() / 60, gece = simdi < s.dogus || simdi >= s.batis
+  if (gece !== genel.gece) genelAyarla({ gece })
+}
+otoGece(); setInterval(otoGece, 60000)
