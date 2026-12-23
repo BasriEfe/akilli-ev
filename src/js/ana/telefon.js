@@ -12,6 +12,10 @@ export function telefonSahnesi({ ev, azHareket, kaydirAdima }) {
   const dar = matchMedia('(max-width: 899px)')
   let uyg = null, hedef = null, kutu = null, adim = -1, oran = 0
 
+  // Geniş ekranda telefon menünün altına bütünüyle sığacak kadar ölçeklenir (gerçek boyu 812 px)
+  const sigdir = () => (dar.matches ? tel.style.removeProperty('--ts') : tel.style.setProperty('--ts', Math.min(1.3, (innerHeight - 116) / 812).toFixed(3)))
+  sigdir(); addEventListener('resize', sigdir)
+
   // Uygulama ancak yaklaşınca iner
   const yukle = () => (uyg ??= import('../ui/uyg.js').then(m => { requestAnimationFrame(() => { olc(); yaz() }); return m }))
 

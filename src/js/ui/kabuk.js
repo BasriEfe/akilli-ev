@@ -16,14 +16,16 @@ export function bildir(mesaj, dugme) {
   if (dugme) { const b = document.createElement('button'); b.type = 'button'; b.textContent = T(dugme.ad); b.onclick = () => { dugme.yap(); e.remove() }; e.append(b) }
   const k = $('#bildirimler'); while (k.children.length > 1) k.firstChild.remove(); k.append(e); setTimeout(() => { e.classList.add('git'); setTimeout(() => e.remove(), 400) }, dugme ? 8000 : 3600)
 }
+// Bir dosya inemezse sayfa yine açılır, kullanıcı yeniden deneyebilir
+export const tekrarDene = () => bildir(['3D ev yüklenemedi, bağlantını kontrol et.', 'The 3D house could not load, check your connection.'], { ad: ['Tekrar dene', 'Try again'], yap: () => location.reload() })
 // --- Preloader: gerçek yükleme yüzdesi ---
 function yukleyici(is) {
   const y = $('#yukleyici'), o = $('#y-oran'), yollar = y.querySelectorAll('path'); yollar.forEach(p => p.setAttribute('pathLength', 1))
-  let hedef = .04, p = 0, bitti = false, ok; const son = new Promise(r => (ok = r)), bas = performance.now(), icten = kokEl.classList.contains('gecisle'), enaz = azHareket ? 0 : icten ? 450 : 1100
+  let hedef = .04, p = 0, bitti = false, ok; const son = new Promise(r => (ok = r)), bas = performance.now(), icten = kokEl.classList.contains('gecisle'), enaz = azHareket ? 0 : document.body.classList.contains('app-sayfa') ? 200 : icten ? 350 : 700
   try { sessionStorage.removeItem('ozd-gecis') } catch { /* */ }
   const resim = [...document.images].filter(i => i.loading !== 'lazy'), isler = [document.fonts.ready, ...resim.map(i => i.complete ? 1 : new Promise(r => (i.onload = i.onerror = r)))]
   let n = 0; const taban = is ? .1 : 1; isler.forEach(x => Promise.resolve(x).then(() => { n++; hedef = Math.max(hedef, n / isler.length * taban) }))
-  const hep = Promise.all([...isler, is?.(q => (hedef = Math.max(hedef, .1 + q * .9)))]).then(() => (hedef = 1)).catch(e => { console.error(e); hedef = 1 })
+  const hep = Promise.all([...isler, is?.(q => (hedef = Math.max(hedef, .1 + q * .9)))]).then(() => (hedef = 1)).catch(e => { console.error(e); hedef = 1; son.then(tekrarDene) })
   hep.then(() => (bitti = true))
   const kare = () => { const g = performance.now() - bas, ust = enaz ? g / enaz : 1; p = Math.min(p + Math.max(.002, (Math.min(hedef, ust) - p) * .12), Math.min(hedef, Math.max(ust, .01))); y.style.setProperty('--p', p.toFixed(3)); o.textContent = Math.round(p * 100)
     if (bitti && p > .995) { o.textContent = 100; y.classList.add('acil'); kokEl.classList.add('hazir'); setTimeout(() => y.remove(), 1400); setTimeout(ok, azHareket ? 0 : 350) } else requestAnimationFrame(kare) }

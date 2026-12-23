@@ -36,9 +36,9 @@ export class Ev {
   }
   // Kaydırma kamerası: CatmullRom eğrisi dağlardan dairenin üstüne taşır
   yolKur() {
-    const g = this.en < .95 ? 1.45 : 1, k = this.kusPoz
-    this.yol = new THREE.CatmullRomCurve3([V(34 * g, -71, 182 * g), V(22 * g, -58, 138 * g), V(-38, -30, 96 * g), V(-52, -8, 52), V(-24, 6, 37), V(14, 13, 34), k.clone().lerp(V(8, 20, 24), .45), k.clone()], false, 'centripetal')
-    this.bak = new THREE.CatmullRomCurve3([V(0, -24, 0), V(0, -22, 0), V(0, -12, 0), V(0, -2, 0), V(0, 1.2, 0), V(0, 1, 0), this.kusBak.clone().lerp(V(0, 1, 0), .4), this.kusBak.clone()], false, 'centripetal')
+    const dar = this.en < .95, g = dar ? 1.45 : 1, k = this.kusPoz
+    this.yol = new THREE.CatmullRomCurve3([dar ? V(54, -71, 295) : V(28, -71, 203), V(22 * g, -58, 138 * g), V(-38, -30, 96 * g), V(-52, -8, 52), V(-24, 6, 37), V(14, 13, 34), k.clone().lerp(V(8, 20, 24), .45), k.clone()], false, 'centripetal')
+    this.bak = new THREE.CatmullRomCurve3([V(0, dar ? -7 : -14, 0), V(0, -18, 0), V(0, -12, 0), V(0, -2, 0), V(0, 1.2, 0), V(0, 1, 0), this.kusBak.clone().lerp(V(0, 1, 0), .4), this.kusBak.clone()], false, 'centripetal')
   }
   async yukle(ilerle) { let a = 0, b = 0; const bil = () => ilerle?.(a * .3 + b * .7); await this.yukleDis(q => { a = q; bil() }); await this.yukleIc(q => { b = q; bil() }) }
   // Dokular ekran kartına parça parça gider, ekran donmaz
@@ -179,11 +179,11 @@ export class Ev {
     if (this.oda) { // odadan odaya: kapıdan geçer gibi kısa kararma
       this.oda = o; this.gozH.set(x, y, z); this.goz.copy(this.gozH); this.yawH = this.yaw = Math.atan2(x - bx, z - bz); this.pitchH = this.pitch = -.12; this.poz(0); this.sonda(o); this.imza = ''; return }
     this.oda = o; this.gozH.set(x, y, z); this.goz.copy(this.gozH); this.yawH = this.yaw = Math.atan2(x - bx, z - bz); this.pitchH = this.pitch = -.12
-    this.sonda(o); this.gecisK = { k: 0 }; await gsap.to(this.gecisK, { k: 1, duration: this.hizli ? .01 : 2.7, ease: 'power2.inOut' }); this.gecisK = null; this.imza = ''
+    this.sonda(o); this.gecisK = { k: 0 }; await gsap.to(this.gecisK, { k: 1, duration: this.hizli ? .01 : 1.9, ease: 'power2.inOut' }); this.gecisK = null; this.imza = ''
   }
   async kusaDon() {
     if (!this.oda || this.gecisK) return; this.gozH.copy(this.goz); this.yawH = this.yaw; this.pitchH = this.pitch; this.gecisK = { k: 1 }; this.imza = ''
-    await gsap.to(this.gecisK, { k: 0, duration: this.hizli ? .01 : 2.3, ease: 'power2.inOut' }); this.gecisK = null; this.oda = null; this.imza = ''
+    await gsap.to(this.gecisK, { k: 0, duration: this.hizli ? .01 : 1.7, ease: 'power2.inOut' }); this.gecisK = null; this.oda = null; this.imza = ''
   }
   cevir(dx, dy) { const h = this.icFov() / this.h * P / 180 * 1.25; this.yawH += dx * h; this.pitchH = Math.max(-1.15, Math.min(1.05, this.pitchH + dy * h)) }
   // Eşyaların içinden geçmemek için hedefin üstünden aşağı ışın atılır

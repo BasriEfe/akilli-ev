@@ -43,23 +43,26 @@ export class Cizim {
   // Gerçek 3D köşelerden kalem çizgileri üretir
   cizgiler() {
     const V = (...a) => new THREE.Vector3(...a), L = [], W = this.tv.width, H = this.tv.height, pr = p => { const q = p.project(this.ev.kam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H] }, ek = (n, g = 1, a = .7) => L.push({ n: n.map(p => pr(V(...p))), g, a })
-    // Önce mimarın kılavuz çizgileri, sonra kütle, katlar, kemerler, tapınak, zemin
+    // Önce kulenin ana hatları kalın çizilir: ilk saniyede ne çizildiği anlaşılır
+    const kose = (a, b, r) => { const n = [[-a, 0, b - r * .4]]; for (let i = 0; i <= 5; i++) { const q = Math.PI - i / 5 * Math.PI / 2; n.push([-a + r + Math.cos(q) * r, 0, b - r + Math.sin(q) * r]) } for (let i = 0; i <= 5; i++) { const q = Math.PI / 2 - i / 5 * Math.PI / 2; n.push([a - r + Math.cos(q) * r, 0, b - r + Math.sin(q) * r]) } n.push([a, 0, -b + r]); return n }
+    for (const [x, z] of [[-11.55, 7.55], [11.55, 7.55], [11.55, -7.55]]) for (const d of [0, .16]) ek([[x + d, -89, z], [x + d, -20, z], [x, 47.6, z]], 1.9, .9)
+    for (const [a, b, y] of [[12, 8, 55], [12, 8, 55.4], [9, 5.7, 58.6], [9, 5.7, 59], [15, 11, -89]]) ek(kose(a, b, 2).map(q => [q[0], y, q[2]]), 1.4, .9); for (const x of [-7.5, 7.5]) ek([[x, 55.4, 4.2], [x, 58.6, 4.2]], 1.1, .8)
+    // Mimarın silik kılavuz çizgileri ana hatlarla aynı anda uzar
+    const ilk = L.length
     const uzat = (a, b, k) => { const v = b.map((q, i) => (q - a[i]) * k); return [a.map((q, i) => q - v[i]), b.map((q, i) => q + v[i])] }
     for (const [x, z] of [[-12, 8], [12, 8], [12, -8], [-12, -8]]) ek(uzat([x, -100, z], [x, 48, z], .09), .7, .35)
     ek(uzat([-600, -101, -900], [600, -101, -900], .4), .8, .45); ek(uzat([-12, -100, 8], [-12, -100, -8], 5), .6, .25); ek(uzat([-12, -100, 8], [12, -100, 8], 2.5), .6, .25)
-    for (const [x, z] of [[-11.55, 7.55], [11.55, 7.55], [11.55, -7.55]]) for (const d of [0, .16]) ek([[x + d, -89, z], [x + d, -20, z], [x, 47.6, z]], 1.4, .8)
+    const son = L.length
     // Dalgalanan balkonlar, aralarındaki kanatlar, giriş ve taçtaki kemerler
-    const kose = (a, b, r) => { const n = [[-a, 0, b - r * .4]]; for (let i = 0; i <= 5; i++) { const q = Math.PI - i / 5 * Math.PI / 2; n.push([-a + r + Math.cos(q) * r, 0, b - r + Math.sin(q) * r]) } for (let i = 0; i <= 5; i++) { const q = Math.PI / 2 - i / 5 * Math.PI / 2; n.push([a - r + Math.cos(q) * r, 0, b - r + Math.sin(q) * r]) } n.push([a, 0, -b + r]); return n }
     for (let k = -26; k <= 14; k++) { const s = Math.min(1, Math.abs(k - .5) / 5), a = 13.35 * (1 + .052 * Math.sin(k * .36) * s), b = 9.35 * (1 + .075 * Math.sin(k * .36 + 1.9) * s), n = kose(a, b, 2.1); ek(n.map(q => [q[0], k * 3.4, q[2]]), 1.25, .85); if (k && k < 14) ek(n.map(q => [q[0], k * 3.4 + 1.04, q[2]]), .55, .45) }
     for (let i = 1; i < 6; i++) ek([[-12 + i * 4, -88.4, 8.1], [-12 + i * 4, 47.6, 8.1]], .9, .6); for (let i = 1; i < 4; i++) ek([[12.1, -88.4, -8 + i * 4], [12.1, 47.6, -8 + i * 4]], .8, .5)
     const kemer = (x, z, w, y, h) => { const r = w / 2, n = [[x - r, y, z]]; for (let j = 0; j <= 8; j++) { const a = Math.PI * (1 - j / 8); n.push([x + Math.cos(a) * r, y + h - r + Math.sin(a) * r, z]) } n.push([x + r, y, z]); ek(n, 1, .8) }
     for (let i = 0; i < 6; i++) kemer(-10 + i * 4, 8.2, 3.1, 0, 2.75); for (let i = 0; i < 8; i++) { kemer(-11.8 + i * 3.375, 9.8, 2.5, -99.1, 9.6); kemer(-9.45 + i * 2.7, 7, 2, 47.6, 6.9) }
-    for (const [a, b, y] of [[12, 8, 55], [12, 8, 55.4], [9, 5.7, 58.6], [9, 5.7, 59], [15, 11, -89]]) ek(kose(a, b, 2).map(q => [q[0], y, q[2]]), 1.4, .9); for (const x of [-7.5, 7.5]) ek([[x, 55.4, 4.2], [x, 58.6, 4.2]], 1.1, .8)
     for (const s of [-33, 33]) for (const y of [-95.1, -94.65]) ek(kose(15, 10.5, 4).map(q => [q[0] + s, y, q[2] - 4]), 1, .7)
     for (const R of [31, 40, 50, 60]) { const n = []; for (let i = 0; i <= 44; i++) { const a = i / 44 * 6.35 + .4; n.push([Math.cos(a) * R, -99.8, 6 + Math.sin(a) * R * .84]) } ek(n, .9, .6) }
     const t = this.ev.dunya.tekne; for (const g of t) { const { x, y, z } = g.position, b = g.scale.y, s = Math.sign(g.scale.x); ek([[x + .06 * b * s, y, z], [x + .06 * b * s, y + 1.3 * b, z], [x + .56 * b * s, y, z], [x - .44 * b * s, y, z], [x, y + 1.4 * b, z]], 1, .8) }
     const r = (() => { let s = 9; return () => (s = s * 16807 % 2147483647) / 2147483647 })(); let top = 0
-    for (const c of L) { const n = []; let u = 0; for (let i = 1; i < c.n.length; i++) { const [a, b] = [c.n[i - 1], c.n[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.min(60, Math.ceil(d / 14))); if (!isFinite(d)) continue; for (let j = i > 1 ? 1 : 0; j <= k; j++) n.push([a[0] + (b[0] - a[0]) * j / k + (r() - .5) * 1.1, a[1] + (b[1] - a[1]) * j / k + (r() - .5) * 1.1]); u += d } c.n = n; c.bas = top; c.u = Math.max(10, u) ** .72; top += c.u }
+    for (const [q, c] of L.entries()) { const n = []; let u = 0; for (let i = 1; i < c.n.length; i++) { const [a, b] = [c.n[i - 1], c.n[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.min(60, Math.ceil(d / 14))); if (!isFinite(d)) continue; for (let j = i > 1 ? 1 : 0; j <= k; j++) n.push([a[0] + (b[0] - a[0]) * j / k + (r() - .5) * 1.1, a[1] + (b[1] - a[1]) * j / k + (r() - .5) * 1.1]); u += d } c.n = n; const es = q >= ilk && q < son; c.bas = es ? 0 : top; c.u = Math.max(10, u) ** .72; if (!es) top += c.u }
     L.forEach(c => { c.bas /= top; c.u /= top }); return L
   }
   kalemCiz(k) { // yalnızca yeni kısım çizilir
@@ -70,8 +73,8 @@ export class Cizim {
     const e = this.ev; e.donuk = true; e.poz(0); this.L = this.cizgiler(); const u = this.u
     const f = (dt) => { this.boyut(); u.uT.value += dt; const r = e.cizici; r.copyFramebufferToTexture(u.uSahne.value); const a = r.autoClear; r.autoClear = false; r.render(this.sah, this.kam); r.autoClear = a }
     const c = { k: 0 }; e.sonraki.push(f); f(0); asama?.('basla')
-    await new Promise(ok => { this.zaman = gsap.timeline({ onComplete: ok }).to(c, { k: 1.02, duration: 5.2, ease: 'power1.inOut', onUpdate: () => this.kalemCiz(c.k) }, .25).to(u.uCiz, { value: 1, duration: 3.2, ease: 'none' }, 2.5).call(() => asama?.('boya'), null, 5.5).to(u.uBoya, { value: 1, duration: 4.3, ease: 'power1.in' }, 5.6).call(() => asama?.('bitti'), null, 9.2) })
+    await new Promise(ok => { this.zaman = gsap.timeline({ onComplete: ok }).to(c, { k: 1.02, duration: 2.9, ease: 'sine.out', onUpdate: () => this.kalemCiz(c.k) }, .05).to(u.uCiz, { value: 1, duration: 1.8, ease: 'none' }, 1).call(() => asama?.('boya'), null, 2.55).to(u.uBoya, { value: 1, duration: 2.5, ease: 'power1.in' }, 2.6).call(() => asama?.('bitti'), null, 4.25) })
     e.sonraki.splice(e.sonraki.indexOf(f), 1); e.donuk = false; u.uSahne.value.dispose(); this.kalem.dispose()
   }
-  atla() { this.zaman?.timeScale(7) }
+  atla() { this.zaman?.timeScale(6) }
 }

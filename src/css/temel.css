@@ -135,7 +135,7 @@ html[lang='tr'] .dil-btn span:first-child, html[lang='en'] .dil-btn span:last-ch
 /* Preloader: tapınak kemeri açılır */
 .yukleyici { position: fixed; inset: 0; z-index: 150; display: none; place-items: center; color: var(--fildisi) }
 .js .yukleyici { display: grid }
-.y-kanat { position: absolute; top: 0; bottom: 0; width: 50.2%; background: radial-gradient(120% 70% at var(--x) 60%, #1a2c47, #0b1422 70%); transition: transform 1.25s var(--yumusak) } .y-sol { left: 0; --x: 100% } .y-sag { right: 0; --x: 0% }
+.y-kanat { position: absolute; top: 0; bottom: 0; width: 50.2%; background: radial-gradient(120% 70% at var(--x) 60%, #1a2c47, #0b1422 70%); transition: transform .95s var(--yumusak) } .app-sayfa .y-kanat { transition-duration: .5s } .y-sol { left: 0; --x: 100% } .y-sag { right: 0; --x: 0% }
 .y-ic { position: relative; display: grid; justify-items: center; gap: .5rem; transition: opacity .4s, transform .8s var(--yay) }
 .yukleyici .simge { width: clamp(120px, 26vw, 190px); overflow: visible } .yukleyici .simge path { fill: transparent; stroke: #c79a5e; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)) } .yukleyici .simge .s-d { stroke: #e2c08e; fill: color-mix(in srgb, #ffcf8f calc(var(--p, 0) * 100%), transparent); filter: drop-shadow(0 0 calc(var(--p, 0) * 26px) #ffb765) }
 .y-ad { font: 400 1.7rem/1 var(--baslik); margin-top: 1rem } .y-oran { font: italic 500 clamp(3rem, 9vw, 5rem)/1 var(--italik); color: #e2c08e; font-variant-numeric: tabular-nums lining-nums } .y-oran small { font-size: .5em; margin-left: .08em } .y-not { font-size: var(--yazi-kucuk); color: #b9bcc6 }
@@ -149,11 +149,19 @@ html[lang='tr'] .dil-btn span:first-child, html[lang='en'] .dil-btn span:last-ch
 @media (hover: hover) and (pointer: fine) { .imlec.var { display: block; position: fixed; left: 0; top: 0; z-index: 160; pointer-events: none; width: 0; height: 0 } .imlec::before { content: ''; position: absolute; width: 38px; height: 38px; margin: -19px; border-radius: 50%; border: 1.5px solid var(--bronz); transition: transform .35s var(--yay), background-color .3s, opacity .3s; opacity: .8 } .imlec.ust-te::before { transform: scale(1.5); background: color-mix(in srgb, var(--bronz) 22%, transparent) } .imlec.bas::before { transform: scale(.75) } .imlec span { position: absolute; left: 30px; top: 12px; white-space: nowrap; font-size: var(--yazi-etiket); font-weight: 600; padding: .3rem .75rem; border-radius: var(--r-tam); background: var(--lacivert); color: var(--fildisi); opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .35s var(--yay) } .imlec.yazili span { opacity: 1; transform: none } }
 
 /* Bildirimler */
-html.iceride .bildirimler { bottom: auto; top: 5rem } html.kusta:not(.iceride) .bildirimler { bottom: calc(max(1.2rem, env(safe-area-inset-bottom)) + 4.6rem) }
-.bildirimler { position: fixed; z-index: 125; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: .5rem; justify-items: center; width: max-content; max-width: calc(100vw - 7rem); pointer-events: none }
-.bildirim { background: var(--lacivert); color: var(--fildisi); border-radius: 18px; padding: .7rem 1.15rem; font-size: var(--yazi-kucuk); line-height: 1.4; box-shadow: 0 0 0 1px #e2c08e40, 0 16px 40px -12px #0009; animation: bil-gir .6s var(--yay) } .bildirim.git { opacity: 0; transform: translateY(10px); transition: .35s }
+
+/* Bildirim cam menünün hemen altına düşer: alttaki düğmelerin ve sekmelerin üstünü örtmez */
+.bildirimler { position: fixed; z-index: 125; left: 50%; top: calc(max(.7rem, env(safe-area-inset-top)) + 4.9rem); transform: translateX(-50%); display: grid; gap: .5rem; justify-items: center; width: max-content; max-width: calc(100vw - 7rem); pointer-events: none }
+.bildirim { background: var(--lacivert); color: var(--fildisi); border-radius: 18px; padding: .7rem 1.15rem; font-size: var(--yazi-kucuk); line-height: 1.4; box-shadow: 0 0 0 1px #e2c08e40, 0 16px 40px -12px #0009; animation: bil-gir .6s var(--yay) } .bildirim.git { opacity: 0; transform: translateY(-10px); transition: .35s }
 .bildirim button { pointer-events: auto; color: #e2c08e; font-weight: 600; margin-left: .7rem; min-height: 32px; text-decoration: underline; text-underline-offset: 3px }
-@keyframes bil-gir { from { opacity: 0; transform: translateY(24px) scale(.94) } }
+@keyframes bil-gir { from { opacity: 0; transform: translateY(-18px) scale(.94) } }
+
+/* Açılır kutu: ok her sayfada aynı */
+select {
+  -webkit-appearance: none; appearance: none; color: inherit;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%) !important;
+  background-position: calc(100% - 1.55rem) 55%, calc(100% - 1.2rem) 55% !important; background-size: .36rem .36rem !important; background-repeat: no-repeat !important;
+}
 
 /* Sesli asistan */
 .asistan-btn { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 120; width: 58px; height: 58px; border-radius: 50%; background: var(--lacivert); color: #e2c08e; display: grid; place-items: center; box-shadow: 0 0 0 1px #e2c08e59, 0 14px 34px -10px #000a; transition: transform .4s var(--yay) }
@@ -166,7 +174,9 @@ html.iceride .bildirimler { bottom: auto; top: 5rem } html.kusta:not(.iceride) .
 .as-oneri { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.2rem; padding-inline: 1.2rem } .as-oneri button { white-space: nowrap; min-height: 44px; padding: 0 1rem; border-radius: var(--r-tam); box-shadow: inset 0 0 0 1px #e2c08e55; font-size: var(--yazi-kucuk) }
 .as-form { display: flex; gap: .5rem } .as-form input { flex: 1; min-width: 0; height: 48px; border-radius: var(--r-tam); border: 1px solid #f3ead94d; background: #14233a; color: #f3ead9; padding: 0 1.1rem } .as-form input::placeholder { color: #a9afbd } .as-form button { width: 48px; height: 48px; border-radius: 50%; background: #c79a5e; color: #0e1a2b; display: grid; place-items: center; flex: none }
 
-@media (max-width: 899px) { .asistan-btn { width: 50px; height: 50px; transition: transform .45s var(--yay), opacity .3s } .asagi-kayar .asistan-btn:not([aria-expanded='true']) { transform: translateY(90px); opacity: 0; pointer-events: none } }
+@media (max-width: 899px) { .asistan-btn { width: 50px; height: 50px; transition: transform .45s var(--yay), opacity .3s } }
+/* Aşağı kaydırırken düğme çekilir, alttaki yazıların üstünde durmaz; yukarı kaydırınca geri gelir */
+.asagi-kayar .asistan-btn:not([aria-expanded='true']) { transform: translateY(90px); opacity: 0; pointer-events: none }
 
 /* Alt bilgi */
 .alt { background: var(--lacivert); color: var(--fildisi); padding-block: clamp(4rem, 9vw, 8rem) 1.8rem; position: relative; overflow: hidden }

@@ -1,7 +1,7 @@
 // Ana sayfa: çizimden gerçeğe, kuleden eve, kuş bakışından odaya
 import '../css/ana.css'
 import '../css/bolumler.css'
-import { kabuk, lenis, bildir, azHareket, imlecYazi } from '../js/ui/kabuk.js'
+import { kabuk, lenis, bildir, azHareket, imlecYazi, tekrarDene } from '../js/ui/kabuk.js'
 import { T, dilDegisince, depo } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../js/core/devices.js'
 import { ikon, odaIkon } from '../js/ui/ikon.js'
@@ -21,8 +21,8 @@ const durakOlc = () => { durak.kus = kok.classList.contains('webgl-yok') ? 0 : $
 const kusY = () => bolum.offsetTop + durak.kus
 // Önce yükleme ekranı boyansın, 3D motoru ondan sonra insin ve kurulsun
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 250) })
-const [{ Ev }, { Cizim }] = await Promise.all([import('../js/three/sahne.js'), import('../js/three/cizim.js')])
-try { ev = new Ev($('#ev')) } catch (e) { console.info('WebGL yok, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; $('#ic-yukle').remove(); kok.classList.add('webgl-yok') }
+const [Ev, Cizim] = await Promise.all([import('../js/three/sahne.js').then(m => m.Ev), import('../js/three/cizim.js').then(m => m.Cizim)]).catch(e => { console.error(e); setTimeout(tekrarDene, 2500); return [] })
+try { ev = new Ev($('#ev')) } catch { console.info('3D açılamadı, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; $('#ic-yukle').remove(); kok.classList.add('webgl-yok') }
 if (ev) ev.sakin = azHareket
 durakOlc()
 // --- Kuş bakışı oda etiketleri ve oda değiştirme düğmeleri ---
@@ -46,7 +46,7 @@ async function kus() { if (!odada || ev.gecisK) return; jiroKapat(); $('#hud').h
 $('#btn-kus').onclick = kus
 // Görünür yol: tek dokunuşla kuş bakışına, oradan da sitenin devamına
 const kay = (y, s) => lenis ? lenis.scrollTo(y, { duration: s, easing: t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 }) : scrollTo({ top: y })
-$('#btn-gez').onclick = () => kay(kusY(), 5.5)
+$('#btn-gez').onclick = () => kay(kusY(), 4.6)
 $('#btn-devam').onclick = () => kay(bolum.offsetTop + durak.tel + (durak.son - durak.tel) * .06, 2.6)
 // Telefon sahnesi: ev küçülür, uygulamaya dönüşür
 const telefon = telefonSahnesi({ ev, azHareket, kaydirAdima: i => kay(bolum.offsetTop + durak.tel + (durak.son - durak.tel) * (i + .4) / telefon.adimSayisi, 1.1) })
@@ -108,7 +108,7 @@ dalisBolumu({ azHareket }); durumBolumu({ azHareket })
 dilDegisince(odaYaz); odaYaz(); cihazEkranKur()
 // --- Açılış ---
 $('#btn-atla').onclick = () => cizim?.atla()
-async function girisOyna() { $('#btn-atla').hidden = false; kok.classList.add('cizimde'); lenis?.stop(); document.body.style.overflow = 'hidden'; cizim = new Cizim(ev); ev.durdur = false; ev.ayar(); await cizim.oyna(a => { if (a === 'basla') kok.classList.add('cizildi'); if (a === 'boya') cal('gecis'); if (a === 'bitti') kok.classList.add('sahnede') }); cizim = null; $('#btn-atla').hidden = true; kok.classList.remove('cizimde'); lenis?.start(); document.body.style.overflow = ''; depo.yaz('ozd-giris', '1') }
+async function girisOyna() { $('#btn-atla').hidden = false; kok.classList.add('cizimde'); lenis?.stop(); document.body.style.overflow = 'hidden'; cizim = new Cizim(ev); ev.durdur = false; ev.ayar(); await cizim.oyna(a => { if (a === 'basla') kok.classList.add('cizildi'); if (a === 'boya') { cal('gecis'); kok.classList.add('boyaniyor') } if (a === 'bitti') { kok.classList.add('sahnede'); $('#btn-atla').hidden = true } }); cizim = null; $('#btn-atla').hidden = true; kok.classList.remove('cizimde', 'boyaniyor'); lenis?.start(); document.body.style.overflow = ''; depo.yaz('ozd-giris', '1') }
 $('#btn-tekrar').onclick = async () => { if (!ev) return; lenis ? lenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0); ev.p = ev.ph = 0; kok.classList.remove('sahnede'); oku(); await girisOyna() }
 const hedef = new URLSearchParams(location.hash.slice(1)), hOda = CIHAZ[hedef.get('cihaz')]?.oda || hedef.get('oda'); let goruldu = false; try { goruldu = sessionStorage.getItem('ozd-giris') === '1'; sessionStorage.setItem('ozd-giris', '1') } catch { /* */ }
 const girisVar = ev && !ODALAR[hOda] && !azHareket && !goruldu && scrollY < 80
