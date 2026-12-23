@@ -13,5 +13,5 @@ export const gorsel = (id, ek = '') => `<img ${ek} src="${B}img/cihaz/${id}.webp
 export const odaAdi = id => kisaAd(CIHAZ[id].oda)
 export const baslik = (ad, { geri, ek = '' } = {}) => `<header class="e-bas">${geri ? `<button type="button" class="yuvarlak" data-geri aria-label="${T(['Geri', 'Back'])}">${ikon('geri')}</button>` : ''}<h2 tabindex="-1">${T(ad)}</h2>${ek}</header>`
 export const bolum = (grup, secili, liste, ad) => `<div class="parcali" role="group" aria-label="${T(ad)}" style="--n:${liste.length}">${liste.map(([k, a]) => `<button type="button" data-${grup}="${k}" aria-pressed="${k === secili}">${T(a)}</button>`).join('')}</div>`
-export const saatKisa = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
+export const saatKisa = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
 export { ODALAR }

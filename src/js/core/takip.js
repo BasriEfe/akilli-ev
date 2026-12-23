@@ -114,6 +114,6 @@ export function gunesSaati(t = new Date()) {
   const ogle = 12 - (30.7 - 45) / 15 - denk / 60
   return { dogus: ogle - yari, batis: ogle + yari }
 }
-export const saatYaz = s => `${String(Math.floor(s)).padStart(2, '0')}.${String(Math.round(s % 1 * 60) % 60).padStart(2, '0')}`
+export const saatYaz = s => `${String(Math.floor(s)).padStart(2, '0')}:${String(Math.round(s % 1 * 60) % 60).padStart(2, '0')}`
 export const oran = (v, b = 0) => [`%${sayi(v, b)}`, `${sayi(v, b)}%`]
 export { CIHAZ }

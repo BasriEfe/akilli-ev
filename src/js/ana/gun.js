@@ -7,7 +7,7 @@ import { bildir } from '../ui/kabuk.js'
 const $ = s => document.querySelector(s)
 // Sahne ve günün hangi dakikasında olduğu. Tatilin saati yok
 const GUN = [['sabah', 7 * 60 + 15], ['cikis', 8 * 60 + 40], ['misafir', 19 * 60], ['film', 21 * 60 + 30], ['uyku', 23 * 60 + 45], ['tatil', null]]
-const saatYaz = d => `${String(Math.floor(d / 60)).padStart(2, '0')}.${String(Math.floor(d % 60)).padStart(2, '0')}`
+const saatYaz = d => `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(Math.floor(d % 60)).padStart(2, '0')}`
 const yumusak = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 export function gunBolumu({ azHareket, git, evdeGor }) {

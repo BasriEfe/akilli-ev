@@ -4,9 +4,9 @@ import '../../css/panel.css'
 import '../../css/sayfa.css'
 import '../../css/uygulama.css'
 import '../../css/uyg.css'
-import { T, dil, dilSec, dilDegisince, depo, adet } from '../core/i18n.js'
+import { T, dil, dilSec, dilDegisince, depo, adet, sayi } from '../core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../core/devices.js'
-import { durum, genel, genelAyarla, ayarla, dinle, birlikte, geriAl, sifirla, olay } from '../core/store.js'
+import { durum, genel, genelAyarla, ayarla, dinle, birlikte, geriAl, sifirla, olay, toplamGuc } from '../core/store.js'
 import { gunlukDinle, gorulmeyen } from '../core/gunluk.js'
 import { otoGece } from '../core/otomasyon.js'
 import { bagla, guncelle as baglariYaz } from './bagla.js'
@@ -71,6 +71,7 @@ function cerceve() {
   kok.innerHTML = `
     <div class="u-durum" aria-hidden="true"><time>${saat()}</time><span>${ikon('wifi', 18)}${ikon('pil', 20)}</span></div>
     <div class="ekr" data-lenis-prevent></div>
+    <p class="guc-hap" role="status"></p>
     <nav class="sekmeler" aria-label="${T(['Uygulama menüsü', 'App menu'])}">
       <i class="s-iz" aria-hidden="true"></i>${SEKME.map(dugme).join('')}
       ${tam ? `<span class="s-alt"><button type="button" data-asistan>${ikon('mikrofon', 22)}<span>${T(['Sesli asistan', 'Voice assistant'])}</span></button>${RAY.map(dugme).join('')}<a href="./index.html">${ikon('geri', 22)}<span>${T(['Siteye dön', 'Back to the site'])}</span></a></span>` : ''}
@@ -136,13 +137,28 @@ kok.addEventListener('click', e => {
 })
 addEventListener('ozd-cihaz', e => git('cihaz/' + e.detail)); addEventListener('ozd-oda', e => git('ev/' + e.detail))
 
+// --- Dokunulan cihaz evin anlık gücünü ne kadar değiştirdi? Sekmelerin üstünde kısa bir satır söyler ---
+let gucSon = toplamGuc(), gucBas = null, gucBekle, gucGizle, dokunma = 0
+for (const o of ['pointerdown', 'keydown']) kok.addEventListener(o, () => { dokunma = Date.now() }, true)
+dinle(() => {
+  const g = toplamGuc(), once = gucSon; gucSon = g
+  if (Date.now() - dokunma > 4000) return // kendi kendine olan değişiklik yazılmaz
+  gucBas ??= once; clearTimeout(gucBekle)
+  gucBekle = setTimeout(() => {
+    const fark = Math.round(toplamGuc() - gucBas), hap = kok.querySelector('.guc-hap'); gucBas = null; if (!fark) return
+    hap.innerHTML = ikon('enerji', 18); hap.append(T(fark > 0 ? [`Anlık güç ${sayi(fark)} W arttı`, `Power up by ${sayi(fark)} W`] : [`Anlık güç ${sayi(-fark)} W azaldı`, `Power down by ${sayi(-fark)} W`]))
+    hap.classList.add('gor'); clearTimeout(gucGizle); gucGizle = setTimeout(() => hap.classList.remove('gor'), 2200)
+  }, 260)
+})
+
 // --- Evdeki her değişiklik ekrana yansır ---
 let bekle; const tazele = () => { cancelAnimationFrame(bekle); bekle = requestAnimationFrame(() => { simdiki?.guncelle?.(); rozet() }) }
 dinle(tazele); gunlukDinle(tazele)
 setInterval(() => { if (document.hidden) return; const s = saat(); kok.querySelectorAll('.u-durum time, .kilit time').forEach(t => t.textContent !== s && (t.textContent = s)); simdiki?.sn?.() }, 1000)
 addEventListener('resize', isaretle)
 
-dilDegisince(cerceve); bagla(kok); cerceve()
+// Dil değişince çerçeve yeniden kurulur, klavye odağı basılan dil düğmesinde kalır
+dilDegisince(() => { const d = document.activeElement?.dataset?.dil; cerceve(); if (d) kok.querySelector(`[data-dil="${d}"]`)?.focus({ preventScroll: true }) }); bagla(kok); cerceve()
 const kilitli = !tam && !location.hash && kok.dataset.kilit !== 'yok'
 let kilit = kilitli ? kilitEkrani(kok, () => { document.body.classList.remove('kilitte'); kilit = null }) : null
 if (kilit) { document.body.classList.add('kilitte'); kilit.e.querySelector('time').textContent = saat(); baglariYaz(kok) }

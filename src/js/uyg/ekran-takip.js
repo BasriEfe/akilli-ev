@@ -15,7 +15,7 @@ import { ALARM } from './ekran-ev.js'
 import { bolum, satir, gorsel, odaAdi, saatKisa } from './parca.js'
 
 export const BOLUM = [['akis', ['Akış', 'Activity']], ['guvenlik', ['Güvenlik', 'Security']], ['enerji', ['Enerji', 'Energy']], ['bakim', ['Bakım', 'Care']]]
-const SUZ = [['hepsi', ['Hepsi', 'All']], ['guvenlik', ['Güvenlik', 'Security']], ['enerji', ['Enerji', 'Energy']], ['otomasyon', ['Otomasyon', 'Automation']], ['cihaz', ['Cihazlar', 'Devices']]]
+const SUZ = [['hepsi', ['Tüm kayıtlar', 'All records']], ['guvenlik', ['Yalnızca güvenlik', 'Security only']], ['enerji', ['Yalnızca enerji', 'Energy only']], ['otomasyon', ['Yalnızca otomasyon', 'Automation only']], ['cihaz', ['Yalnızca cihazlar', 'Devices only']]]
 let suz = 'hepsi'
 
 // --- Zaman akışı satırı: saat, ikon, cümle ve varsa düğmesi ---
@@ -44,7 +44,7 @@ const KISIM = {
       </ul>
       <section class="calisan-bolum"><h3>${T(['Şu an çalışanlar', 'Running now'])}</h3><ul class="calisanlar"></ul></section>
       <section class="gun-bolum">
-        <div class="cipler" role="group" aria-label="${T(['Süzgeç', 'Filter'])}">${SUZ.map(([k, a]) => `<button type="button" class="cip" data-suz="${k}">${T(a)}</button>`).join('')}</div>
+        <div class="baslik-satir"><h3 id="kayit-baslik">${T(['Kayıtlar', 'Records'])}</h3><select data-suz aria-label="${T(['Kayıtları süz', 'Filter records'])}">${SUZ.map(([k, a]) => `<option value="${k}">${T(a)}</option>`).join('')}</select></div>
         <ul class="akis-liste uzun"></ul>
       </section>`,
     kur(e) {
@@ -60,17 +60,17 @@ const KISIM = {
         const l = calisanlar(), a = l.map(x => x.id + x.ne[0]).join() + dil
         if (a !== son) {
           son = a
-          cl.innerHTML = l.map(x => `<li data-is="${x.id}">${gorsel(x.id)}<button type="button" data-git="cihaz/${x.id}"><b>${T(CIHAZ[x.id].ad)}</b><small></small></button><button type="button" class="yuvarlak" data-durdur="${x.id}" aria-label="${T([`${T(CIHAZ[x.id].ad)}: durdur`, `Stop ${T(CIHAZ[x.id].ad)}`])}">${ikon('dur', 20)}</button><i><u></u></i></li>`).join('') || `<li class="bos">${T(['Şu an çalışan cihaz yok.', 'Nothing is running right now.'])}</li>`
+          cl.innerHTML = l.map(x => `<li data-is="${x.id}">${gorsel(x.id)}<button type="button" data-git="cihaz/${x.id}"><b>${T(CIHAZ[x.id].ad)}</b><small></small></button><button type="button" class="yuvarlak" data-durdur="${x.id}" aria-label="${T([`${T(CIHAZ[x.id].ad)}: kapat`, `Turn off ${T(CIHAZ[x.id].ad)}`])}">${ikon('guc', 20)}</button><i><u></u></i></li>`).join('') || `<li class="bos">${T(['Şu an çalışan cihaz yok.', 'Nothing is running right now.'])}</li>`
         }
         l.forEach(x => { const li = cl.querySelector(`[data-is="${x.id}"]`), s = acikSure(x.id); li.querySelector('small').textContent = T(x.ne) + (x.kalan ? ', ' + T(sureYaz(x.kalan)) : s ? ', ' + T(s) : ''); li.classList.toggle('sureli', !!x.oran); if (x.oran) li.querySelector('u').style.transform = `scaleX(${x.oran.toFixed(3)})` })
         akisYaz(al, 60, gunluk().filter(k => suz === 'hepsi' || k.tur === suz || suz === 'otomasyon' && k.tur === 'sahne'))
-        e.querySelectorAll('[data-suz]').forEach(b => b.setAttribute('aria-pressed', b.dataset.suz === suz))
+        if (!al.children.length) al.innerHTML = `<li class="bos">${T(['Bu türde kayıt yok.', 'No records of this kind.'])}</li>`
       }
       e.addEventListener('click', x => {
-        const s = x.target.closest('[data-suz]')?.dataset.suz, d = x.target.closest('[data-durdur]')?.dataset.durdur
-        if (s) { suz = s; guncelle() }
+        const d = x.target.closest('[data-durdur]')?.dataset.durdur
         if (d) ayarla(d, { on: false, _yika: 0, _brew: 0, _su: 0 })
       })
+      const sec = e.querySelector('[data-suz]'); sec.value = suz; sec.addEventListener('change', () => { suz = sec.value; guncelle() })
       guncelle(); return { guncelle, sn: guncelle }
     }
   },

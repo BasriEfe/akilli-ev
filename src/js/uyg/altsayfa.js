@@ -22,7 +22,7 @@ export function altSayfa(kok, { kapat, komsu }) {
       <header><div><h2 id="as-baslik" tabindex="-1">${T(ODALAR[oda].kisa || ODALAR[oda].ad)}</h2><p data-olcum></p></div><button type="button" class="yuvarlak" data-komsu="-1" aria-label="${T(['Önceki oda', 'Previous room'])}">${ikon('sol', 20)}</button><button type="button" class="yuvarlak" data-komsu="1" aria-label="${T(['Sonraki oda', 'Next room'])}">${ikon('sag', 20)}</button><button type="button" class="yuvarlak" data-alt-kapat aria-label="${T(['Odayı kapat', 'Close the room'])}">${ikon('kapat')}</button></header>
       <div class="as-govde" data-lenis-prevent>
         ${v.isik ? surgu('isik', 'isik', ['Işık', 'Light']) : ''}${v.perde ? surgu('perde', oda === 'balkon' ? 'gunes' : 'balkon', oda === 'balkon' ? ['Tente', 'Awning'] : ['Perde', 'Curtain']) : ''}
-        ${v.klima || oda === 'salon' ? `<div class="derece">${ikon('iklim', 24)}<span>${T(['Sıcaklık', 'Temperature'])}</span><button type="button" class="yuvarlak" data-isi="-1" aria-label="${T(['Bir derece düşür', 'One degree cooler'])}">${ikon('eksi')}</button><output></output><button type="button" class="yuvarlak" data-isi="1" aria-label="${T(['Bir derece artır', 'One degree warmer'])}">${ikon('arti')}</button></div>` : ''}
+        ${v.klima || oda === 'salon' ? `<div class="derece">${ikon('iklim', 24)}<span>${T(['Hedef sıcaklık', 'Target'])}<small data-tutan></small></span><button type="button" class="yuvarlak" data-isi="-1" aria-label="${T(['Bir derece düşür', 'One degree cooler'])}">${ikon('eksi')}</button><output></output><button type="button" class="yuvarlak" data-isi="1" aria-label="${T(['Bir derece artır', 'One degree warmer'])}">${ikon('arti')}</button></div>` : ''}
         <ul class="liste">${l.map(satir).join('')}</ul>
         <div class="as-alt"><button type="button" class="cip" data-kapat="${oda}">${ikon('guc', 20)}${T(['Hepsini kapat', 'Turn all off'])}</button><a class="cip" href="./index.html#oda=${oda}">${ikon('kus', 20)}${T(['3D gez', 'Walk in 3D'])}</a></div>
       </div>`
@@ -30,13 +30,26 @@ export function altSayfa(kok, { kapat, komsu }) {
   }
   // Işık sürgüsü odanın bütün lambalarını birlikte ayarlar
   const isikYaz = b => CIHAZLAR.filter(c => c.oda === oda && isikMi(c)).forEach(c => (c.id === 'isik-' + oda || durum[c.id].on || !b) && ayarla(c.id, b ? { on: true, bri: Math.max(5, b) } : { on: false }))
-  const dereceId = () => (var_().klima ? 'klima-' + oda : 'termostat')
+  // Hedefi klima açıksa klima, değilse evin termostatı belirler
+  const dereceId = () => (var_().klima?.on ? 'klima-' + oda : 'termostat')
+  function tutan() {
+    const k = var_().klima, isitiyor = k?.mod === 'isit'
+    if (k?.on) return T(isitiyor ? ['Klima ısıtıyor', 'AC is heating'] : ['Klima soğutuyor', 'AC is cooling'])
+    return durum.termostat.on ? T(['Evin termostatı', 'House thermostat']) : T(['Termostat kapalı', 'Thermostat is off'])
+  }
+  // Artı ve eksi odanın klimasını yeni hedefe göre ısıtmaya ya da soğutmaya alır
+  function hedefKaydir(n) {
+    const y = Math.max(16, Math.min(28, durum[dereceId()].isi + n)), k = 'klima-' + oda
+    if (!durum[k]) return ayarla('termostat', { on: true, isi: y })
+    const mod = y >= durum.termostat.isi ? 'isit' : 'sogut'
+    durum[k].on || guce(k, true); ayarla(k, { isi: y, mod })
+  }
   function guncelle() {
     if (!oda) return; const v = var_(), i = iklim(oda), yaz = (k, d, m) => { const s = e.querySelector(`[data-surgu=${k}]`); if (!s) return; const g = s.querySelector('input'); if (document.activeElement !== g || +g.value !== d) g.value = d; s.style.setProperty('--d', d + '%'); s.querySelector('output').textContent = m; s.classList.toggle('var', d > 0) }
-    e.querySelector('[data-olcum]').textContent = T([`${i.isi}°, nem %${i.nem}`, `${i.isi}°, ${i.nem}% humidity`])
+    e.querySelector('[data-olcum]').textContent = T([`Şu an ${i.isi} °C, nem %${i.nem}`, `${i.isi} °C now, ${i.nem}% humidity`])
     if (v.isik) { const d = v.isik.on ? v.isik.bri : 0; yaz('isik', d, d ? T([`%${d}`, `${d}%`]) : T(['Kapalı', 'Off'])) }
     if (v.perde) yaz('perde', v.perde.acik, v.perde.acik ? T([`%${v.perde.acik} açık`, `${v.perde.acik}% open`]) : T(['Kapalı', 'Closed']))
-    const o = e.querySelector('.derece output'); if (o) { const s = durum[dereceId()]; o.textContent = `${sayi(s.isi, s.isi % 1 ? 1 : 0)}°` }
+    const o = e.querySelector('.derece output'); if (o) { const s = durum[dereceId()]; o.textContent = `${sayi(s.isi, s.isi % 1 ? 1 : 0)}°`; e.querySelector('[data-tutan]').textContent = tutan() }
   }
   function ac(o) {
     const ilk = !oda; oda = o; ciz(); e.hidden = false
@@ -49,7 +62,7 @@ export function altSayfa(kok, { kapat, komsu }) {
   e.addEventListener('click', x => {
     if (x.target.closest('[data-alt-kapat]')) return kapat()
     const k = +x.target.closest('[data-komsu]')?.dataset.komsu; if (k) return komsu(k)
-    const n = +x.target.closest('[data-isi]')?.dataset.isi; if (n) { const id = dereceId(), y = Math.max(16, Math.min(28, durum[id].isi + n)); id === 'termostat' ? ayarla(id, { on: true, isi: y }) : (durum[id].on || guce(id, true), ayarla(id, { isi: y })) }
+    const n = +x.target.closest('[data-isi]')?.dataset.isi; if (n) hedefKaydir(n)
   })
   e.addEventListener('keydown', x => { if (x.key === 'Escape') kapat(); if (x.target.tagName !== 'INPUT') { if (x.key === 'ArrowLeft') komsu(-1); if (x.key === 'ArrowRight') komsu(1) } })
   // Aşağı çekince kapanır

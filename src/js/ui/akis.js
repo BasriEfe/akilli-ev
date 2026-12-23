@@ -9,6 +9,8 @@ const DUGUM = {
   sebeke: { x: 298, y: 46, ad: ['Şebeke', 'Grid'], ikon: 'enerji', yol: 'M298 46C298 120 250 128 180 128', renk: '--g2' },
   pil: { x: 180, y: 226, ad: ['Pil', 'Battery'], ikon: 'pil', yol: 'M180 226V128', renk: '--g3' }
 }
+// Güç eksiyse evden dışarı akar: şebekeye satılır ya da pile dolar
+const yon = (k, v) => k === 'sebeke' && v < -.02 ? ['Şebekeye', 'To grid'] : k === 'pil' && v < -.02 ? ['Pile', 'To battery'] : k === 'pil' && v > .02 ? ['Pilden', 'Battery'] : k === 'sebeke' && v > .02 ? ['Şebekeden', 'From grid'] : DUGUM[k].ad
 const kw = v => (Math.abs(v) < 1 ? `${sayi(Math.abs(v) * 1000)} W` : `${sayi(Math.abs(v), 1)} kW`)
 
 export function akisKur(kok) {
@@ -20,7 +22,7 @@ export function akisKur(kok) {
     for (const k in DUGUM) {
       const v = a[k], h = kok.querySelector(`[data-hat=${k}]`), d = kok.querySelector(`[data-dugum=${k}]`), var_ = Math.abs(v) > .02
       h.classList.toggle('var', var_); h.classList.toggle('ters', v < 0); h.style.setProperty('--sure', `${Math.max(.5, 2.6 - Math.abs(v) * .7)}s`)
-      d.classList.toggle('var', var_); d.querySelector('b').textContent = k === 'pil' && !var_ ? T([`%${sayi(a.doluluk)}`, `${sayi(a.doluluk)}%`]) : kw(v)
+      d.classList.toggle('var', var_); d.classList.toggle('satis', k === 'sebeke' && v < -.02); d.querySelector('small').textContent = T(yon(k, v)); d.querySelector('b').textContent = k === 'pil' && !var_ ? T([`%${sayi(a.doluluk)}`, `${sayi(a.doluluk)}%`]) : kw(v)
     }
     kok.querySelector('.ak-ev b').textContent = kw(a.ev)
     kok.querySelector('.ak-cumle').textContent = T(a.gunes > a.ev ? [`Güneş evin tamamını karşılıyor${a.pil < -.02 ? ', fazlası pile gidiyor' : a.sebeke < -.02 ? ', fazlası şebekeye satılıyor' : ''}.`, `Solar covers the whole house${a.pil < -.02 ? ' and charges the battery' : a.sebeke < -.02 ? ' and the rest is sold to the grid' : ''}.`] : a.pil > .02 ? [`Ev şu an pilden besleniyor, pil yüzde ${sayi(a.doluluk)} dolu.`, `The house runs on the battery, ${sayi(a.doluluk)} percent full.`] : a.gunes > .02 ? ['Güneş ve şebeke evi birlikte besliyor.', 'Solar and the grid share the load.'] : ['Ev şu an şebekeden besleniyor.', 'The house runs on the grid right now.'])

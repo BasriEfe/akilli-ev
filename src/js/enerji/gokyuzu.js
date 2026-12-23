@@ -11,7 +11,7 @@ const DOGUS = 6.6, BATIS = 17.4                 // Antalya'da kış günü
 const ISIK = [0, .2, .45, .7, .85, 1]           // karelerin çekildiği ışık seviyesi: 0 gündüz, 1 gece
 const yumusak = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const kw = v => (Math.abs(v) < 1 ? `${sayi(Math.round(Math.abs(v) * 100) * 10)} W` : `${sayi(Math.abs(v), 1)} kW`)
-const saatYaz = s => { const d = Math.round(s * 60) % 1440; return `${String(Math.floor(d / 60)).padStart(2, '0')}.${String(d % 60).padStart(2, '0')}` }
+const saatYaz = s => { const d = Math.round(s * 60) % 1440; return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}` }
 const simdiSaat = () => { const t = new Date(); return t.getHours() + t.getMinutes() / 60 }
 // Saatin karanlığı: şafakta 1'den 0'a, akşam 0'dan 1'e
 const karanlik = s => (s < 12 ? 1 - yumusak(5.8, 8, s) : yumusak(15.6, 18.6, s))

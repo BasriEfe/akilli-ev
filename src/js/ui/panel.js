@@ -66,9 +66,16 @@ export function panelKur(kok, id, { baslik = true, kisa = 0, guc: gucDugme = tru
   const a = dinle((t, i) => (t === 'genel' || i === id || ['sepet', 'dolap', 'camasir'].includes(id) && i === 'dolap') && guncel()), b = dilDegisince(ciz), z = setInterval(guncel, 15000)
   return () => { ac = false; clearTimeout(raf); clearInterval(z); a(); b(); kok.innerHTML = '' }
 }
-// Kısa durum yazısı: kartlarda ve listelerde kullanılır
+// Kısa durum yazısı: kartlarda ve listelerde kullanılır. Her sayı neyi ölçtüğünü de söyler
 export function ozet(id) {
-  const c = CIHAZ[id], s = durum[id]
-  if (id === 'dolap') return T([`${KIYAFET.length - s.kirli.length - s.yikanan.length} parça askıda`, `${KIYAFET.length - s.kirli.length - s.yikanan.length} on the rail`]); if (id === 'sepet') return T([`${durum.dolap.kirli.length} parça`, `${durum.dolap.kirli.length} items`]); if ('kilitli' in s) return s.kilitli ? T(['Kilitli', 'Locked']) : T(['Kilit açık', 'Unlocked'])
-  if (c.tur === 'perde') return T([`%${s.acik} açık`, `${s.acik}% open`]); if (s.on === false) return T(['Kapalı', 'Off']); if (s.boy && id === 'masa') return s.boy + ' cm'; if (s.isi && typeof s.isi === 'number') return sayi(s.isi, s.isi % 1 ? 1 : 0) + ' °C'; if (s.bri !== undefined) return T([`%${s.bri}`, `${s.bri}%`]); if (s.on) return T(['Açık', 'On']); return T(['Hazır', 'Ready'])
+  const c = CIHAZ[id], s = durum[id], yuzde = v => T([`%${v}`, `${v}%`])
+  if (id === 'dolap') { const n = KIYAFET.length - s.kirli.length - s.yikanan.length; return T([`${n} parça askıda`, `${n} on the rail`]) }
+  if ('kilitli' in s) return s.kilitli ? T(['Kilitli', 'Locked']) : T(['Kilit açık', 'Unlocked'])
+  if (c.tur === 'perde') return s.acik ? T([`%${s.acik} açık`, `${s.acik}% open`]) : T(['Kapalı', 'Closed'])
+  if (s.on === false) return T(['Kapalı', 'Off'])
+  if (id === 'tv' || id === 'soundbar') return T(['Ses', 'Volume']) + ' ' + yuzde(s.ses)
+  if (id === 'somine') return T(['Alev', 'Flame']) + ' ' + yuzde(s.alev)
+  if (typeof s.isi === 'number' && s.isi) { const d = sayi(s.isi, s.isi % 1 ? 1 : 0) + ' °C'; return id === 'termostat' || id.startsWith('klima') ? T(['Hedef', 'Target']) + ' ' + d : d }
+  if (s.bri !== undefined) return T(['Parlaklık', 'Brightness']) + ' ' + yuzde(s.bri)
+  return s.on ? T(['Açık', 'On']) : T(['Hazır', 'Ready'])
 }

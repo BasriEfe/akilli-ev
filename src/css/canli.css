@@ -35,6 +35,7 @@
   font-size: .78rem; line-height: 1.15; white-space: nowrap; transition: background-color .3s, transform .4s var(--yay);
 }
 .p-oda b { font-weight: 600 }
+.p-oda[data-oda^='banyo'] span { white-space: normal; text-align: center; max-width: 5.6rem; padding-inline: .35rem }
 .p-oda small { font-size: .78rem; opacity: .9; font-variant-numeric: tabular-nums }
 .p-oda[data-oda='koridor'] span { display: flex; gap: .4rem }
 .p-oda.calisiyor b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: .3rem; border-radius: 50%; background: #e2c08e; animation: calisir 1.8s ease-in-out infinite }
@@ -57,7 +58,8 @@
 .ak-dugum.var { box-shadow: inset 0 0 0 3px var(--r) }
 .ak-dugum .ik { color: var(--vurgu) }
 .ak-dugum b { font: 400 1.08rem/1.15 var(--baslik); font-variant-numeric: tabular-nums; white-space: nowrap }
-.ak-dugum small { font-size: var(--yazi-etiket); color: var(--soluk) }
+.ak-dugum small { font-size: var(--yazi-etiket); color: var(--soluk); white-space: nowrap }
+.ak-dugum.satis { box-shadow: inset 0 0 0 3px var(--g1) }
 .ak-ev { width: 29%; background: #0e1a2b; color: #f3ead9; box-shadow: none }
 .ak-ev .ik { color: #e2c08e }
 .ak-ev small { color: #cfd3dc }
