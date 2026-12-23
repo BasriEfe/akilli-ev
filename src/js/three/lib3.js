@@ -16,17 +16,30 @@ const draco = new DRACOLoader(yonetici).setDecoderPath(KOK + 'draco/')
 const gltf = new GLTFLoader(yonetici).setDRACOLoader(draco)
 
 // --- Oda ışıkları: her nokta ışık yalnızca kendi odasını aydınlatır, duvardan sızmaz ---
-export const ISIKLAR = [...Object.keys(ODALAR), 'tv', 'somine', 'basucu', 'gecelamba', 'masalamba', 'makyaj']
+export const ISIKLAR = [...Object.keys(ODALAR), 'tv', 'somine', 'basucu', 'gecelamba', 'masalamba', 'makyaj', 'lobi']
 const isikOda = { tv: 'salon', somine: 'salon', basucu: 'yatak', gecelamba: 'cocuk', masalamba: 'calisma', makyaj: 'yatak' }
 const N = ISIKLAR.length, OD = Object.keys(ODALAR).length
 const f = n => Number(n).toFixed(2)
-const kutular = ISIKLAR.map(i => { const k = ODALAR[isikOda[i] || i].kutu; return `vec4(${k.map(f).join(',')})` }).join(',')
+const EK = { lobi: { kutu: [8, 12, -1.5, 8] } } // kat holü bir oda değil ama ışığı var
+const kutular = ISIKLAR.map(i => { const k = (EK[i] || ODALAR[isikOda[i] || i]).kutu; return `vec4(${k.map(f).join(',')})` }).join(',')
 const C = THREE.ShaderChunk
+// Bütün gerçekçi malzemelerin paylaştığı değişkenler. Düz nesne oldukları için kopyalanmaz, tek yerden değişir
+export const ORTAK = { uOdaA: { value: { x: 0, y: 0, z: 0, w: 0 } }, uOdaB: { value: { x: 1, y: 1, z: 1, w: 0 } }, uSecili: { value: { x: 0, y: 0, z: 0, w: 0 } }, uDurum: { value: { x: 0, y: 0, z: 0, w: 0 } }, uHava: { value: { x: .66, y: .76, z: .86, w: 0 } } }
+for (const k of ['standard', 'physical']) Object.assign(THREE.ShaderLib[k].uniforms, ORTAK)
+// Sayılar malzemeye kopyalanır ve sonradan değişmez; bu yüzden üçü tek bir nesnede tutulur
+for (const [ad, k] of [['uKis', 'x'], ['uHavaT', 'y'], ['uGolgeB', 'z']]) ORTAK[ad] = { get value() { return ORTAK.uDurum.value[k] }, set value(v) { ORTAK.uDurum.value[k] = v } }
+// Ekran gibi hazır renkli yüzeyler: 0 iken son geçişte film tonlamasına girmez
+export const HAZIR = { value: 1 }
 C.lights_pars_begin += `
 #if NUM_POINT_LIGHTS == ${N}
 const vec4 ODA_KUTU[${N}] = vec4[${N}](${kutular});
 bool odada(vec3 p, int i){ vec4 k=ODA_KUTU[i]; return p.x>k.x && p.x<k.y && p.z>k.z && p.z<k.w && p.y>-.15 && p.y<3.3; }
-#endif`
+#endif
+uniform vec4 uSecili,uHava,uDurum;
+#define uKis uDurum.x
+#define uHavaT uDurum.y
+#define uGolgeB uDurum.z
+float bg(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1,0),vec2(12.9,78.2)),dot(i+vec2(0,1),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }`
 C.lights_fragment_begin = `
 vec3 evYer = transpose(mat3(viewMatrix)) * (-vViewPosition - viewMatrix[3].xyz);
 float evAO = 1.;
@@ -49,15 +62,29 @@ $2 }`)
     if(i!=${Object.keys(ODALAR).indexOf('balkon')}){
       vec2 a=min(evYer.xz-k.xz, k.yw-evYer.xz)+abs(evN.xz)*9.;
       float y=min(evYer.y,3.-evYer.y)+abs(evN.y)*9.;
+      float d0=min(min(evYer.x-k.x,k.y-evYer.x),min(evYer.z-k.z,k.w-evYer.z));
+      irradiance += pointLights[i].color*.42*(step(2.9,evYer.y)*step(evN.y,-.5)*exp(-abs(d0-.28)*2.)+(1.-step(.5,abs(evN.y)))*exp(-(3.-evYer.y)*2.8)*.42);
       evAO = mix(.5,1.,smoothstep(0.,.7,min(a.x,a.y)))*mix(.62,1.,smoothstep(0.,.5,y))*.72;
     }
     break;
   }
 #endif`)
+// Yansımalar odanın kutusuna göre düzeltilir: zemin ve cam gerçekten o odayı gösterir
+C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace('vec3 getIBLRadiance(', `uniform vec4 uOdaA,uOdaB;
+  vec3 kutuYansi(vec3 r){ if(uOdaA.w<.5) return r; vec3 p=transpose(mat3(viewMatrix))*(-vViewPosition-viewMatrix[3].xyz); if(p.x<uOdaA.x-.2||p.x>uOdaB.x+.2||p.z<uOdaA.z-.2||p.z>uOdaB.z+.2||p.y<-.2||p.y>3.2) return r;
+    vec3 a=(uOdaB.xyz-p)/r, b=(uOdaA.xyz-p)/r, m=max(a,b); float t=max(.0,min(min(m.x,m.y),m.z)); return p+r*t-vec3((uOdaA.x+uOdaB.x)*.5,1.5,(uOdaA.z+uOdaB.z)*.5); }
+  vec3 getIBLRadiance(`).replace(/(reflectVec = transformDirectionByInverseViewMatrix\( reflectVec, viewMatrix \);)/, '$1\n reflectVec = kutuYansi( reflectVec );')
 C.aomap_fragment += `
 #if defined( RE_IndirectDiffuse ) && NUM_POINT_LIGHTS == ${N}
   reflectedLight.indirectDiffuse *= evAO; reflectedLight.indirectSpecular *= mix(.35,1.,evAO);
 #endif`
+// Bulut gölgeleri, uzaklaştıkça havaya karışma ve kuş bakışında seçilmeyen odaların kısılması
+C.opaque_fragment = `
+#if defined( STANDARD ) && defined( RE_IndirectDiffuse ) && !defined( HAVASIZ )
+  if(evYer.y<-12.){ float mes=length(vViewPosition); outgoingLight*=1.-uGolgeB*smoothstep(.46,.74,bg(evYer.xz*.0052+uHavaT*.012)*.7+bg(evYer.xz*.017+uHavaT*.02)*.3); float hv=1.-exp(-pow(mes*uHava.w,1.35)); outgoingLight=mix(outgoingLight,uHava.xyz,clamp(hv,0.,.9))*mix(1.,.5,uKis); }
+  else if(uKis>.004){ vec2 sq=max(uSecili.xz-evYer.xz,evYer.xz-uSecili.yw); float ic=1.-smoothstep(-.02,.10,max(sq.x,sq.y)); outgoingLight*=mix(1.,mix(.26,1.16,ic),uKis); }
+#endif
+` + C.opaque_fragment
 
 // --- Dokular ---
 const doku = (yol, srgb, ayna) => {
@@ -66,19 +93,22 @@ const doku = (yol, srgb, ayna) => {
 }
 const ph = (ad, o = {}, ts = 2) => { const m = new THREE.MeshStandardMaterial({ map: doku(`textures/${ad}_diff.webp`, 1), normalMap: doku(`textures/${ad}_nor.webp`), roughnessMap: doku(`textures/${ad}_rough.webp`), ...o }); m.userData.ts = ts; return m }
 // Kumaşlar: yalnızca dokunun kabartması kullanılır, rengi biz veririz
-const kms = (ad, renk, ts, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: renk, roughness: .92, normalMap: doku(`textures/${ad}_nor.webp`), ...o }); m.userData.ts = ts; return m }
+const kms = (ad, renk, ts, { tuy, ...o } = {}) => { const m = new (tuy && !mobil ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ ...(tuy && !mobil ? { sheen: 1, sheenRoughness: .45, sheenColor: tuy } : {}), color: renk, roughness: .92, normalMap: doku(`textures/${ad}_nor.webp`), ...o }); m.userData.ts = ts; return m }
 const ps = (ad, o = {}, ts = 3) => { const m = new THREE.MeshStandardMaterial({ map: doku(`photoshop/doku-${ad}.webp`, 1, 1), ...o }); m.userData.ts = ts; return m }
 const duz = (color, roughness = .5, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o })
+// Cam: karşıdan bakınca berrak, yandan bakınca yansıtır (Fresnel)
+const camsi = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=mix(gl_FragColor.a,.62,pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),4.));') }; return m }
 // Tembel malzeme kütüphanesi: yalnızca kullanılan doku indirilir
 const tarif = {
   mermer: () => ps('mermer-krem', { roughness: .16, envMapIntensity: 1.1 }, 3.2), mermerMat: () => ps('mermer-krem', { roughness: .5 }, 2),
   lacivertMermer: () => ps('mermer-lacivert', { roughness: .14 }, 2), traverten: () => ps('traverten', { roughness: .68 }, 2.4),
   siva: () => ps('duvar-siva', { roughness: .88 }, 3), sivaKoyu: () => ps('duvar-siva', { roughness: .9, color: '#51617a' }, 3), sivaKahve: () => ps('duvar-siva', { roughness: .9, color: '#a98a6c' }, 3), sivaAcik: () => ps('duvar-siva', { roughness: .9, color: '#dfe6ea' }, 3),
-  ceviz: () => ph('black_walnut_veneer_02', { roughness: .5, color: '#a3a39c' }, 1.4), parke: () => ph('herringbone_parquet', { color: '#b4b0a6' }, 2.2),
-  keten: () => kms('rough_linen', '#e6dac6', .6), kadife: () => kms('velour_velvet', '#24406b', .7, { roughness: .75 }), bukle: () => kms('terry_cloth', '#e9dfcf', .35), deri: () => ph('brown_leather', {}, 1), havlu: () => kms('terry_cloth', '#f2ece0', .4), hali: () => kms('terry_cloth', '#cdb999', .7), haliLacivert: () => kms('terry_cloth', '#2c466f', .7),
+  ceviz: () => ph('black_walnut_veneer_02', { roughness: .5, color: '#a3a39c' }, 1.4), parke: () => ph('herringbone_parquet', { color: '#a59d92' }, 2.2),
+  keten: () => kms('rough_linen', '#e6dac6', .6), kadife: () => kms('velour_velvet', '#24406b', .7, { roughness: .8, tuy: '#5f86c4' }), bukle: () => kms('terry_cloth', '#e6dbc9', .35, { tuy: '#a89880' }), deri: () => ph('brown_leather', {}, 1), havlu: () => kms('terry_cloth', '#f2ece0', .4), hali: () => kms('terry_cloth', '#cdb999', .7), haliLacivert: () => kms('terry_cloth', '#2c466f', .7),
   pirinc: () => duz('#c2965a', .28, 1), pirincKoyu: () => duz('#7b5a33', .4, 1), krom: () => duz('#e2dfda', .16, 1, { envMapIntensity: .8 }), celik: () => duz('#b9b4ac', .38, .85, { envMapIntensity: .7 }), siyah: () => duz('#111419', .35, .3), mat: () => duz('#1b1f26', .8), beyaz: () => duz('#f3f0ea', .35), beyazMat: () => duz('#ece7dd', .8), lacivert: () => duz('#1a2c47', .45), karamel: () => duz('#a9713d', .55), gri: () => duz('#73777c', .6), seramik: () => duz('#fbf9f4', .08),
-  cam: () => duz('#cfe3ea', .03, 0, { transparent: true, opacity: .16, depthWrite: false, envMapIntensity: 1.6 }), camKoyu: () => duz('#0a0f18', .05, .4, { envMapIntensity: 1.3 }), buzlu: () => duz('#e8f1f4', .6, 0, { transparent: true, opacity: .45, depthWrite: false }),
-  su: () => duz('#7fc1d4', .04, 0, { transparent: true, opacity: .55, depthWrite: false }), yaprak: () => duz('#4c6b3c', .7, 0, { side: 2 }), toprak: () => duz('#3b2a1e', 1), kan: () => duz('#b5472f', .5)
+  cam: () => camsi(duz('#4d6570', .02, 0, { transparent: true, opacity: .07, depthWrite: false })), camKoyu: () => duz('#0a0f18', .05, .4, { envMapIntensity: 1.3 }), buzlu: () => duz('#e8f1f4', .6, 0, { transparent: true, opacity: .45, depthWrite: false }),
+  su: () => duz('#7fc1d4', .04, 0, { transparent: true, opacity: .55, depthWrite: false }), yaprak: () => duz('#4c6b3c', .7, 0, { side: 2 }), toprak: () => duz('#3b2a1e', 1), kan: () => duz('#b5472f', .5),
+  battaniye: () => kms('terry_cloth', '#93603c', .5, { side: 2 }), yaprakCift: () => duz('#4c7a3a', .55, 0, { side: 2 }), kagit: () => duz('#ddd2bc', .9, 0, { side: 2 }), bayrak1: () => duz('#b5472f', .9, 0, { side: 2 }), bayrak2: () => duz('#e6d6b6', .9, 0, { side: 2 }), bayrak3: () => duz('#2a466f', .9, 0, { side: 2 }), bayrak4: () => duz('#c1914f', .9, 0, { side: 2 })
 }
 const bellek = {}
 export const M = new Proxy({}, { get: (_, k) => (bellek[k] ??= Object.assign(tarif[k](), { name: k })) })
@@ -152,6 +182,7 @@ export function tuval(w, h, ciz) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); ciz(x, w, h)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.ciz = fn => { fn(x, w, h); t.needsUpdate = true }; return t
 }
-export const ekranMat = t => new THREE.MeshBasicMaterial({ map: t, toneMapped: false })
+const hazirAlfa = m => { m.onBeforeCompile = s => { s.uniforms.uHazir = HAZIR; s.fragmentShader = 'uniform float uHazir;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a*=uHazir;') }; return m }
+export const ekranMat = t => hazirAlfa(new THREE.MeshBasicMaterial({ map: t, toneMapped: false }))
 export const yaklas = (a, b, dt, h = 4) => a + (b - a) * (1 - Math.exp(-h * dt))
 export const rasgele = t => { let s = t; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
