@@ -1,4 +1,5 @@
 // Canlı ev planı: evin 3D'den alınmış üst görünüşü. Işığı açık odalar parlar, odaya dokununca plan ona yaklaşır.
+import '../../css/canli.css'
 import { PLAN, PLAN_ORAN } from '../core/plan.js'
 import { ODALAR, CIHAZ } from '../core/devices.js'
 import { durum, odaGucu } from '../core/store.js'

@@ -21,18 +21,50 @@ if (ne === 'gun') {
     let g = sharp(await s.screenshot()).resize(dik ? 900 : 1920); if (m === 'uyku') g = g.linear(1.5, 6); if (m === 'cikis') g = g.modulate({ saturation: 1.3 }).linear([1.24, 1.19, 1.11], [2, 1, 0])
     await g.webp({ quality: 76 }).toFile(`${K}/${ad || 'gun/' + m + (dik ? '-dik' : '')}.webp`)
   }
+} else if (ne === 'zaman') {
+  // Enerji sayfasının gökyüzü: aynı kare gündüzden geceye altı ışıkta çekilir (kuş ve tekneler durur ki kareler üst üste binsin)
+  mkdirSync(K + '/zaman', { recursive: true })
+  const dik = process.argv[3] === 'dik'
+  await s.goto('http://localhost:5173/enerji.html'); await s.goto('http://localhost:5173/'); await s.waitForFunction('window.ev?.icHazir', null, { timeout: 90000 })
+  await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(.ev-kap){display:none!important}' }); await s.setViewportSize(dik ? { width: 1080, height: 1920 } : { width: 2600, height: 1080 })
+  await s.evaluate(() => { const d = ev.dunya, g = d.guncelle; ev.hizli = true; ev.enKalite = ev.kalite = 1; ev.uyarla = () => {}; ev.p = ev.ph = 0; d.guncelle = function (dt, k) { g.call(this, 0, k) }; ev.sahne.traverse(o => { if (o.name === 'kuslar') o.visible = false }) }); await bek(60)
+  for (const [i, e] of [0, .2, .45, .7, .85, 1].entries()) {
+    await s.evaluate(e => { const d = ev.dunya; d.hedef.gece = d.evre = e; d.isikla(); d.yonle(); d.degisti = true; ev.kirli = true }, e); await bek(30)
+    let g = sharp(await s.screenshot()); if (!dik) g = g.extract({ left: 33, top: 0, width: 1920, height: 1080 }); if (i === 2 || i === 3) g = g.modulate({ saturation: 1.35 }).linear([1.1, 1.03, .98], [0, 0, 0])
+    await g.resize(dik ? 860 : 1920).webp({ quality: 74 }).toFile(`${K}/zaman/${i}${dik ? '-dik' : ''}.webp`)
+  }
+  // Ön plan maskesi: gök kubbe gizlenip arka plan bir beyaz bir siyah çizilir, fark gökyüzüdür. Güneş dağların ve kulenin arkasından geçer
+  const kare = async renk => { await s.evaluate(r => { ev.dunya.kubbe.visible = false; ev.dunya.guncelle = () => {}; ev.cizici.setClearColor(r, 1); ev.kirli = true }, renk); await bek(30); let g = sharp(await s.screenshot()); if (!dik) g = g.extract({ left: 33, top: 0, width: 1920, height: 1080 }); return g.resize(dik ? 540 : 1280).greyscale().raw().toBuffer({ resolveWithObject: true }) }
+  const a = await kare(0xffffff), b = await kare(0x000000), n = a.info.width * a.info.height, alfa = Buffer.alloc(n * 4)
+  for (let i = 0; i < n; i++) alfa[i * 4 + 3] = Math.min(255, Math.max(0, (190 - a.data[i * a.info.channels] + b.data[i * b.info.channels]) * 2.6))
+  await sharp(alfa, { raw: { width: a.info.width, height: a.info.height, channels: 4 } }).webp({ quality: 40, alphaQuality: 60 }).toFile(`${K}/zaman/on${dik ? '-dik' : ''}.webp`)
 } else if (ne !== 'cihaz') {
-  const M = '/src/js/core/store.js'
-  await s.evaluate(async M => { const m = await import(M); m.sifirla(); ev.hizli = true; ev.enKalite = ev.kalite = 1 }, M)
-  for (const o of ['salon', 'mutfak', 'yatak', 'cocuk', 'calisma', 'banyo1', 'banyo2', 'balkon', 'koridor']) { await s.evaluate(o => ev.odayaGir(o), o); await bek(70); await kaydet('oda-' + o) }
-  await s.evaluate(async () => { document.body.style.overflow = ''; await ev.kusaDon(); ev.p = ev.ph = 1 })
-  for (const m of ['sabah', 'film', 'cikis', 'uyku', 'misafir', 'tatil']) { await s.evaluate(async ([M, m]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: m === 'misafir' || m === 'film' || m === 'uyku' }); k.modUygula(m); ev.dunya.ayarla({ gece: k.genel.gece, hava: 'gunesli' }, true) }, [M, m]); await bek(150); await kaydet('mod-' + m) }
-  for (const [ad, g] of [['gun', 0], ['gece', 1]]) { await s.evaluate(async ([M, g]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: !!g }); ev.dunya.ayarla({ gece: !!g, hava: 'gunesli' }, true); ev.p = ev.ph = 0 }, [M, g]); await bek(40); await kaydet('kule-' + ad, 1200, 82) }
+  const M = '/src/js/core/store.js', hep = ne === 'hepsi'
+  await s.evaluate(async M => { const m = await import(M); m.sifirla(); ev.hizli = true; ev.enKalite = ev.kalite = 1; ev.uyarla = () => {} }, M)
+  // Odalar: gündüz ve gece ayrı çekilir (node scripts/gorseller.mjs oda gunduz|gece)
+  if (hep || ne === 'oda') for (const g of [0, 1]) {
+    if (process.argv[3] && (process.argv[3] === 'gece') !== !!g) continue
+    for (const o of ['salon', 'mutfak', 'yatak', 'cocuk', 'calisma', 'banyo1', 'banyo2', 'balkon', 'koridor']) {
+      await s.evaluate(async ([M, o, g]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: !!g }); for (const l of ['salon', 'mutfak', 'yatak', 'cocuk', 'calisma', 'banyo1', 'banyo2', 'koridor']) k.ayarla('isik-' + l, { on: true, bri: 78 }); ev.dunya.ayarla({ gece: !!g, hava: 'gunesli' }, true); await ev.odayaGir(o) }, [M, o, g]); await bek(80); await s.evaluate(() => ev.sonda(ev.oda)); await bek(24)
+      let r = sharp(await s.screenshot()); if (o === 'koridor' && !g) r = r.modulate({ saturation: 1.3 }).linear([1.24, 1.19, 1.11], [2, 1, 0])
+      await r.resize(1200).webp({ quality: 78 }).toFile(`${K}/oda-${o}${g ? '-gece' : ''}.webp`)
+    }
+  }
+  if (hep || ne === 'mod') {
+    await s.evaluate(async () => { document.body.style.overflow = ''; await ev.kusaDon(); ev.p = ev.ph = 1 })
+    for (const m of ['sabah', 'film', 'cikis', 'uyku', 'misafir', 'tatil']) { await s.evaluate(async ([M, m]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: m === 'misafir' || m === 'film' || m === 'uyku' }); k.modUygula(m); ev.dunya.ayarla({ gece: k.genel.gece, hava: 'gunesli' }, true) }, [M, m]); await bek(150); await kaydet('mod-' + m) }
+  }
+  if (hep || ne === 'kule') {
+    await s.evaluate(async () => { document.body.style.overflow = ''; await ev.kusaDon() }); await s.setViewportSize({ width: 1920, height: 1200 })
+    for (const [ad, g] of [['gun', 0], ['gece', 1]]) { await s.evaluate(async ([M, g]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: !!g }); ev.dunya.ayarla({ gece: !!g, hava: 'gunesli' }, true); ev.p = ev.ph = 0 }, [M, g]); await bek(60); await kaydet('kule-' + ad, 1920, 78) }
+  }
   await s.evaluate(async M => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: false }) }, M)
 }
-if (ne !== 'sahne' && ne !== 'gun') {
+if (ne === 'hepsi' || ne === 'cihaz') {
   await s.setViewportSize({ width: 720, height: 720 })
-  await s.evaluate(async () => { ev.durdur = true; ev.ayar(); const { CihazSahne } = await import('/src/js/three/cihazsahne.js'); const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:999;display:block!important'; document.querySelector('main').append(d); window.cs = new CihazSahne(d); const { CIHAZLAR } = await import('/src/js/core/devices.js'); window.liste = CIHAZLAR.map(c => c.id); const st = await import('/src/js/core/store.js'); for (const c of CIHAZLAR) if ('on' in c.durum) st.ayarla(c.id, { on: true }) })
-  for (const id of await s.evaluate('liste')) { const b = await s.evaluate(async id => { await cs.cek(id); cs.zz = cs.z = (cs.z || 1) * .92; cs.kare(2000); return cs.tuval.toDataURL('image/png') }, id); await sharp(Buffer.from(b.split(',')[1], 'base64')).resize(440).webp({ quality: 82, alphaQuality: 90 }).toFile(`${K}/cihaz/${id}.webp`) }
+  await s.evaluate(async () => { ev.durdur = true; ev.ayar(); const { CihazSahne } = await import('/src/js/three/cihazsahne.js'); const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:999;display:block!important'; document.querySelector('main').append(d); window.cs = new CihazSahne(d); const { CIHAZLAR } = await import('/src/js/core/devices.js'); window.liste = CIHAZLAR.map(c => c.id); const st = await import('/src/js/core/store.js'); for (const c of CIHAZLAR) if ('on' in c.durum) st.ayarla(c.id, { on: c.id !== 'robot' }) })
+  // node scripts/gorseller.mjs cihaz robot,priz yalnızca bu ikisini çeker
+  const sec = process.argv[3]?.split(',')
+  for (const id of await s.evaluate('liste')) { if (sec && !sec.includes(id)) continue; const b = await s.evaluate(async id => { await cs.cek(id); cs.zz = cs.z = (cs.z || 1) * .92; cs.kare(2000); return cs.tuval.toDataURL('image/png') }, id); await sharp(Buffer.from(b.split(',')[1], 'base64')).resize(440).webp({ quality: 82, alphaQuality: 90 }).toFile(`${K}/cihaz/${id}.webp`) }
 }
 console.log([...new Set(hata)].slice(0, 6).join('\n')); await t.close()

@@ -1,4 +1,5 @@
 // Enerji akışı: güneş, pil, şebeke ve ev arasında akan güç. Uygulama ve enerji sayfası ortak kullanır.
+import '../../css/canli.css'
 import { T, sayi } from '../core/i18n.js'
 import { akis } from '../core/takip.js'
 import { ikon } from './ikon.js'
