@@ -179,6 +179,17 @@ function izle() {
   document.querySelectorAll('.oda').forEach(o => goz.observe(o))
 }
 
+// Sayfanın başında oda şeridi ekranın altına gelir; asistan düğmesi o sırada şeridin üstünde durur
+const yukselt = () => {
+  const ust = $('.o-ust'),
+    y = ust.offsetTop + ust.offsetHeight,
+    biner = scrollY < 90 && y < innerHeight && y + $('#serit').offsetHeight > innerHeight - 84
+  document.documentElement.style.setProperty('--as-yuk', biner ? `${innerHeight - y}px` : '0px')
+}
+new ResizeObserver(yukselt).observe($('.o-ust'))
+addEventListener('scroll', yukselt, { passive: true })
+addEventListener('resize', yukselt)
+
 // İmlecin altındaki kart hafifçe aydınlanır
 $('#odalar').addEventListener(
   'pointermove',

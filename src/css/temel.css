@@ -1002,7 +1002,10 @@ select {
   box-shadow:
     0 0 0 1px #e2c08e59,
     0 14px 34px -10px #000a;
-  transition: transform 0.4s var(--yay);
+  translate: 0 calc(var(--as-yuk, 0px) * -1);
+  transition:
+    transform 0.4s var(--yay),
+    translate 0.4s var(--yay);
 }
 .asistan-btn::after {
   content: '';
@@ -1134,6 +1137,7 @@ select {
     height: 50px;
     transition:
       transform 0.45s var(--yay),
+      translate 0.4s var(--yay),
       opacity 0.3s;
   }
 }
