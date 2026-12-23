@@ -48,7 +48,7 @@ if (is !== 'kamera') {
 if (is !== 'plan') {
   await s.setViewportSize({ width: 1280, height: 800 })
   // Kamera yeri, baktığı nokta, görüş açısı. Gece karesi kızılötesi gibi gri çekilir
-  const KARE = { kapi: ['koridor', [8.2, 1.78, 1.05], [10.6, 1.12, 2.15], 84], koridor: ['koridor', [7.5, 2.66, 2.15], [-4, .1, 1.95], 68], cocuk: ['cocuk', [.35, 2.7, 3.3], [4.9, .3, 6.6], 84] }
+  const KARE = { kapi: ['koridor', [8.2, 1.95, 1.45], [11, 1.1, 2.6], 86], koridor: ['koridor', [7.5, 2.66, 2.15], [-4, .1, 1.95], 68], cocuk: ['cocuk', [.35, 2.7, 3.3], [4.9, .3, 6.6], 84] }
   for (const [ad, [oda, yer, bak, aci]] of Object.entries(KARE)) for (const gece of [false, true]) {
     await s.evaluate(async ([oda, yer, bak, aci, gece]) => { disGizle(false); ev.poz = eskiPoz; if (ev.oda) await ev.kusaDon(); isiklar(gece, gece || oda === 'koridor'); await ev.odayaGir(oda); ev.poz = () => { const c = ev.kam; c.position.set(...yer); c.up.set(0, 1, 0); c.lookAt(...bak); c.fov = aci; c.near = .05; c.far = 9000; c.updateProjectionMatrix(); c.updateMatrixWorld() } }, [oda, yer, bak, aci, gece]); await bekle(90)
     let g = sharp(await s.screenshot()).resize(960); if (gece) g = g.greyscale().linear(.66, 4).tint('#cfe0d8'); await g.webp({ quality: 74 }).toFile(`${KAM}/${ad}-${gece ? 'gece' : 'gun'}.webp`)

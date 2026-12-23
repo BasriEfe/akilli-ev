@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import gsap from 'gsap'
 // Eşyanın en iyi göründüğü açı [yatay, dikey] ve yakınlık
 const ACI = { isik: [.4, -.35], perde: [.3, .05], tente: [.5, -.2], duman: [.4, -.75], fan: [.4, -.8], ocak: [.35, .75], tarti: [.4, .7], satranc: [.6, .55], meyve: [.5, .6], sizinti: [.5, .6], robot: [.6, .45], yatak: [.75, .35], kuvet: [.6, .5], oyuncak: [.6, .45], sulama: [.5, .3], musluk: [.6, .35], masa: [.7, .25], dolap: [.12, .05], hareket: [.4, -.1], kamera: [.6, -.15], gunes: [.6, .2], yastik: [.35, .2] }
-const YAKIN = { dolap: .92, perde: .95, tente: .8, kitaplik: .95 }
+const YAKIN = { fan: 1.35, dolap: .92, perde: .95, tente: .8, kitaplik: .95 }
 export class CihazSahne {
   constructor(kap) {
     this.kap = kap; const t = this.tuval = document.createElement('canvas'); t.className = 'cs-tuval'; kap.prepend(t)

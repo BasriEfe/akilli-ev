@@ -29,7 +29,7 @@ export class Daire {
     this.kok = G(sahne); this.kok.visible = false; this.cihaz = {}; this.vurucu = []; this.hazirOda = new Set(); this.golgeKirli = true
     this.isik = Object.fromEntries(ISIKLAR.map(i => { const l = new THREE.PointLight('#ffd9a8', 0, 0, 2); sahne.add(l); return [i, l] }))
     for (const o in ODALAR) { const k = ODALAR[o].kutu; this.isik[o].position.set((k[0] + k[1]) / 2, o === 'balkon' ? 2.2 : 2.35, (k[2] + k[3]) / 2) }
-    this.isik.salon.position.set(-8.4, 2.3, -2.2); this.isik.tv.position.set(-11, 1.6, -2.2); this.isik.somine.position.set(-11.2, .6, -2.2); this.isik.basucu.position.set(.6, 1.15, -5.8); this.isik.gecelamba.position.set(.6, .9, 5.5); this.isik.masalamba.position.set(-4.85, 1.1, 4.85); this.isik.makyaj.position.set(7.1, 1.2, -.25); this.isik.lobi.position.set(9.5, 2.5, 2.2)
+    this.isik.salon.position.set(-8.4, 2.3, -2.2); this.isik.tv.position.set(-11, 1.6, -2.2); this.isik.somine.position.set(-11.2, .6, -2.2); this.isik.basucu.position.set(.6, 1.15, -5.8); this.isik.gecelamba.position.set(.6, .9, 5.5); this.isik.masalamba.position.set(-4.85, 1.1, 4.85); this.isik.makyaj.position.set(7.1, 1.2, -.25); this.isik.lobi.position.set(8.95, 2.35, 2.35)
   }
   async mimari() {
     const u = this.mim = G(this.kok), zem = (x0, x1, z0, z1, m) => B(u, x1 - x0, .04, z1 - z0, m, [(x0 + x1) / 2, -.02, (z0 + z1) / 2], { golge: false })
@@ -56,8 +56,8 @@ export class Daire {
     duvar(u, -12, 3, -4, 3, si, { gecis: [[6, 1.5, 2.5]] }); duvar(u, -4, 3, 0, 3, si, { gecis: [[2, 1, 2.35]] }); duvar(u, 0, 3, 8, 3, si, { gecis: [[4, 1.15, 2.4]] }); duvar(u, -4, 3, -4, 8, M.sivaKoyu); duvar(u, 0, 3, 0, 8, M.sivaAcik)
     await araVer()
     // Kat holü: iki asansör kabini, merdiven ve giriş kapısının önü
-    { for (const z of [.35, 2.45]) { const g = G(u, [11, 0, z + .95]); for (const [w, h, d, x, y, zz] of [[1.8, 2.96, .1, 0, 1.48, -.95], [1.8, 2.96, .1, 0, 1.48, .95], [.1, 2.96, 2, .85, 1.48, 0]]) B(g, w, h, d, M.mat, [x, y, zz]); B(g, 1.6, .03, 1.74, M.lacivertMermer, [0, .02, 0]); for (const s of [-1, 1]) { B(g, 1.5, 2.3, .02, M.ceviz, [0, 1.2, s * .86]); B(g, 1.4, .03, .04, M.pirinc, [0, .95, s * .83], { r: .012 }); B(g, .05, 2.3, .83, M.pirinc, [-.8, 1.17, s * .46]); B(g, .14, 2.5, .07, M.pirinc, [-.86, 1.25, s * .92]) } B(g, .02, 2.1, 1.5, M.krom, [.78, 1.2, 0]); B(g, .14, .16, 1.9, M.pirinc, [-.86, 2.42, 0]); this.kabinIsik ??= isikli('#ffe0b2', 1.2); B(g, 1.3, .02, .05, this.kabinIsik, [0, .05, .8], { golge: false }); B(g, 1.3, .02, .05, this.kabinIsik, [0, .05, -.8], { golge: false }) }
-      B(u, .5, .02, 3.7, M.lacivertMermer, [9.72, .003, 2.35], { golge: false }); hali(u, 8.95, 2, 1.1, 1.5, 'krem'); B(u, .42, .06, 1.5, M.ceviz, [8.42, .45, -.4], { r: .02 }); for (const z of [-.98, .18]) B(u, .34, .42, .05, M.pirinc, [8.42, .22, z]); S(u, .22, .17, .42, M.traverten, [11.3, .21, -.75], { seg: 28 }); for (let i = 0; i < 9; i++) K(u, .2 - i * .008, M.yaprak, [11.3 + Math.cos(i * 2.4) * .16, .62 + i * .075, -.75 + Math.sin(i * 2.4) * .16], { seg: 7, seg2: 5 })
+    { this.katHolu(u)
+      B(u, .5, .02, 3.7, M.lacivertMermer, [9.72, .003, 2.35], { golge: false }); hali(u, 8.95, 2, 1.1, 1.5, 'krem'); B(u, .42, .06, 1.5, M.ceviz, [8.42, .45, -.4], { r: .02 }); for (const z of [-.98, .18]) B(u, .34, .42, .05, M.pirinc, [8.42, .22, z])
       B(u, 3.7, 2.96, .14, si, [9.95, 1.48, 4.5]); B(u, 2.35, 1, .06, M.cam, [10, 1.9, 6.16]); B(u, 2.45, .045, .05, M.pirinc, [10, 2.42, 6.16], { r: .015 })
       for (let i = 0; i < 9; i++) { B(u, .29, .05, 1.42, M.mermer, [8.82 + i * .27, .165 * (i + 1) - .025, 5.38], { r: .012 }); B(u, .27, .165 * (i + 1) - .05, 1.38, M.traverten, [8.84 + i * .27, (.165 * (i + 1) - .05) / 2, 5.38]); B(u, .29, .05, 1.42, M.mermer, [10.98 - i * .27, 1.5 + .165 * (i + 1) - .025, 6.98], { r: .012 }); B(u, .27, .12, 1.38, M.traverten, [10.98 - i * .27, 1.5 + .165 * (i + 1) - .11, 6.98]) } B(u, .72, .1, 3.1, M.mermer, [11.5, 1.46, 6.17]); for (let i = 0; i < 9; i++) B(u, .2, .012, .03, M.pirinc, [8.82 + i * .27, .165 * (i + 1) + .004, 4.86], { golge: false }) }
     await araVer()
@@ -94,7 +94,7 @@ export class Daire {
       tablo(u, [-10.2, 1.65, 3.1], 0, .8, 1, kemerResim('#1a2c47', ['#c2965a', '#e9dcc3', '#7a3b1e', '#d9b98a'])); tablo(u, [-9.1, 1.65, 3.1], 0, .8, 1, kemerResim('#e9dcc3', ['#1a2c47', '#a9713d', '#f3ead9', '#47618a'])); return [model(u, 'mid_century_lounge_chair', [-9.3, 0, 6.2], 2.3), model(u, 'Ottoman_01', [-8.3, 0, 5.3], .7, .8), model(u, 'side_table_01', [-9.9, 0, 7.2]), model(u, 'ceramic_vase_01', [-9.9, .55, 7.2], 0, .8), model(u, 'potted_plant_01', [-11.1, 0, 7.45], 2, 1)] },
     banyo2: u => { B(u, .62, .04, 1.36, M.mermerMat, [-.37, .88, 4.085], { r: .008 }); for (let i = 0; i < 4; i++) B(u, .28, .055, .38, i % 2 ? M.havlu : M.kadife, [-.35, .93 + i * .057, 3.8], { r: .026, seg: 4 }); hali(u, -2, 6.4, 1.2, .6, 'paspas'); return [model(u, 'potted_plant_04', [-.35, .9, 4.5], 0, 1.2), model(u, 'wicker_basket_01', [-.36, .9, 4.2], SAG, .7)] },
     balkon: u => { hali(u, -6.2, -6.9, 2.6, 1.6, 'kilim'); return [model(u, 'outdoor_table_chair_set_01', [-6.2, 0, -6.9], SAG), model(u, 'planter_box_01', [-8.4, 0, -7.6]), model(u, 'potted_plant_02', [-8.4, .25, -7.6], 0, 1), model(u, 'potted_plant_01', [-11.5, 0, -5.95], 0, 1), model(u, 'potted_plant_02', [-4.2, 0, -7.6], 2, 1.1), model(u, 'brass_vase_01', [-.4, 0, -5.9]), model(u, 'ceramic_vase_01', [-6.2, .86, -6.9], 0, .6)] },
-    koridor: u => { hali(u, -1.2, 2, 11, 1.05, 'kosu'); B(u, 1.2, .04, .32, M.mermerMat, [-9, .82, 2.72], { r: .01 }); for (const x of [-9.5, -8.5]) B(u, .04, .8, .26, M.pirinc, [x, .4, 2.74]); tablo(u, [-.95, 1.65, 1.1], 0, .7, .9, kemerResim('#efe3cd', ['#8a5a3a', '#1a2c47', '#e2c08e', '#f7efe0'])); return [S(u, .17, .2, .95, M.traverten, [-11.4, .475, 2], { seg: 40 }), model(u, 'horse_head', [-11.4, .95, 2], SAG, 1.2), model(u, 'ornate_mirror_01', [-9, 1.15, 2.9], P, 1.25), model(u, 'brass_vase_03', [-9.4, .84, 2.72], 0, 1.4), model(u, 'ceramic_vase_02', [-8.65, .84, 2.72]), model(u, 'wicker_basket_01', [4.9, 0, 2.72], 0, 1)] }
+    koridor: u => { hali(u, -1.2, 2, 11, 1.05, 'kosu'); B(u, 1.2, .04, .32, M.mermerMat, [-9, .82, 2.72], { r: .01 }); for (const x of [-9.5, -8.5]) B(u, .04, .8, .26, M.pirinc, [x, .4, 2.74]); tablo(u, [-.95, 1.65, 1.1], 0, .7, .9, kemerResim('#efe3cd', ['#8a5a3a', '#1a2c47', '#e2c08e', '#f7efe0'])); return [S(u, .17, .2, .95, M.traverten, [-11.4, .475, 2], { seg: 40 }), model(u, 'horse_head', [-11.4, .95, 2], SAG, 1.2), model(u, 'ornate_mirror_01', [-9, 1.15, 2.9], P, 1.25), model(u, 'brass_vase_03', [-9.4, .84, 2.72], 0, 1.4), model(u, 'ceramic_vase_02', [-8.65, .84, 2.72]), model(u, 'wicker_basket_01', [4.9, 0, 2.72], 0, 1), model(u, 'potted_plant_01', [11.25, 0, -.7], 2.4, 1.05)] }
   }
   async odaKur(o) {
     const u = G(this.kok); u.userData.oda = o
@@ -115,6 +115,42 @@ export class Daire {
   // Modeller önceden iner, odalar sonra kurulur
   async indir(ilerle) { const l = [...MODELLER]; let n = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (l.length) { await modelYukle(l.shift()).catch(() => {}); ilerle?.(++n / MODELLER.length) } })) }
   // Sırayla kurar ki ana iş parçacığı uzun süre kilitlenmesin
+  // Kat holü: iki asansör, çevresi lacivert mermer kaplı. Kabinlerin içi yalnızca kuş bakışında görünür
+  katHolu(u) {
+    const X0 = 10.1 // asansör cephesinin yeri
+    // Kapı yüzeyi: fırçalanmış bronz, üstünde evin kemer motifi
+    const kapi = tuval(512, 704, (c, w, h) => {
+      c.fillStyle = '#a5804e'; c.fillRect(0, 0, w, h)
+      for (let i = 0; i < 1400; i++) { const a = Math.sin(i * 91.7) * 43758.5, f = a - Math.floor(a), x = (i * 7919) % w; c.fillStyle = f < .5 ? `rgba(60,38,14,${f * .22})` : `rgba(255,235,196,${(f - .5) * .24})`; c.fillRect(x, 0, 1, h) }
+      c.strokeStyle = '#5b3f1e'
+      for (const [b, kalin] of [[34, 5], [54, 2.5]]) { c.lineWidth = kalin; c.beginPath(); c.moveTo(b, h - b); c.lineTo(b, w / 2); c.arc(w / 2, w / 2, w / 2 - b, Math.PI, 0); c.lineTo(w - b, h - b); c.closePath(); c.stroke() }
+      c.fillStyle = '#1c130a'; c.fillRect(w / 2 - 2, 0, 4, h) // iki kanadın birleştiği yer
+    })
+    const kapiM = new THREE.MeshStandardMaterial({ map: kapi, metalness: .8, roughness: .44 })
+    const kat = tuval(128, 56, (c, w, h) => { c.fillStyle = '#0d0f12'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffb468'; c.font = '600 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('27', w / 2, h / 2 + 3) })
+    const katM = new THREE.MeshBasicMaterial({ map: kat })
+    this.kabinIsik ??= isikli('#ffe0b2', 1.2)
+    for (const z of [1.3, 3.4]) {
+      const g = G(u, [11, 0, z])
+      for (const [w, h, d, x, y, zz] of [[1.8, 2.96, .1, 0, 1.48, -.95], [1.8, 2.96, .1, 0, 1.48, .95], [.1, 2.96, 2, .85, 1.48, 0]]) B(g, w, h, d, M.mat, [x, y, zz]) // kuyu duvarları
+      B(g, 1.6, .03, 1.74, M.lacivertMermer, [0, .02, 0]); B(g, .02, 2.1, 1.5, M.krom, [.78, 1.2, 0])
+      for (const s of [-1, 1]) {
+        B(g, 1.5, 2.3, .02, M.ceviz, [0, 1.2, s * .86]); B(g, 1.4, .03, .04, M.pirinc, [0, .95, s * .83], { r: .012 })
+        B(g, 1.3, .02, .05, this.kabinIsik, [0, .05, s * .8], { golge: false }); B(g, .14, 2.5, .07, M.pirincKoyu, [-.88, 1.25, s * .92], { r: .008 })
+      }
+      B(g, .05, 2.34, 1.78, M.pirincKoyu, [-.8, 1.17, 0]); D2(g, 1.78, 2.34, kapiM, [-.828, 1.17, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kapı
+      B(g, .14, .16, 1.91, M.pirincKoyu, [-.88, 2.42, 0], { r: .008 }); D2(g, .27, .118, katM, [-.952, 2.42, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kat göstergesi
+    }
+    // Mermer kaplama: kapıların üstü, arası ve iki yanı
+    B(u, .1, .46, 4.18, M.lacivertMermer, [X0, 2.73, 2.34])
+    for (const [z, en] of [[.3, .1], [2.35, .2], [4.39, .08]]) B(u, .1, 2.5, en, M.lacivertMermer, [X0, 1.25, z])
+    B(u, 1.86, 2.96, .05, M.siva, [11.07, 1.48, .27])
+    // Çağrı düğmesi
+    B(u, .012, .2, .09, M.pirincKoyu, [X0 - .056, 1.12, 2.35], { r: .005 })
+    for (const y of [1.155, 1.085]) S(u, .016, .016, .01, isikli('#ffd9a0', y > 1.1 ? 1.6 : .3), [X0 - .064, y, 2.35], { don: [0, 0, Math.PI / 2], seg: 20, golge: false })
+    // Tavandaki gömme ışıklar
+    for (const z of [1.3, 3.4]) { S(u, .085, .085, .012, M.pirincKoyu, [9.05, 2.952, z], { seg: 28, golge: false }); S(u, .065, .065, .014, isikli('#fff0d6', 2), [9.05, 2.95, z], { seg: 28, golge: false }) }
+  }
   kur(ilerle) { return (this.sozu ??= (async () => { await this.mimari(); await nefes(); const l = Object.keys(ODALAR); for (const o of l) { await this.odaKur(o); ilerle?.(this.hazirOda.size / l.length); await nefes() } })()) }
   guncelle(dt, t, gor) {
     let kirli = false
@@ -124,7 +160,7 @@ export class Daire {
     // Oda ışıkları cihaz durumlarını izler
     const L = (i, c, s) => { const l = this.isik[i]; l.color.lerp(new THREE.Color(c), 1 - Math.exp(-5 * dt)); l.intensity = yaklas(l.intensity, s, dt, 5) }, gun = genel.gece ? 1 : .55
     for (const o in ODALAR) { const s = durum['isik-' + o]; L(o, s.renk, s.on ? s.bri / 100 * (8 + ODALAR[o].m2 * .42) * gun : .0); if (this.gizli?.[o]) { this.gizli[o].emissive.set(s.renk); this.gizli[o].emissiveIntensity = s.on ? .25 + s.bri / 100 * 1.1 : 0 } }
-    const d = durum; L('tv', { film: '#ffa860', muzik: '#8fb0ff', belgesel: '#9fc4ea', ev: '#6f93c9' }[d.tv.app], d.tv.on ? (3 + Math.sin(t * 2.7) * .7 + Math.sin(t * 7.1) * .4) * d.tv.bri / 60 : 0); L('somine', '#ff7a2a', d.somine.on ? d.somine.alev / 100 * (11 + Math.sin(t * 9) * 1.6 + Math.sin(t * 23) * 1.1) : 0); L('basucu', d.basucu.renk, d.basucu.on ? d.basucu.bri / 100 * 7 : 0); if (d.alarm.on) L('basucu', '#ffb070', 14); L('gecelamba', d.gecelamba.renk, d.gecelamba.on ? d.gecelamba.bri / 100 * 7 : 0); L('masalamba', d.masalamba.renk, d.masalamba.on ? d.masalamba.bri / 100 * 8 : 0); L('lobi', '#ffd9ad', 30 * gun); L('makyaj', '#fff3e2', d.makyaj.on ? d.makyaj.bri / 100 * 4 : 0)
+    const d = durum; L('tv', { film: '#ffa860', muzik: '#8fb0ff', belgesel: '#9fc4ea', ev: '#6f93c9' }[d.tv.app], d.tv.on ? (3 + Math.sin(t * 2.7) * .7 + Math.sin(t * 7.1) * .4) * d.tv.bri / 60 : 0); L('somine', '#ff7a2a', d.somine.on ? d.somine.alev / 100 * (11 + Math.sin(t * 9) * 1.6 + Math.sin(t * 23) * 1.1) : 0); L('basucu', d.basucu.renk, d.basucu.on ? d.basucu.bri / 100 * 7 : 0); if (d.alarm.on) L('basucu', '#ffb070', 14); L('gecelamba', d.gecelamba.renk, d.gecelamba.on ? d.gecelamba.bri / 100 * 7 : 0); L('masalamba', d.masalamba.renk, d.masalamba.on ? d.masalamba.bri / 100 * 8 : 0); L('lobi', '#ffe0ba', 17 * gun); L('makyaj', '#fff3e2', d.makyaj.on ? d.makyaj.bri / 100 * 4 : 0)
   }
 }
 const gorunmez = new THREE.MeshBasicMaterial({ visible: false })

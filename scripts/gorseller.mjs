@@ -56,7 +56,9 @@ if (ne === 'gun') {
   }
   if (hep || ne === 'kule') {
     await s.evaluate(async () => { document.body.style.overflow = ''; await ev.kusaDon() }); await s.setViewportSize({ width: 1920, height: 1200 })
-    for (const [ad, g] of [['gun', 0], ['gece', 1]]) { await s.evaluate(async ([M, g]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: !!g }); ev.dunya.ayarla({ gece: !!g, hava: 'gunesli' }, true); ev.p = ev.ph = 0 }, [M, g]); await bek(60); await kaydet('kule-' + ad, 1920, 78) }
+    for (const [ad, g] of [['gun', 0], ['gece', 1]]) { await s.evaluate(async ([M, g]) => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: !!g }); ev.dunya.ayarla({ gece: !!g, hava: 'gunesli' }, true)
+      // Tepesinde gökyüzü kalan sabit kadraj
+      ev.poz = () => { const c = ev.kam; ev.p = ev.ph = 0; c.position.set(30, -72, 212); c.fov = 45; c.lookAt(0, -17, 0); c.updateProjectionMatrix(); c.updateMatrixWorld() } }, [M, g]); await bek(60); await kaydet('kule-' + ad, 1920, 78) }
   }
   await s.evaluate(async M => { const k = await import(M); k.sifirla(); k.genelAyarla({ gece: false }) }, M)
 }
