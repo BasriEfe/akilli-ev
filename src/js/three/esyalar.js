@@ -2,22 +2,22 @@
 // Aynı yapıcı hem evin içinde hem de kontrol ekranında kullanılır.
 import {
   THREE,
-  M,
-  G,
-  DG,
-  B,
-  S,
+  MALZEME,
+  grupKoy,
+  hareketliGrup,
+  kutuKoy,
+  silindirKoy,
   kirlent,
   serili,
-  K,
-  H,
-  L,
-  X,
-  D2,
-  Boru,
-  mk,
-  isikli,
-  ozel,
+  kureKoy,
+  halkaKoy,
+  tornaKoy,
+  kalipKoy,
+  duzlemKoy,
+  boruKoy,
+  parcaKoy,
+  isikliMalzeme,
+  ozelMalzeme,
   tuval,
   ekranMat,
   model,
@@ -36,8 +36,8 @@ const yumusak = x => {
   return x * x * (3 - 2 * x)
 }
 const led = (u, yer, r = 0.008, renk = '#7fe0a8') => {
-  const m = isikli(renk, 2)
-  K(u, r, m, yer, { seg: 8, seg2: 6, golge: false, dyn: true })
+  const m = isikliMalzeme(renk, 2)
+  kureKoy(u, r, m, yer, { seg: 8, seg2: 6, golge: false, dyn: true })
   return m
 }
 const yazi = (c, t, x, y, b, r = '#f3ead9', f = 'Figtree Variable, sans-serif', h = 'center') => {
@@ -113,7 +113,7 @@ function parcacik(
 }
 // Kıvrımlı kumaş (perde)
 function kumas(u, w, h, mat, yer) {
-  const m = D2(u, w, h, mat, yer, { sx: 60, sy: 1, dyn: true }),
+  const m = duzlemKoy(u, w, h, mat, yer, { sx: 60, sy: 1, dyn: true }),
     p = m.geometry.attributes.position
   for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) / w) * P * 22) * 0.055)
   m.geometry.computeVertexNormals()
@@ -123,7 +123,7 @@ function kumas(u, w, h, mat, yer) {
 
 // Kıvrık yaprak: ortasından hafif katlı, ucu aşağı sarkar. Çiçek taç yaprağı da aynı biçimden çıkar
 let yaprakG
-const yaprakKoy = (g, yer, yon, egim, boy, en, mal = M.yaprakCift) => {
+const yaprakKoy = (g, yer, yon, egim, boy, en, mal = MALZEME.yaprakCift) => {
   yaprakG ??= (() => {
     const q = new THREE.PlaneGeometry(1, 1, 4, 7),
       p = q.attributes.position
@@ -145,10 +145,11 @@ const yaprakKoy = (g, yer, yon, egim, boy, en, mal = M.yaprakCift) => {
   return m
 }
 export const YAPI = {
+  // Oda lambaları: avize, sarkıt, halka ve bulut lamba. Parlaklığı ve rengi camına yansır
   // tek: cihaz ekranında gösterilirken sıradaki lambalardan yalnızca birkaçı çizilir
   isik(c, tek) {
     const g = new THREE.Group(),
-      m = isikli('#ffd9a8', 1),
+      m = isikliMalzeme('#ffd9a8', 1),
       tip = c?.tip || 'halka'
     m.color.set(tip === 'bulut' ? '#f4efe6' : '#e6dccb') // kapalıyken opal cam gibi durur
     if (tip === 'avize') {
@@ -156,27 +157,27 @@ export const YAPI = {
         [0.62, -0.75],
         [0.42, -0.55]
       ]) {
-        H(g, r, 0.022, M.pirinc, [0, y, 0], { don: [P / 2, 0, 0], seg: 64 })
-        H(g, r, 0.014, m, [0, y - 0.022, 0], { don: [P / 2, 0, 0], seg: 64, golge: false })
+        halkaKoy(g, r, 0.022, MALZEME.pirinc, [0, y, 0], { don: [P / 2, 0, 0], seg: 64 })
+        halkaKoy(g, r, 0.014, m, [0, y - 0.022, 0], { don: [P / 2, 0, 0], seg: 64, golge: false })
         for (let i = 0; i < 3; i++) {
           const a = (i / 3) * 2 * P + r
-          Boru(
+          boruKoy(
             g,
             [
               [Math.cos(a) * r, y, Math.sin(a) * r],
               [0, -0.02, 0]
             ],
             0.0035,
-            M.pirinc,
+            MALZEME.pirinc,
             { seg: 2, s2: 4 }
           )
         }
       }
-      S(g, 0.07, 0.07, 0.03, M.pirinc, [0, -0.015, 0])
+      silindirKoy(g, 0.07, 0.07, 0.03, MALZEME.pirinc, [0, -0.015, 0])
     } else if (tip === 'sarkit')
       for (const z of [-0.75, 0, 0.75]) {
-        S(g, 0.004, 0.004, 0.8, M.siyah, [0, -0.4, z], { seg: 6 })
-        L(
+        silindirKoy(g, 0.004, 0.004, 0.8, MALZEME.siyah, [0, -0.4, z], { seg: 6 })
+        tornaKoy(
           g,
           [
             [0, 0.2],
@@ -187,11 +188,11 @@ export const YAPI = {
             [0.12, 0.01],
             [0.04, 0.15]
           ],
-          M.pirinc,
+          MALZEME.pirinc,
           [0, -1, z]
         )
-        K(g, 0.055, m, [0, -0.95, z], { golge: false })
-        S(g, 0.05, 0.05, 0.02, M.pirinc, [0, -0.01, z])
+        kureKoy(g, 0.055, m, [0, -0.95, z], { golge: false })
+        silindirKoy(g, 0.05, 0.05, 0.02, MALZEME.pirinc, [0, -0.01, z])
       }
     else if (tip === 'bulut') {
       for (const [x, y, z, r] of [
@@ -201,34 +202,34 @@ export const YAPI = {
         [0.08, 0.06, -0.1, 0.14],
         [-0.08, 0.04, 0.1, 0.15]
       ])
-        K(g, r, m, [x, y - 0.45, z], { golge: false })
-      S(g, 0.004, 0.004, 0.4, M.beyaz, [0, -0.2, 0], { seg: 6 })
+        kureKoy(g, r, m, [x, y - 0.45, z], { golge: false })
+      silindirKoy(g, 0.004, 0.004, 0.4, MALZEME.beyaz, [0, -0.2, 0], { seg: 6 })
     } else if (tip === 'fener')
       for (const x of tek ? [0] : [-4.6, -1.5, 1.5, 4.6]) {
-        B(g, 0.16, 0.02, 0.16, M.pirinc, [x, -0.25, 0.98])
-        B(g, 0.13, 0.24, 0.13, m, [x, -0.38, 0.98], { golge: false })
-        B(g, 0.16, 0.02, 0.16, M.pirinc, [x, -0.51, 0.98])
-        B(g, 0.05, 0.05, 0.2, M.pirinc, [x, -0.3, 1.1])
+        kutuKoy(g, 0.16, 0.02, 0.16, MALZEME.pirinc, [x, -0.25, 0.98])
+        kutuKoy(g, 0.13, 0.24, 0.13, m, [x, -0.38, 0.98], { golge: false })
+        kutuKoy(g, 0.16, 0.02, 0.16, MALZEME.pirinc, [x, -0.51, 0.98])
+        kutuKoy(g, 0.05, 0.05, 0.2, MALZEME.pirinc, [x, -0.3, 1.1])
       }
     else if (tip === 'spot')
       for (const x of tek ? [-0.24, 0, 0.24] : [-9, -6, -3, 0, 3, 6.5]) {
-        S(g, 0.07, 0.07, 0.06, M.siyah, [x, -0.03, 0])
-        S(g, 0.055, 0.055, 0.01, m, [x, -0.062, 0], { golge: false })
+        silindirKoy(g, 0.07, 0.07, 0.06, MALZEME.siyah, [x, -0.03, 0])
+        silindirKoy(g, 0.055, 0.055, 0.01, m, [x, -0.062, 0], { golge: false })
       }
     else {
-      H(g, 0.42, 0.03, M.pirinc, [0, -0.3, 0], { don: [P / 2, 0, 0], seg: 64 })
-      H(g, 0.42, 0.018, m, [0, -0.328, 0], { don: [P / 2, 0, 0], seg: 64, golge: false })
-      S(g, 0.05, 0.05, 0.03, M.pirinc, [0, -0.015, 0])
+      halkaKoy(g, 0.42, 0.03, MALZEME.pirinc, [0, -0.3, 0], { don: [P / 2, 0, 0], seg: 64 })
+      halkaKoy(g, 0.42, 0.018, m, [0, -0.328, 0], { don: [P / 2, 0, 0], seg: 64, golge: false })
+      silindirKoy(g, 0.05, 0.05, 0.03, MALZEME.pirinc, [0, -0.015, 0])
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * 2 * P
-        Boru(
+        boruKoy(
           g,
           [
             [Math.cos(a) * 0.42, -0.3, Math.sin(a) * 0.42],
             [0, 0, 0]
           ],
           0.003,
-          M.pirinc,
+          MALZEME.pirinc,
           { seg: 2, s2: 4 }
         )
       }
@@ -242,13 +243,14 @@ export const YAPI = {
       }
     }
   },
+  // Duvar televizyonu: açılınca seçilen kanalın görüntüsü ekrana çizilir
   tv() {
     const g = new THREE.Group()
-    B(g, 1.72, 0.98, 0.035, M.siyah, [0, 0, 0], { r: 0.01 })
-    B(g, 0.5, 0.3, 0.05, M.mat, [0, 0, -0.04])
+    kutuKoy(g, 1.72, 0.98, 0.035, MALZEME.siyah, [0, 0, 0], { r: 0.01 })
+    kutuKoy(g, 0.5, 0.3, 0.05, MALZEME.mat, [0, 0, -0.04])
     const t = tuval(1024, 576, () => 0),
       m = ekranMat(t)
-    D2(g, 1.68, 0.94, m, [0, 0, 0.0185], { uv: 1, dyn: true })
+    duzlemKoy(g, 1.68, 0.94, m, [0, 0, 0.0185], { uv: 1, dyn: true })
     const l = led(g, [0.8, -0.478, 0.02], 0.004, '#e2c08e')
     let son = -1,
       g1 = 0
@@ -351,14 +353,15 @@ export const YAPI = {
       }
     }
   },
+  // Televizyonun altındaki hoparlör: ses yükseldikçe ışık çubukları daha çok oynar
   soundbar() {
     const g = new THREE.Group(),
-      m = isikli('#e2c08e', 0)
-    B(g, 1.2, 0.07, 0.1, M.mat, [0, 0, 0], { r: 0.03, seg: 4 })
-    B(g, 1.12, 0.045, 0.004, M.siyah, [0, 0, 0.051])
+      m = isikliMalzeme('#e2c08e', 0)
+    kutuKoy(g, 1.2, 0.07, 0.1, MALZEME.mat, [0, 0, 0], { r: 0.03, seg: 4 })
+    kutuKoy(g, 1.12, 0.045, 0.004, MALZEME.siyah, [0, 0, 0.051])
     const h = []
     for (let i = 0; i < 16; i++)
-      h.push(B(g, 0.03, 0.006, 0.004, m, [-0.45 + i * 0.06, 0, 0.055], { dyn: true, golge: false }))
+      h.push(kutuKoy(g, 0.03, 0.006, 0.004, m, [-0.45 + i * 0.06, 0, 0.055], { dyn: true, golge: false }))
     const p = parcacik(g, 10, [0, 0.05, 0.05], {
       renk: '#e2c08e',
       boy: 0.02,
@@ -379,17 +382,18 @@ export const YAPI = {
       }
     }
   },
+  // Kemerli pencerenin perdesi: iki kanat açıklık yüzdesine göre toplanır
   perde(c, tek) {
     if (tek) c = { ...c, gen: 3.1 }
     const g = new THREE.Group(),
       w = c?.gen || 2.4,
       h = 2.72
-    S(g, 0.018, 0.018, w + 0.2, M.pirinc, [0, 2.8, 0], { don: [0, 0, P / 2], seg: 12 })
-    for (const x of [-1, 1]) K(g, 0.035, M.pirinc, [x * (w / 2 + 0.1), 2.8, 0])
-    const tul = ozel('#f6efe2', 0.95, 0, { transparent: true, opacity: 0.55, side: 2, depthWrite: false }),
-      kar = ozel('#2a3f63', 0.9, 0, { side: 2 }),
+    silindirKoy(g, 0.018, 0.018, w + 0.2, MALZEME.pirinc, [0, 2.8, 0], { don: [0, 0, P / 2], seg: 12 })
+    for (const x of [-1, 1]) kureKoy(g, 0.035, MALZEME.pirinc, [x * (w / 2 + 0.1), 2.8, 0])
+    const tul = ozelMalzeme('#f6efe2', 0.95, 0, { transparent: true, opacity: 0.55, side: 2, depthWrite: false }),
+      kar = ozelMalzeme('#2a3f63', 0.9, 0, { side: 2 }),
       p = [-1, 1].map(y => {
-        const d = DG(g, [(y * w) / 2, 0, 0])
+        const d = hareketliGrup(g, [(y * w) / 2, 0, 0])
         const k = kumas(d, w / 2, h, tul, [(-y * w) / 4, h / 2 + 0.06, 0])
         return [d, k]
       })
@@ -409,16 +413,17 @@ export const YAPI = {
       }
     }
   },
+  // Duvar kliması: kanat açılır, üflediği hava şeritlerle görünür
   klima() {
     const g = new THREE.Group()
-    B(g, 0.95, 0.29, 0.2, M.beyaz, [0, 0, 0.1], { r: 0.05, seg: 4 })
-    B(g, 0.86, 0.012, 0.12, M.gri, [0, 0.146, 0.1])
-    const k = DG(g, [0, -0.1, 0.17])
-    B(k, 0.84, 0.012, 0.085, M.beyaz, [0, 0, 0.035], { r: 0.005 })
-    B(g, 0.84, 0.02, 0.08, M.siyah, [0, -0.122, 0.12])
+    kutuKoy(g, 0.95, 0.29, 0.2, MALZEME.beyaz, [0, 0, 0.1], { r: 0.05, seg: 4 })
+    kutuKoy(g, 0.86, 0.012, 0.12, MALZEME.gri, [0, 0.146, 0.1])
+    const k = hareketliGrup(g, [0, -0.1, 0.17])
+    kutuKoy(k, 0.84, 0.012, 0.085, MALZEME.beyaz, [0, 0, 0.035], { r: 0.005 })
+    kutuKoy(g, 0.84, 0.02, 0.08, MALZEME.siyah, [0, -0.122, 0.12])
     const t = tuval(128, 64, () => 0),
       e = ekranMat(t)
-    D2(g, 0.12, 0.06, e, [0.36, 0.02, 0.202], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.12, 0.06, e, [0.36, 0.02, 0.202], { uv: 1, dyn: true })
     const p = parcacik(g, 70, [0, -0.14, 0.2], {
       renk: '#bfe2ff',
       boy: 0.05,
@@ -450,19 +455,32 @@ export const YAPI = {
       }
     }
   },
+  // Hava temizleyici: hız arttıkça pervanesi hızlanır, çektiği hava parçacıklarla görünür
   temizleyici() {
     const g = new THREE.Group()
-    S(g, 0.16, 0.18, 0.58, M.beyaz, [0, 0.3, 0], { seg: 48 })
+    silindirKoy(g, 0.16, 0.18, 0.58, MALZEME.beyaz, [0, 0.3, 0], { seg: 48 })
     for (let i = 0; i < 12; i++)
-      H(g, 0.172 - i * 0.0005, 0.004, M.gri, [0, 0.1 + i * 0.025, 0], { don: [P / 2, 0, 0], seg: 48, s2: 5 })
-    S(g, 0.14, 0.16, 0.03, M.pirinc, [0, 0.6, 0], { seg: 48 })
-    const h = isikli('#7fe0a8', 1.5)
-    H(g, 0.13, 0.006, h, [0, 0.618, 0], { don: [P / 2, 0, 0], seg: 48, golge: false })
-    const f = DG(g, [0, 0.6, 0])
-    for (let i = 0; i < 7; i++)
-      B(f, 0.1, 0.004, 0.03, M.siyah, [Math.cos((i / 7) * 2 * P) * 0.06, 0.012, Math.sin((i / 7) * 2 * P) * 0.06], {
-        don: [0.4, (-i / 7) * 2 * P, 0]
+      halkaKoy(g, 0.172 - i * 0.0005, 0.004, MALZEME.gri, [0, 0.1 + i * 0.025, 0], {
+        don: [P / 2, 0, 0],
+        seg: 48,
+        s2: 5
       })
+    silindirKoy(g, 0.14, 0.16, 0.03, MALZEME.pirinc, [0, 0.6, 0], { seg: 48 })
+    const h = isikliMalzeme('#7fe0a8', 1.5)
+    halkaKoy(g, 0.13, 0.006, h, [0, 0.618, 0], { don: [P / 2, 0, 0], seg: 48, golge: false })
+    const f = hareketliGrup(g, [0, 0.6, 0])
+    for (let i = 0; i < 7; i++)
+      kutuKoy(
+        f,
+        0.1,
+        0.004,
+        0.03,
+        MALZEME.siyah,
+        [Math.cos((i / 7) * 2 * P) * 0.06, 0.012, Math.sin((i / 7) * 2 * P) * 0.06],
+        {
+          don: [0.4, (-i / 7) * 2 * P, 0]
+        }
+      )
     const p = parcacik(g, 26, [0, 0.62, 0], {
       renk: '#dff3ea',
       boy: 0.05,
@@ -480,15 +498,16 @@ export const YAPI = {
       }
     }
   },
+  // Elektrikli şömine: alevin boyu ayarlanır, odayı titreyerek aydınlatır
   somine() {
     const g = new THREE.Group()
-    B(g, 1.9, 0.62, 0.1, M.lacivertMermer, [0, 0, -0.06])
-    B(g, 1.5, 0.36, 0.02, M.siyah, [0, 0, 0])
-    B(g, 1.6, 0.03, 0.06, M.pirinc, [0, 0.2, 0.01])
-    B(g, 1.6, 0.03, 0.06, M.pirinc, [0, -0.2, 0.01])
-    for (const x of [-0.79, 0.79]) B(g, 0.03, 0.42, 0.06, M.pirinc, [x, 0, 0.01])
+    kutuKoy(g, 1.9, 0.62, 0.1, MALZEME.lacivertMermer, [0, 0, -0.06])
+    kutuKoy(g, 1.5, 0.36, 0.02, MALZEME.siyah, [0, 0, 0])
+    kutuKoy(g, 1.6, 0.03, 0.06, MALZEME.pirinc, [0, 0.2, 0.01])
+    kutuKoy(g, 1.6, 0.03, 0.06, MALZEME.pirinc, [0, -0.2, 0.01])
+    for (const x of [-0.79, 0.79]) kutuKoy(g, 0.03, 0.42, 0.06, MALZEME.pirinc, [x, 0, 0.01])
     for (let i = 0; i < 18; i++)
-      K(g, 0.03 + (i % 3) * 0.008, M.gri, [-0.66 + i * 0.078, -0.16, 0.03], { seg: 8, seg2: 6 })
+      kureKoy(g, 0.03 + (i % 3) * 0.008, MALZEME.gri, [-0.66 + i * 0.078, -0.16, 0.03], { seg: 8, seg2: 6 })
     const u = { t: { value: 0 }, a: { value: 0 }, h: { value: 0.6 } },
       a = new THREE.Mesh(
         new THREE.PlaneGeometry(1.46, 0.34),
@@ -526,17 +545,18 @@ export const YAPI = {
       }
     }
   },
+  // Robot süpürge: odada dolaşır, kapatılınca istasyonuna döner
   robot() {
     const g = new THREE.Group(),
-      r = DG(g, [0, 0, 0])
-    S(r, 0.17, 0.175, 0.075, M.beyaz, [0, 0.05, 0], { seg: 48 })
-    S(r, 0.06, 0.06, 0.025, M.siyah, [0, 0.1, 0], { seg: 32 })
-    H(r, 0.172, 0.006, M.pirinc, [0, 0.06, 0], { don: [P / 2, 0, 0], seg: 48 })
-    const l = isikli('#7fb8ff', 1)
-    H(r, 0.05, 0.004, l, [0, 0.113, 0], { don: [P / 2, 0, 0], golge: false })
-    const f = DG(r, [0.13, 0.012, 0.1])
-    for (let i = 0; i < 3; i++) B(f, 0.12, 0.003, 0.008, M.gri, [0, 0, 0], { don: [0, (i * P) / 3, 0] })
-    B(g, 0.24, 0.2, 0.1, M.beyaz, [0, 0.1, 0.25], { r: 0.03 })
+      r = hareketliGrup(g, [0, 0, 0])
+    silindirKoy(r, 0.17, 0.175, 0.075, MALZEME.beyaz, [0, 0.05, 0], { seg: 48 })
+    silindirKoy(r, 0.06, 0.06, 0.025, MALZEME.siyah, [0, 0.1, 0], { seg: 32 })
+    halkaKoy(r, 0.172, 0.006, MALZEME.pirinc, [0, 0.06, 0], { don: [P / 2, 0, 0], seg: 48 })
+    const l = isikliMalzeme('#7fb8ff', 1)
+    halkaKoy(r, 0.05, 0.004, l, [0, 0.113, 0], { don: [P / 2, 0, 0], golge: false })
+    const f = hareketliGrup(r, [0.13, 0.012, 0.1])
+    for (let i = 0; i < 3; i++) kutuKoy(f, 0.12, 0.003, 0.008, MALZEME.gri, [0, 0, 0], { don: [0, (i * P) / 3, 0] })
+    kutuKoy(g, 0.24, 0.2, 0.1, MALZEME.beyaz, [0, 0.1, 0.25], { r: 0.03 })
     let z = 0,
       a = 0
     return {
@@ -557,9 +577,10 @@ export const YAPI = {
       }
     }
   },
+  // Duvar termostatı: ortada hedef sıcaklık, çevresinde onu gösteren yay
   termostat() {
     const g = new THREE.Group()
-    S(g, 0.062, 0.066, 0.022, M.pirinc, [0, 0, 0.011], { don: [P / 2, 0, 0], seg: 64 })
+    silindirKoy(g, 0.062, 0.066, 0.022, MALZEME.pirinc, [0, 0, 0.011], { don: [P / 2, 0, 0], seg: 64 })
     const t = tuval(256, 256, () => 0)
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.056, 48), ekranMat(t))
     d.position.z = 0.0235
@@ -594,13 +615,14 @@ export const YAPI = {
       }
     }
   },
+  // Sesli asistan Defne: konuşurken ışık halkası dalgalanır
   asistan() {
     const g = new THREE.Group()
-    S(g, 0.05, 0.055, 0.12, M.keten, [0, 0.065, 0], { seg: 40 })
-    S(g, 0.056, 0.056, 0.012, M.pirinc, [0, 0.006, 0], { seg: 40 })
-    S(g, 0.05, 0.05, 0.01, M.siyah, [0, 0.13, 0], { seg: 40 })
-    const h = isikli('#7fc6ff', 1)
-    H(g, 0.044, 0.004, h, [0, 0.137, 0], { don: [P / 2, 0, 0], seg: 48, golge: false, dyn: true })
+    silindirKoy(g, 0.05, 0.055, 0.12, MALZEME.keten, [0, 0.065, 0], { seg: 40 })
+    silindirKoy(g, 0.056, 0.056, 0.012, MALZEME.pirinc, [0, 0.006, 0], { seg: 40 })
+    silindirKoy(g, 0.05, 0.05, 0.01, MALZEME.siyah, [0, 0.13, 0], { seg: 40 })
+    const h = isikliMalzeme('#7fc6ff', 1)
+    halkaKoy(g, 0.044, 0.004, h, [0, 0.137, 0], { don: [P / 2, 0, 0], seg: 48, golge: false, dyn: true })
     const r = g.children.at(-1)
     return {
       g,
@@ -613,13 +635,14 @@ export const YAPI = {
       }
     }
   },
+  // Dijital çerçeve: seçilen tabloyu gösterir
   cerceve() {
     const g = new THREE.Group()
-    B(g, 1, 0.72, 0.035, M.ceviz, [0, 0, 0.018], { r: 0.006 })
-    B(g, 0.9, 0.62, 0.004, M.beyazMat, [0, 0, 0.037])
+    kutuKoy(g, 1, 0.72, 0.035, MALZEME.ceviz, [0, 0, 0.018], { r: 0.006 })
+    kutuKoy(g, 0.9, 0.62, 0.004, MALZEME.beyazMat, [0, 0, 0.037])
     const t = tuval(768, 512, () => 0),
       m = ekranMat(t)
-    D2(g, 0.8, 0.53, m, [0, 0, 0.0405], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.8, 0.53, m, [0, 0, 0.0405], { uv: 1, dyn: true })
     let y = ''
     const c4 = [
       (c, w, h) => {
@@ -712,14 +735,15 @@ export const YAPI = {
       }
     }
   },
+  // Akıllı priz: çalışırken ışığı yanar
   priz() {
     const g = new THREE.Group()
-    B(g, 0.085, 0.085, 0.012, M.beyaz, [0, 0, 0.006], { r: 0.012 })
-    S(g, 0.03, 0.032, 0.03, M.beyaz, [0, 0, 0.025], { don: [P / 2, 0, 0], seg: 40 })
-    S(g, 0.006, 0.006, 0.004, M.siyah, [-0.01, 0, 0.041], { don: [P / 2, 0, 0], seg: 10 })
-    S(g, 0.006, 0.006, 0.004, M.siyah, [0.01, 0, 0.041], { don: [P / 2, 0, 0], seg: 10 })
-    const h = isikli('#7fe0a8', 1)
-    H(g, 0.031, 0.002, h, [0, 0, 0.04], { golge: false })
+    kutuKoy(g, 0.085, 0.085, 0.012, MALZEME.beyaz, [0, 0, 0.006], { r: 0.012 })
+    silindirKoy(g, 0.03, 0.032, 0.03, MALZEME.beyaz, [0, 0, 0.025], { don: [P / 2, 0, 0], seg: 40 })
+    silindirKoy(g, 0.006, 0.006, 0.004, MALZEME.siyah, [-0.01, 0, 0.041], { don: [P / 2, 0, 0], seg: 10 })
+    silindirKoy(g, 0.006, 0.006, 0.004, MALZEME.siyah, [0.01, 0, 0.041], { don: [P / 2, 0, 0], seg: 10 })
+    const h = isikliMalzeme('#7fe0a8', 1)
+    halkaKoy(g, 0.031, 0.002, h, [0, 0, 0.04], { golge: false })
     return {
       g,
       b: 5,
@@ -728,6 +752,7 @@ export const YAPI = {
       }
     }
   },
+  // Koltuğun kırlentleri: düzenli dizilir ya da dağılır
   yastik() {
     const g = new THREE.Group(),
       y = []
@@ -736,8 +761,8 @@ export const YAPI = {
       [-0.3, 'bukle'],
       [0.75, 'karamel']
     ]) {
-      const d = DG(g, [x, 0.22, -0.02])
-      kirlent(d, 0.47, 0.47, 0.2, M[mt])
+      const d = hareketliGrup(g, [x, 0.22, -0.02])
+      kirlent(d, 0.47, 0.47, 0.2, MALZEME[mt])
       y.push([d, x])
     }
     let a = -1
@@ -757,11 +782,12 @@ export const YAPI = {
       }
     }
   },
+  // Satranç takımı: hamle ayarı ilerledikçe taşlar yerine gider
   satranc() {
     const g = new THREE.Group(),
-      b = M.seramik,
-      k = M.lacivert
-    B(g, 0.42, 0.022, 0.42, M.ceviz, [0, 0.011, 0], { r: 0.006 })
+      b = MALZEME.seramik,
+      k = MALZEME.lacivert
+    kutuKoy(g, 0.42, 0.022, 0.42, MALZEME.ceviz, [0, 0.011, 0], { r: 0.006 })
     const t = tuval(256, 256, c => {
       for (let i = 0; i < 8; i++)
         for (let j = 0; j < 8; j++) {
@@ -769,13 +795,13 @@ export const YAPI = {
           c.fillRect(i * 32, j * 32, 32, 32)
         }
     })
-    D2(g, 0.38, 0.38, new THREE.MeshStandardMaterial({ map: t, roughness: 0.25 }), [0, 0.0226, 0], {
+    duzlemKoy(g, 0.38, 0.38, new THREE.MeshStandardMaterial({ map: t, roughness: 0.25 }), [0, 0.0226, 0], {
       don: [-P / 2, 0, 0],
       uv: 1
     })
     const tas = (m, h, x, z, tip) => {
-      const d = DG(g, [-0.166 + x * 0.0475, 0.023, -0.166 + z * 0.0475])
-      L(
+      const d = hareketliGrup(g, [-0.166 + x * 0.0475, 0.023, -0.166 + z * 0.0475])
+      tornaKoy(
         d,
         [
           [0, 0],
@@ -792,7 +818,7 @@ export const YAPI = {
         [0, 0, 0],
         { seg: 14 }
       )
-      if (tip) B(d, 0.004, 0.012, 0.004, m, [0, h + 0.004, 0])
+      if (tip) kutuKoy(d, 0.004, 0.012, 0.004, m, [0, h + 0.004, 0])
       return d
     }
     const o = []
@@ -823,13 +849,14 @@ export const YAPI = {
       }
     }
   },
+  // Mermer büst, kaidesi ve spotu
   bust() {
     const g = new THREE.Group()
-    S(g, 0.2, 0.2, 0.06, M.mermerMat, [0, 1, 0], { seg: 40 })
-    S(g, 0.17, 0.17, 0.86, M.traverten, [0, 0.52, 0], { seg: 40 })
-    S(g, 0.22, 0.23, 0.09, M.mermerMat, [0, 0.045, 0], { seg: 40 })
-    const m = isikli('#ffe0b0', 0)
-    S(g, 0.05, 0.05, 0.01, m, [0, 1.035, 0.14], { golge: false })
+    silindirKoy(g, 0.2, 0.2, 0.06, MALZEME.mermerMat, [0, 1, 0], { seg: 40 })
+    silindirKoy(g, 0.17, 0.17, 0.86, MALZEME.traverten, [0, 0.52, 0], { seg: 40 })
+    silindirKoy(g, 0.22, 0.23, 0.09, MALZEME.mermerMat, [0, 0.045, 0], { seg: 40 })
+    const m = isikliMalzeme('#ffe0b0', 0)
+    silindirKoy(g, 0.05, 0.05, 0.01, m, [0, 1.035, 0.14], { golge: false })
     const y = model(g, 'marble_bust_01', [0, 1.03, 0], 0, 1.15)
     return {
       g,
@@ -841,17 +868,18 @@ export const YAPI = {
   },
 
   // --- Mutfak ---
+  // Kahve makinesi: fincan gelir, kahve akar, bitince buharı tüter
   kahve() {
     const g = new THREE.Group()
-    B(g, 0.3, 0.4, 0.16, M.lacivert, [0, 0.2, -0.1], { r: 0.025, seg: 4 })
-    B(g, 0.3, 0.1, 0.36, M.lacivert, [0, 0.36, 0.0], { r: 0.025, seg: 4 })
-    B(g, 0.3, 0.045, 0.36, M.celik, [0, 0.022, 0], { r: 0.01 })
-    B(g, 0.25, 0.006, 0.16, M.siyah, [0, 0.047, 0.08])
-    for (let i = 0; i < 9; i++) B(g, 0.25, 0.004, 0.004, M.krom, [0, 0.051, 0.01 + i * 0.018])
-    B(g, 0.305, 0.012, 0.365, M.pirinc, [0, 0.305, 0])
-    S(g, 0.035, 0.03, 0.05, M.krom, [0, 0.285, 0.08], { seg: 32 })
-    for (const x of [-0.012, 0.012]) S(g, 0.005, 0.004, 0.02, M.krom, [x, 0.255, 0.08], { seg: 10 })
-    L(
+    kutuKoy(g, 0.3, 0.4, 0.16, MALZEME.lacivert, [0, 0.2, -0.1], { r: 0.025, seg: 4 })
+    kutuKoy(g, 0.3, 0.1, 0.36, MALZEME.lacivert, [0, 0.36, 0.0], { r: 0.025, seg: 4 })
+    kutuKoy(g, 0.3, 0.045, 0.36, MALZEME.celik, [0, 0.022, 0], { r: 0.01 })
+    kutuKoy(g, 0.25, 0.006, 0.16, MALZEME.siyah, [0, 0.047, 0.08])
+    for (let i = 0; i < 9; i++) kutuKoy(g, 0.25, 0.004, 0.004, MALZEME.krom, [0, 0.051, 0.01 + i * 0.018])
+    kutuKoy(g, 0.305, 0.012, 0.365, MALZEME.pirinc, [0, 0.305, 0])
+    silindirKoy(g, 0.035, 0.03, 0.05, MALZEME.krom, [0, 0.285, 0.08], { seg: 32 })
+    for (const x of [-0.012, 0.012]) silindirKoy(g, 0.005, 0.004, 0.02, MALZEME.krom, [x, 0.255, 0.08], { seg: 10 })
+    tornaKoy(
       g,
       [
         [0, 0],
@@ -861,14 +889,14 @@ export const YAPI = {
         [0.09, 0.09],
         [0.07, 0.005]
       ],
-      M.cam,
+      MALZEME.cam,
       [0, 0.41, -0.05]
     )
-    S(g, 0.09, 0.09, 0.01, M.siyah, [0, 0.505, -0.05], { seg: 32 })
+    silindirKoy(g, 0.09, 0.09, 0.01, MALZEME.siyah, [0, 0.505, -0.05], { seg: 32 })
     {
-      const cek = ozel('#3b2012', 0.45)
+      const cek = ozelMalzeme('#3b2012', 0.45)
       for (let i = 0; i < 70; i++)
-        K(
+        kureKoy(
           g,
           0.0075,
           cek,
@@ -880,7 +908,7 @@ export const YAPI = {
           { seg: 7, seg2: 5 }
         )
     }
-    Boru(
+    boruKoy(
       g,
       [
         [0.13, 0.31, 0.13],
@@ -889,15 +917,15 @@ export const YAPI = {
         [0.15, 0.14, 0.17]
       ],
       0.005,
-      M.krom
+      MALZEME.krom
     )
-    S(g, 0.013, 0.013, 0.035, M.siyah, [0.15, 0.2, 0.18], { seg: 14 })
+    silindirKoy(g, 0.013, 0.013, 0.035, MALZEME.siyah, [0.15, 0.2, 0.18], { seg: 14 })
     const t = tuval(320, 128, () => 0),
       e = ekranMat(t)
-    D2(g, 0.15, 0.06, e, [-0.04, 0.36, 0.1815], { uv: 1, dyn: true })
-    S(g, 0.02, 0.02, 0.014, M.pirinc, [0.1, 0.36, 0.187], { don: [P / 2, 0, 0], seg: 28 })
-    const f = DG(g, [0, 0.053, 0.08])
-    L(
+    duzlemKoy(g, 0.15, 0.06, e, [-0.04, 0.36, 0.1815], { uv: 1, dyn: true })
+    silindirKoy(g, 0.02, 0.02, 0.014, MALZEME.pirinc, [0.1, 0.36, 0.187], { don: [P / 2, 0, 0], seg: 28 })
+    const f = hareketliGrup(g, [0, 0.053, 0.08])
+    tornaKoy(
       f,
       [
         [0, 0],
@@ -910,16 +938,16 @@ export const YAPI = {
         [0.026, 0.008],
         [0, 0.006]
       ],
-      M.seramik,
+      MALZEME.seramik,
       [0, 0, 0],
       { seg: 36 }
     )
-    H(f, 0.018, 0.0045, M.seramik, [0.052, 0.034, 0], { seg: 24, yay: P * 2 })
+    halkaKoy(f, 0.018, 0.0045, MALZEME.seramik, [0.052, 0.034, 0], { seg: 24, yay: P * 2 })
     const sv = new THREE.MeshStandardMaterial({ color: '#4a2814', roughness: 0.25 }),
-      sm = S(f, 0.038, 0.038, 0.002, sv, [0, 0.01, 0], { seg: 32, dyn: true, golge: false })
-    const ak = isikli('#5a3018', 0.05)
+      sm = silindirKoy(f, 0.038, 0.038, 0.002, sv, [0, 0.01, 0], { seg: 32, dyn: true, golge: false })
+    const ak = isikliMalzeme('#5a3018', 0.05)
     ak.color.set('#5a3018')
-    const ck = S(g, 0.0035, 0.0035, 1, ak, [0, 0.18, 0.08], { seg: 8, dyn: true, golge: false })
+    const ck = silindirKoy(g, 0.0035, 0.0035, 1, ak, [0, 0.18, 0.08], { seg: 8, dyn: true, golge: false })
     const p = parcacik(g, 30, [0, 0.12, 0.08], {
       boy: 0.055,
       hiz: [0, 0.13, 0],
@@ -992,12 +1020,13 @@ export const YAPI = {
       }
     }
   },
+  // Buzdolabı: kapılar açılır, içindeki ürünler ve ışık görünür
   buzdolabi() {
     const g = new THREE.Group(),
       w = 0.92,
       h = 2.05,
       d = 0.64,
-      iç = isikli('#f4f8ff', 0.12)
+      iç = isikliMalzeme('#f4f8ff', 0.12)
     iç.color.set('#eef2f4')
     for (const [a, b, c, x, y, z] of [
       [w, 0.04, d, 0, h - 0.02, 0],
@@ -1007,42 +1036,42 @@ export const YAPI = {
       [w, h, 0.03, 0, h / 2, -d / 2 + 0.015],
       [w, 0.04, d - 0.04, 0, 0.72, 0]
     ])
-      B(g, a, b, c, M.celik, [x, y, z])
-    B(g, w - 0.09, h - 0.82, 0.01, iç, [0, 1.38, -d / 2 + 0.04], { golge: false })
-    for (const y of [0.98, 1.25, 1.52, 1.78]) B(g, w - 0.1, 0.01, d - 0.14, M.cam, [0, y, -0.02])
-    const ur = DG(g),
+      kutuKoy(g, a, b, c, MALZEME.celik, [x, y, z])
+    kutuKoy(g, w - 0.09, h - 0.82, 0.01, iç, [0, 1.38, -d / 2 + 0.04], { golge: false })
+    for (const y of [0.98, 1.25, 1.52, 1.78]) kutuKoy(g, w - 0.1, 0.01, d - 0.14, MALZEME.cam, [0, y, -0.02])
+    const ur = hareketliGrup(g),
       yy = []
     const ek = (y, f) => {
-      const q = DG(ur, y)
+      const q = hareketliGrup(ur, y)
       f(q)
       return q
     }
     ek([-0.3, 0.99, 0], q => {
       for (const x of [0, 0.09]) {
-        B(q, 0.07, 0.17, 0.07, M.beyaz, [x, 0.085, 0])
-        X(
+        kutuKoy(q, 0.07, 0.17, 0.07, MALZEME.beyaz, [x, 0.085, 0])
+        kalipKoy(
           q,
           new THREE.Shape([new THREE.Vector2(-0.035, 0), new THREE.Vector2(0.035, 0), new THREE.Vector2(0, 0.045)]),
           0.07,
-          M.lacivert,
+          MALZEME.lacivert,
           [x, 0.17, -0.035]
         )
       }
     })
     ek([0.15, 0.99, 0], q => {
-      B(q, 0.28, 0.04, 0.12, M.gri, [0, 0.02, 0], { r: 0.01 })
+      kutuKoy(q, 0.28, 0.04, 0.12, MALZEME.gri, [0, 0.02, 0], { r: 0.01 })
       for (let i = 0; i < 10; i++)
-        K(q, 0.022, M.karamel, [-0.11 + (i % 5) * 0.055, 0.05, i < 5 ? -0.03 : 0.03], { seg: 12, seg2: 10 })
+        kureKoy(q, 0.022, MALZEME.karamel, [-0.11 + (i % 5) * 0.055, 0.05, i < 5 ? -0.03 : 0.03], { seg: 12, seg2: 10 })
     })
-    ek([-0.24, 1.26, 0], q => B(q, 0.18, 0.08, 0.12, M.beyazMat, [0, 0.04, 0], { r: 0.015 }))
-    const dm = ozel('#c23a2a', 0.25)
+    ek([-0.24, 1.26, 0], q => kutuKoy(q, 0.18, 0.08, 0.12, MALZEME.beyazMat, [0, 0.04, 0], { r: 0.015 }))
+    const dm = ozelMalzeme('#c23a2a', 0.25)
     ek([0.16, 1.26, 0], q => {
       for (let i = 0; i < 6; i++)
-        K(q, 0.035, dm, [-0.1 + (i % 3) * 0.075, 0.035, i < 3 ? -0.04 : 0.04], { seg: 14, seg2: 10 })
+        kureKoy(q, 0.035, dm, [-0.1 + (i % 3) * 0.075, 0.035, i < 3 ? -0.04 : 0.04], { seg: 14, seg2: 10 })
     })
     for (let i = 0; i < 5; i++)
       ek([-0.3 + i * 0.08, 1.53, 0], q =>
-        L(
+        tornaKoy(
           q,
           [
             [0, 0],
@@ -1052,7 +1081,7 @@ export const YAPI = {
             [0.012, 0.2],
             [0, 0.2]
           ],
-          i % 2 ? M.yaprak : M.su,
+          i % 2 ? MALZEME.yaprak : MALZEME.su,
           [0, 0, 0],
           { seg: 16 }
         )
@@ -1064,17 +1093,17 @@ export const YAPI = {
       model(ur, 'carrot_cake', [0.05, 1.79, -0.02], 0, 0.9)
     ])
     const kp = [-1, 1].map(s => {
-      const k = DG(g, [(s * w) / 2, 1.39, d / 2])
-      B(k, w / 2 - 0.004, h - 0.76, 0.06, M.celik, [(-s * w) / 4, 0, 0.03], { r: 0.012 })
-      B(k, 0.014, 0.9, 0.03, M.pirinc, [-s * (w / 2 - 0.05), 0, 0.085], { r: 0.006 })
-      for (const r of [-0.35, 0, 0.35]) B(k, w / 2 - 0.08, 0.05, 0.05, M.cam, [(-s * w) / 4, r, -0.03])
+      const k = hareketliGrup(g, [(s * w) / 2, 1.39, d / 2])
+      kutuKoy(k, w / 2 - 0.004, h - 0.76, 0.06, MALZEME.celik, [(-s * w) / 4, 0, 0.03], { r: 0.012 })
+      kutuKoy(k, 0.014, 0.9, 0.03, MALZEME.pirinc, [-s * (w / 2 - 0.05), 0, 0.085], { r: 0.006 })
+      for (const r of [-0.35, 0, 0.35]) kutuKoy(k, w / 2 - 0.08, 0.05, 0.05, MALZEME.cam, [(-s * w) / 4, r, -0.03])
       return k
     })
-    B(g, w - 0.004, 0.66, 0.06, M.celik, [0, 0.36, d / 2 + 0.03], { r: 0.012 })
-    B(g, 0.6, 0.014, 0.03, M.pirinc, [0, 0.6, d / 2 + 0.085], { r: 0.006 })
+    kutuKoy(g, w - 0.004, 0.66, 0.06, MALZEME.celik, [0, 0.36, d / 2 + 0.03], { r: 0.012 })
+    kutuKoy(g, 0.6, 0.014, 0.03, MALZEME.pirinc, [0, 0.6, d / 2 + 0.085], { r: 0.006 })
     const t = tuval(256, 384, () => 0),
       e = ekranMat(t)
-    D2(kp[0], 0.2, 0.3, e, [w / 4, 0.1, 0.0612], { uv: 1, dyn: true })
+    duzlemKoy(kp[0], 0.2, 0.3, e, [w / 4, 0.1, 0.0612], { uv: 1, dyn: true })
     let a = 0,
       n0 = ''
     return {
@@ -1105,25 +1134,28 @@ export const YAPI = {
       }
     }
   },
+  // Fırın: kapak açılır, ısındıkça rezistans kızarır
   firin() {
     const g = new THREE.Group()
-    B(g, 0.6, 2.05, 0.6, M.ceviz, [0, 1.025, 0])
-    const ic = isikli('#ff9a4a', 0)
+    kutuKoy(g, 0.6, 2.05, 0.6, MALZEME.ceviz, [0, 1.025, 0])
+    const ic = isikliMalzeme('#ff9a4a', 0)
     for (const [y, h] of [[1.25, 0.5]]) {
-      B(g, 0.56, h, 0.03, M.siyah, [0, y, 0.305], { r: 0.01 })
-      B(g, 0.46, 0.3, 0.02, ic, [0, y - 0.05, 0.305], { golge: false })
+      kutuKoy(g, 0.56, h, 0.03, MALZEME.siyah, [0, y, 0.305], { r: 0.01 })
+      kutuKoy(g, 0.46, 0.3, 0.02, ic, [0, y - 0.05, 0.305], { golge: false })
     }
-    const k = DG(g, [0, 1, 0.325])
-    B(k, 0.55, 0.38, 0.02, M.camKoyu, [0, 0.2, 0], { r: 0.008 })
-    k.children[0].material = ozel('#0a0f18', 0.08, 0.3, { transparent: true, opacity: 0.72 })
-    B(k, 0.46, 0.016, 0.03, M.pirinc, [0, 0.35, 0.03], { r: 0.007 })
+    const k = hareketliGrup(g, [0, 1, 0.325])
+    kutuKoy(k, 0.55, 0.38, 0.02, MALZEME.camKoyu, [0, 0.2, 0], { r: 0.008 })
+    k.children[0].material = ozelMalzeme('#0a0f18', 0.08, 0.3, { transparent: true, opacity: 0.72 })
+    kutuKoy(k, 0.46, 0.016, 0.03, MALZEME.pirinc, [0, 0.35, 0.03], { r: 0.007 })
     const t = tuval(512, 96, () => 0),
       e = ekranMat(t)
-    D2(g, 0.5, 0.085, e, [0, 1.45, 0.3225], { uv: 1, dyn: true })
-    const te = DG(g, [0, 1.06, 0.26])
-    B(te, 0.42, 0.01, 0.24, M.gri, [0, 0, 0])
+    duzlemKoy(g, 0.5, 0.085, e, [0, 1.45, 0.3225], { uv: 1, dyn: true })
+    const te = hareketliGrup(g, [0, 1.06, 0.26])
+    kutuKoy(te, 0.42, 0.01, 0.24, MALZEME.gri, [0, 0, 0])
     for (let i = 0; i < 6; i++)
-      S(te, 0.036, 0.04, 0.02, M.karamel, [-0.13 + (i % 3) * 0.13, 0.015, i < 3 ? -0.06 : 0.06], { seg: 16 })
+      silindirKoy(te, 0.036, 0.04, 0.02, MALZEME.karamel, [-0.13 + (i % 3) * 0.13, 0.015, i < 3 ? -0.06 : 0.06], {
+        seg: 16
+      })
     let a = 0,
       n0 = '',
       is = 22
@@ -1151,20 +1183,24 @@ export const YAPI = {
       }
     }
   },
+  // Bulaşık makinesi: kapak ve sepet açılır, çalışırken ışığı yavaşça yanıp söner
   bulasik() {
     const g = new THREE.Group()
-    B(g, 0.598, 0.8, 0.55, M.mat, [0, 0.45, -0.03])
-    const ic = isikli('#cfe6ff', 0)
-    B(g, 0.52, 0.62, 0.01, ic, [0, 0.48, 0.247], { golge: false })
-    const k = DG(g, [0, 0.1, 0.25])
-    B(k, 0.59, 0.74, 0.035, M.ceviz, [0, 0.37, 0.02], { r: 0.004 })
-    B(k, 0.5, 0.014, 0.03, M.pirinc, [0, 0.68, 0.05], { r: 0.006 })
-    const l = isikli('#7fb8ff', 0)
-    B(k, 0.06, 0.004, 0.004, l, [0.2, 0.735, 0.04], { golge: false })
-    const r = DG(g, [0, 0.42, 0.0])
-    B(r, 0.5, 0.012, 0.4, M.gri, [0, 0, 0])
+    kutuKoy(g, 0.598, 0.8, 0.55, MALZEME.mat, [0, 0.45, -0.03])
+    const ic = isikliMalzeme('#cfe6ff', 0)
+    kutuKoy(g, 0.52, 0.62, 0.01, ic, [0, 0.48, 0.247], { golge: false })
+    const k = hareketliGrup(g, [0, 0.1, 0.25])
+    kutuKoy(k, 0.59, 0.74, 0.035, MALZEME.ceviz, [0, 0.37, 0.02], { r: 0.004 })
+    kutuKoy(k, 0.5, 0.014, 0.03, MALZEME.pirinc, [0, 0.68, 0.05], { r: 0.006 })
+    const l = isikliMalzeme('#7fb8ff', 0)
+    kutuKoy(k, 0.06, 0.004, 0.004, l, [0.2, 0.735, 0.04], { golge: false })
+    const r = hareketliGrup(g, [0, 0.42, 0.0])
+    kutuKoy(r, 0.5, 0.012, 0.4, MALZEME.gri, [0, 0, 0])
     for (let i = 0; i < 9; i++)
-      S(r, 0.1, 0.1, 0.008, M.seramik, [-0.2 + i * 0.05, 0.11, 0], { don: [0, 0, P / 2 + 0.15], seg: 24 })
+      silindirKoy(r, 0.1, 0.1, 0.008, MALZEME.seramik, [-0.2 + i * 0.05, 0.11, 0], {
+        don: [0, 0, P / 2 + 0.15],
+        seg: 24
+      })
     let a = 0
     const p = parcacik(g, 18, [0, 0.8, 0.3], {
       boy: 0.06,
@@ -1186,26 +1222,27 @@ export const YAPI = {
       }
     }
   },
+  // İndüksiyon ocak: açılan gözün halkası yanar
   ocak() {
     const g = new THREE.Group()
-    B(g, 0.76, 0.012, 0.5, M.camKoyu, [0, 0.006, 0], { r: 0.005 })
+    kutuKoy(g, 0.76, 0.012, 0.5, MALZEME.camKoyu, [0, 0.006, 0], { r: 0.005 })
     const h = [
       [-0.19, 0.11, 0.1],
       [0.19, 0.11, 0.085],
       [-0.19, -0.11, 0.075],
       [0.19, -0.11, 0.1]
     ].map(([x, z, r]) => {
-      const m = isikli('#ff3d1c', 0)
+      const m = isikliMalzeme('#ff3d1c', 0)
       m.color.set('#1b1e24')
-      H(g, r, 0.003, m, [x, 0.013, z], { don: [P / 2, 0, 0], seg: 48, golge: false })
-      H(g, r * 0.6, 0.002, m, [x, 0.013, z], { don: [P / 2, 0, 0], seg: 40, golge: false })
+      halkaKoy(g, r, 0.003, m, [x, 0.013, z], { don: [P / 2, 0, 0], seg: 48, golge: false })
+      halkaKoy(g, r * 0.6, 0.002, m, [x, 0.013, z], { don: [P / 2, 0, 0], seg: 40, golge: false })
       return m
     })
-    const t = DG(g, [-0.19, 0.013, 0.11])
-    S(t, 0.095, 0.09, 0.1, M.celik, [0, 0.05, 0], { seg: 40 })
-    S(t, 0.098, 0.098, 0.008, M.celik, [0, 0.104, 0], { seg: 40 })
-    K(t, 0.014, M.pirinc, [0, 0.118, 0])
-    for (const x of [-1, 1]) B(t, 0.04, 0.01, 0.02, M.pirinc, [x * 0.11, 0.075, 0], { r: 0.004 })
+    const t = hareketliGrup(g, [-0.19, 0.013, 0.11])
+    silindirKoy(t, 0.095, 0.09, 0.1, MALZEME.celik, [0, 0.05, 0], { seg: 40 })
+    silindirKoy(t, 0.098, 0.098, 0.008, MALZEME.celik, [0, 0.104, 0], { seg: 40 })
+    kureKoy(t, 0.014, MALZEME.pirinc, [0, 0.118, 0])
+    for (const x of [-1, 1]) kutuKoy(t, 0.04, 0.01, 0.02, MALZEME.pirinc, [x * 0.11, 0.075, 0], { r: 0.004 })
     const p = parcacik(g, 30, [-0.19, 0.14, 0.11], {
       boy: 0.08,
       hiz: [0, 0.28, 0],
@@ -1225,9 +1262,10 @@ export const YAPI = {
       }
     }
   },
+  // Davlumbaz: altındaki ışık ve çektiği buhar
   aspirator() {
     const g = new THREE.Group()
-    X(
+    kalipKoy(
       g,
       new THREE.Shape(
         [
@@ -1240,13 +1278,13 @@ export const YAPI = {
         ].map(p => new THREE.Vector2(...p))
       ),
       0.44,
-      M.celik,
+      MALZEME.celik,
       [0, 0, -0.22]
     )
-    B(g, 0.28, 0.95, 0.26, M.celik, [0, 0.77, -0.09])
-    B(g, 0.77, 0.015, 0.45, M.pirinc, [0, 0.012, 0])
-    const m = isikli('#fff0d8', 1)
-    B(g, 0.3, 0.006, 0.05, m, [0, 0.002, 0.12], { golge: false })
+    kutuKoy(g, 0.28, 0.95, 0.26, MALZEME.celik, [0, 0.77, -0.09])
+    kutuKoy(g, 0.77, 0.015, 0.45, MALZEME.pirinc, [0, 0.012, 0])
+    const m = isikliMalzeme('#fff0d8', 1)
+    kutuKoy(g, 0.3, 0.006, 0.05, m, [0, 0.002, 0.12], { golge: false })
     const l = led(g, [0.3, 0.03, 0.222], 0.005, '#7fb8ff')
     const p = parcacik(g, 16, [0, -0.5, 0], { boy: 0.07, hiz: [0, 0.32, 0], yay: [0.14, 0, 0.1], omur: 1.5, op: 0.25 })
     return {
@@ -1258,12 +1296,13 @@ export const YAPI = {
       }
     }
   },
+  // Mutfak tartısı: ağırlığı gram ya da ons olarak yazar
   tarti() {
     const g = new THREE.Group()
-    B(g, 0.2, 0.016, 0.25, M.camKoyu, [0, 0.01, 0], { r: 0.008 })
+    kutuKoy(g, 0.2, 0.016, 0.25, MALZEME.camKoyu, [0, 0.01, 0], { r: 0.008 })
     const t = tuval(192, 64, () => 0)
-    D2(g, 0.09, 0.03, ekranMat(t), [0, 0.0185, 0.095], { don: [-P / 2, 0, 0], uv: 1, dyn: true })
-    L(
+    duzlemKoy(g, 0.09, 0.03, ekranMat(t), [0, 0.0185, 0.095], { don: [-P / 2, 0, 0], uv: 1, dyn: true })
+    tornaKoy(
       g,
       [
         [0, 0],
@@ -1273,14 +1312,14 @@ export const YAPI = {
         [0.038, 0.004],
         [0, 0.004]
       ],
-      M.seramik,
+      MALZEME.seramik,
       [0, 0.018, -0.03]
     )
     for (let i = 0; i < 14; i++)
-      K(
+      kureKoy(
         g,
         0.013,
-        M.karamel,
+        MALZEME.karamel,
         [
           Math.cos(i * 2.4) * 0.04 * Math.sqrt(i / 14),
           0.034 + 0.012 * (1 - i / 14),
@@ -1305,12 +1344,13 @@ export const YAPI = {
       }
     }
   },
+  // Musluk: su akar, sıcak suda ışığı kızarır ve buhar çıkar
   musluk() {
     const g = new THREE.Group()
-    B(g, 0.5, 0.004, 0.38, M.celik, [0, 0.003, 0.02])
-    B(g, 0.44, 0.003, 0.32, M.gri, [0, 0.005, 0.02])
-    S(g, 0.024, 0.028, 0.03, M.pirinc, [0, 0.015, -0.2], { seg: 24 })
-    Boru(
+    kutuKoy(g, 0.5, 0.004, 0.38, MALZEME.celik, [0, 0.003, 0.02])
+    kutuKoy(g, 0.44, 0.003, 0.32, MALZEME.gri, [0, 0.005, 0.02])
+    silindirKoy(g, 0.024, 0.028, 0.03, MALZEME.pirinc, [0, 0.015, -0.2], { seg: 24 })
+    boruKoy(
       g,
       [
         [0, 0.02, -0.2],
@@ -1321,14 +1361,14 @@ export const YAPI = {
         [0, 0.28, 0.015]
       ],
       0.012,
-      M.pirinc,
+      MALZEME.pirinc,
       { seg: 40, s2: 14 }
     )
-    const k = DG(g, [0.03, 0.09, -0.2])
-    S(k, 0.006, 0.006, 0.07, M.pirinc, [0.035, 0, 0], { don: [0, 0, P / 2], seg: 10 })
-    const l = isikli('#5fb0ff', 0)
-    H(g, 0.015, 0.003, l, [0, 0.285, 0.015], { don: [P / 2, 0, 0], golge: false })
-    const su = S(g, 0.006, 0.008, 0.27, M.su, [0, 0.145, 0.016], { seg: 12, dyn: true, golge: false })
+    const k = hareketliGrup(g, [0.03, 0.09, -0.2])
+    silindirKoy(k, 0.006, 0.006, 0.07, MALZEME.pirinc, [0.035, 0, 0], { don: [0, 0, P / 2], seg: 10 })
+    const l = isikliMalzeme('#5fb0ff', 0)
+    halkaKoy(g, 0.015, 0.003, l, [0, 0.285, 0.015], { don: [P / 2, 0, 0], golge: false })
+    const su = silindirKoy(g, 0.006, 0.008, 0.27, MALZEME.su, [0, 0.145, 0.016], { seg: 12, dyn: true, golge: false })
     const p = parcacik(g, 20, [0, 0.02, 0.016], {
       renk: '#dff4ff',
       boy: 0.025,
@@ -1358,17 +1398,18 @@ export const YAPI = {
       }
     }
   },
+  // Duman dedektörü: test sırasında ışığı yanıp söner
   duman() {
     const g = new THREE.Group()
-    S(g, 0.06, 0.068, 0.032, M.beyaz, [0, -0.016, 0], { seg: 48 })
-    S(g, 0.035, 0.04, 0.012, M.beyaz, [0, -0.037, 0], { seg: 40 })
+    silindirKoy(g, 0.06, 0.068, 0.032, MALZEME.beyaz, [0, -0.016, 0], { seg: 48 })
+    silindirKoy(g, 0.035, 0.04, 0.012, MALZEME.beyaz, [0, -0.037, 0], { seg: 40 })
     for (let i = 0; i < 16; i++)
-      B(
+      kutuKoy(
         g,
         0.003,
         0.008,
         0.014,
-        M.gri,
+        MALZEME.gri,
         [Math.cos((i / 16) * 2 * P) * 0.052, -0.032, Math.sin((i / 16) * 2 * P) * 0.052],
         { don: [0, (-i / 16) * 2 * P, 0] }
       )
@@ -1384,10 +1425,11 @@ export const YAPI = {
       }
     }
   },
+  // Su sızıntı sensörü: test sırasında kırmızı yanıp söner
   sizinti() {
     const g = new THREE.Group()
-    S(g, 0.032, 0.036, 0.018, M.beyaz, [0, 0.009, 0], { seg: 40 })
-    H(g, 0.026, 0.002, M.pirinc, [0, 0.0185, 0], { don: [P / 2, 0, 0] })
+    silindirKoy(g, 0.032, 0.036, 0.018, MALZEME.beyaz, [0, 0.009, 0], { seg: 40 })
+    halkaKoy(g, 0.026, 0.002, MALZEME.pirinc, [0, 0.0185, 0], { don: [P / 2, 0, 0] })
     const l = led(g, [0, 0.02, 0], 0.005, '#5fb0ff')
     const p = parcacik(g, 24, [0, 0.03, 0], {
       renk: '#8fd0ff',
@@ -1408,20 +1450,21 @@ export const YAPI = {
       }
     }
   },
+  // Mutfak dolapları: kapaklar açılır, seçilen rafın içindekiler öne gelir
   mutfakdolap() {
     const g = new THREE.Group(),
       w = 1.6
-    for (const y of [0, 0.7]) B(g, w, 0.018, 0.34, M.ceviz, [0, y, 0])
-    for (const x of [-0.8, 0, 0.8]) B(g, 0.018, 0.7, 0.34, M.ceviz, [x, 0.35, 0])
-    B(g, w, 0.7, 0.012, M.ceviz, [0, 0.35, -0.165])
-    const r = DG(g, [0, 0.35, 0])
-    B(r, w - 0.04, 0.012, 0.3, M.cam, [0, 0, 0])
-    const i1 = DG(r),
-      i2 = DG(r),
-      i3 = DG(r)
+    for (const y of [0, 0.7]) kutuKoy(g, w, 0.018, 0.34, MALZEME.ceviz, [0, y, 0])
+    for (const x of [-0.8, 0, 0.8]) kutuKoy(g, 0.018, 0.7, 0.34, MALZEME.ceviz, [x, 0.35, 0])
+    kutuKoy(g, w, 0.7, 0.012, MALZEME.ceviz, [0, 0.35, -0.165])
+    const r = hareketliGrup(g, [0, 0.35, 0])
+    kutuKoy(r, w - 0.04, 0.012, 0.3, MALZEME.cam, [0, 0, 0])
+    const i1 = hareketliGrup(r),
+      i2 = hareketliGrup(r),
+      i3 = hareketliGrup(r)
     for (let i = 0; i < 8; i++) {
       const x = -0.68 + i * 0.185 + (i > 3 ? 0.06 : 0)
-      L(
+      tornaKoy(
         i1,
         [
           [0, 0],
@@ -1430,17 +1473,33 @@ export const YAPI = {
           [0.034, 0.11],
           [0.028, 0.006]
         ],
-        M.cam,
+        MALZEME.cam,
         [x, 0.006, 0],
         { seg: 20 }
       )
       for (let k = 0; k < 5; k++)
-        S(i2, 0.085, 0.06, 0.008, k % 2 ? M.seramik : M.lacivert, [x * 0.92, 0.012 + k * 0.013, 0], { seg: 28 })
-      S(i3, 0.024, 0.024, 0.08, [M.karamel, M.kan, M.yaprak, M.beyazMat][i % 4], [x, 0.046, 0], { seg: 16 })
-      S(i3, 0.025, 0.025, 0.014, M.pirinc, [x, 0.092, 0], { seg: 16 })
+        silindirKoy(
+          i2,
+          0.085,
+          0.06,
+          0.008,
+          k % 2 ? MALZEME.seramik : MALZEME.lacivert,
+          [x * 0.92, 0.012 + k * 0.013, 0],
+          { seg: 28 }
+        )
+      silindirKoy(
+        i3,
+        0.024,
+        0.024,
+        0.08,
+        [MALZEME.karamel, MALZEME.kan, MALZEME.yaprak, MALZEME.beyazMat][i % 4],
+        [x, 0.046, 0],
+        { seg: 16 }
+      )
+      silindirKoy(i3, 0.025, 0.025, 0.014, MALZEME.pirinc, [x, 0.092, 0], { seg: 16 })
     }
     for (let i = 0; i < 6; i++)
-      L(
+      tornaKoy(
         g,
         [
           [0, 0],
@@ -1449,7 +1508,7 @@ export const YAPI = {
           [0.037, 0.07],
           [0.027, 0.005]
         ],
-        M.seramik,
+        MALZEME.seramik,
         [-0.65 + i * 0.26, 0.01, 0],
         { seg: 20 }
       )
@@ -1459,13 +1518,13 @@ export const YAPI = {
       [0, 1],
       [0.8, -1]
     ].map(([x, y]) => {
-      const k = DG(g, [x + y * 0.004, 0.35, 0.17])
-      B(k, 0.392, 0.7, 0.018, M.beyazMat, [y * 0.196, 0, 0.009], { r: 0.004 })
-      B(k, 0.01, 0.2, 0.016, M.pirinc, [y * 0.35, -0.2, 0.026], { r: 0.004 })
+      const k = hareketliGrup(g, [x + y * 0.004, 0.35, 0.17])
+      kutuKoy(k, 0.392, 0.7, 0.018, MALZEME.beyazMat, [y * 0.196, 0, 0.009], { r: 0.004 })
+      kutuKoy(k, 0.01, 0.2, 0.016, MALZEME.pirinc, [y * 0.35, -0.2, 0.026], { r: 0.004 })
       return [k, y]
     })
-    const l = isikli('#ffe2b8', 0)
-    B(g, w - 0.1, 0.006, 0.01, l, [0, 0.688, 0.12], { golge: false })
+    const l = isikliMalzeme('#ffe2b8', 0)
+    kutuKoy(g, w - 0.1, 0.006, 0.01, l, [0, 0.688, 0.12], { golge: false })
     let a = 0,
       b = 0
     return {
@@ -1484,6 +1543,7 @@ export const YAPI = {
       }
     }
   },
+  // Tezgâhtaki meyve kâsesi: elma sayısı ayarlanır
   meyve() {
     const g = new THREE.Group(),
       e = []
@@ -1515,29 +1575,30 @@ export const YAPI = {
   },
 
   // --- Yatak odaları ---
+  // Akıllı yatak: başlığı kalkar, ısıtma örtünün renginden anlaşılır, altındaki ışık gece yanar
   yatak() {
     const g = new THREE.Group()
-    B(g, 1.96, 0.22, 2.12, M.ceviz, [0, 0.17, 0], { r: 0.02 })
+    kutuKoy(g, 1.96, 0.22, 2.12, MALZEME.ceviz, [0, 0.17, 0], { r: 0.02 })
     const bs = []
-    B(g, 2.3, 1.15, 0.1, M.kadife, [0, 0.62, -1.1], { r: 0.04, seg: 4 })
-    for (let i = -4; i <= 4; i++) B(g, 0.012, 1.05, 0.012, M.pirinc, [i * 0.25, 0.64, -1.047])
-    const ay = isikli('#ffb66a', 0)
-    B(g, 1.8, 0.01, 1.9, ay, [0, 0.055, 0], { golge: false })
-    const ust = DG(g, [0, 0.4, 0]),
-      alt = G(g)
-    B(alt, 1.84, 0.24, 1.36, M.beyazMat, [0, 0.4, 0.34], { r: 0.08, seg: 4 })
-    const b = DG(g, [0, 0.4, -0.34])
-    B(b, 1.84, 0.24, 0.7, M.beyazMat, [0, 0, -0.33], { r: 0.08, seg: 4 })
+    kutuKoy(g, 2.3, 1.15, 0.1, MALZEME.kadife, [0, 0.62, -1.1], { r: 0.04, seg: 4 })
+    for (let i = -4; i <= 4; i++) kutuKoy(g, 0.012, 1.05, 0.012, MALZEME.pirinc, [i * 0.25, 0.64, -1.047])
+    const ay = isikliMalzeme('#ffb66a', 0)
+    kutuKoy(g, 1.8, 0.01, 1.9, ay, [0, 0.055, 0], { golge: false })
+    const ust = hareketliGrup(g, [0, 0.4, 0]),
+      alt = grupKoy(g)
+    kutuKoy(alt, 1.84, 0.24, 1.36, MALZEME.beyazMat, [0, 0.4, 0.34], { r: 0.08, seg: 4 })
+    const b = hareketliGrup(g, [0, 0.4, -0.34])
+    kutuKoy(b, 1.84, 0.24, 0.7, MALZEME.beyazMat, [0, 0, -0.33], { r: 0.08, seg: 4 })
     for (const x of [-0.46, 0.46]) {
-      kirlent(b, 0.8, 0.54, 0.25, M.keten, [x, 0.33, -0.5], { don: [-0.42, 0, x * 0.05] })
-      kirlent(b, 0.5, 0.42, 0.19, M.kadife, [x * 0.92, 0.3, -0.26], { don: [-0.5, 0, x * -0.12] })
+      kirlent(b, 0.8, 0.54, 0.25, MALZEME.keten, [x, 0.33, -0.5], { don: [-0.42, 0, x * 0.05] })
+      kirlent(b, 0.5, 0.42, 0.19, MALZEME.kadife, [x * 0.92, 0.3, -0.26], { don: [-0.5, 0, x * -0.12] })
     }
     // Nevresim, katlanmış üst kenarı ve ayak ucundaki örtü
-    serili(g, { en: 1.94, y: 0.535, z0: -0.42, z1: 1.075, sark: 0.26, mat: M.nevresim })
-    serili(g, { en: 1.965, y: 0.549, z0: -0.45, z1: -0.14, sark: 0.2, mat: M.keten, kir: 0.005 })
-    serili(g, { en: 1.985, y: 0.551, z0: 0.42, z1: 1.02, sark: 0.24, mat: M.kadife, kir: 0.005 })
-    const h = isikli('#ff9a5c', 0),
-      hh = D2(
+    serili(g, { en: 1.94, y: 0.535, z0: -0.42, z1: 1.075, sark: 0.26, mat: MALZEME.nevresim })
+    serili(g, { en: 1.965, y: 0.549, z0: -0.45, z1: -0.14, sark: 0.2, mat: MALZEME.keten, kir: 0.005 })
+    serili(g, { en: 1.985, y: 0.551, z0: 0.42, z1: 1.02, sark: 0.24, mat: MALZEME.kadife, kir: 0.005 })
+    const h = isikliMalzeme('#ff9a5c', 0),
+      hh = duzlemKoy(
         g,
         1.5,
         1,
@@ -1563,20 +1624,21 @@ export const YAPI = {
       }
     }
   },
+  // Başucu abajuru
   abajur() {
     const g = new THREE.Group()
-    S(g, 0.07, 0.075, 0.02, M.mermerMat, [0, 0.01, 0], { seg: 40 })
-    S(g, 0.011, 0.011, 0.26, M.pirinc, [0, 0.15, 0], { seg: 16 })
-    K(g, 0.035, M.pirinc, [0, 0.1, 0])
-    const m = isikli('#ffc48a', 1)
+    silindirKoy(g, 0.07, 0.075, 0.02, MALZEME.mermerMat, [0, 0.01, 0], { seg: 40 })
+    silindirKoy(g, 0.011, 0.011, 0.26, MALZEME.pirinc, [0, 0.15, 0], { seg: 16 })
+    kureKoy(g, 0.035, MALZEME.pirinc, [0, 0.1, 0])
+    const m = isikliMalzeme('#ffc48a', 1)
     m.color.set('#efe2cc')
     m.side = 2
-    S(g, 0.085, 0.14, 0.2, m, [0, 0.37, 0], { seg: 40, acik: 1, golge: false })
+    silindirKoy(g, 0.085, 0.14, 0.2, m, [0, 0.37, 0], { seg: 40, acik: 1, golge: false })
     for (const [r, y] of [
       [0.085, 0.47],
       [0.14, 0.27]
     ])
-      H(g, r, 0.003, M.pirinc, [0, y, 0], { don: [P / 2, 0, 0] })
+      halkaKoy(g, r, 0.003, MALZEME.pirinc, [0, y, 0], { don: [P / 2, 0, 0] })
     return {
       g,
       b: 1.4,
@@ -1586,18 +1648,19 @@ export const YAPI = {
       }
     }
   },
+  // Başucu saati: kurulu saati yazar, uyandırırken gün doğumu gibi yavaşça aydınlanır
   alarm() {
     const g = new THREE.Group(),
-      m = isikli('#ffb070', 0)
+      m = isikliMalzeme('#ffb070', 0)
     m.color.set('#e9dcc6')
-    S(g, 0.085, 0.085, 0.05, M.beyaz, [0, 0.09, 0], { don: [P / 2, 0, 0], seg: 56 })
+    silindirKoy(g, 0.085, 0.085, 0.05, MALZEME.beyaz, [0, 0.09, 0], { don: [P / 2, 0, 0], seg: 56 })
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.078, 56), m)
     d.position.set(0, 0.09, 0.0255)
     g.add(d)
-    B(g, 0.09, 0.014, 0.06, M.pirinc, [0, 0.007, 0], { r: 0.006 })
+    kutuKoy(g, 0.09, 0.014, 0.06, MALZEME.pirinc, [0, 0.007, 0], { r: 0.006 })
     const t = tuval(256, 96, () => 0),
       e = new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })
-    D2(g, 0.1, 0.0375, e, [0, 0.085, 0.0262], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.1, 0.0375, e, [0, 0.085, 0.0262], { uv: 1, dyn: true })
     let n0 = '',
       k = 0
     return {
@@ -1618,30 +1681,34 @@ export const YAPI = {
       }
     }
   },
+  // Işıklı makyaj aynası
   makyaj() {
     const g = new THREE.Group()
-    B(g, 1.15, 0.035, 0.46, M.mermerMat, [0, 0.76, 0], { r: 0.01 })
-    B(g, 1.1, 0.13, 0.42, M.ceviz, [0, 0.67, 0], { r: 0.01 })
-    for (const x of [-0.28, 0.28]) K(g, 0.012, M.pirinc, [x, 0.67, 0.222])
+    kutuKoy(g, 1.15, 0.035, 0.46, MALZEME.mermerMat, [0, 0.76, 0], { r: 0.01 })
+    kutuKoy(g, 1.1, 0.13, 0.42, MALZEME.ceviz, [0, 0.67, 0], { r: 0.01 })
+    for (const x of [-0.28, 0.28]) kureKoy(g, 0.012, MALZEME.pirinc, [x, 0.67, 0.222])
     for (const x of [-0.5, 0.5])
-      for (const z of [-0.17, 0.17]) S(g, 0.016, 0.01, 0.6, M.pirinc, [x, 0.3, z], { seg: 14 })
-    const m = isikli('#fff', 1),
-      h = H(g, 0.29, 0.012, m, [0, 1.15, -0.14], { seg: 72, golge: false })
-    H(g, 0.305, 0.008, M.pirinc, [0, 1.15, -0.145], { seg: 72 })
-    const a = new THREE.Mesh(new THREE.CircleGeometry(0.285, 64), ozel('#dfe8ee', 0.02, 1, { envMapIntensity: 1.6 }))
+      for (const z of [-0.17, 0.17]) silindirKoy(g, 0.016, 0.01, 0.6, MALZEME.pirinc, [x, 0.3, z], { seg: 14 })
+    const m = isikliMalzeme('#fff', 1),
+      h = halkaKoy(g, 0.29, 0.012, m, [0, 1.15, -0.14], { seg: 72, golge: false })
+    halkaKoy(g, 0.305, 0.008, MALZEME.pirinc, [0, 1.15, -0.145], { seg: 72 })
+    const a = new THREE.Mesh(
+      new THREE.CircleGeometry(0.285, 64),
+      ozelMalzeme('#dfe8ee', 0.02, 1, { envMapIntensity: 1.6 })
+    )
     a.position.set(0, 1.15, -0.14)
     g.add(a)
-    S(g, 0.012, 0.012, 0.1, M.pirinc, [0, 0.82, -0.15], { seg: 12 })
+    silindirKoy(g, 0.012, 0.012, 0.1, MALZEME.pirinc, [0, 0.82, -0.15], { seg: 12 })
     for (const [x, z, r, y] of [
       [-0.4, 0.02, 0.02, 0.09],
       [-0.33, 0.07, 0.017, 0.06],
       [0.38, 0.02, 0.025, 0.05]
     ]) {
-      S(g, r, r, y, M.cam, [x, 0.78 + y / 2, z], { seg: 20 })
-      S(g, r * 0.6, r * 0.6, 0.025, M.pirinc, [x, 0.79 + y, z], { seg: 16 })
+      silindirKoy(g, r, r, y, MALZEME.cam, [x, 0.78 + y / 2, z], { seg: 20 })
+      silindirKoy(g, r * 0.6, r * 0.6, 0.025, MALZEME.pirinc, [x, 0.79 + y, z], { seg: 16 })
     }
-    S(g, 0.18, 0.17, 0.1, M.bukle, [0, 0.42, 0.5], { seg: 40 })
-    S(g, 0.15, 0.12, 0.37, M.pirinc, [0, 0.185, 0.5], { seg: 32, acik: 1 })
+    silindirKoy(g, 0.18, 0.17, 0.1, MALZEME.bukle, [0, 0.42, 0.5], { seg: 40 })
+    silindirKoy(g, 0.15, 0.12, 0.37, MALZEME.pirinc, [0, 0.185, 0.5], { seg: 32, acik: 1 })
     return {
       g,
       tik(s, t, dt) {
@@ -1650,22 +1717,28 @@ export const YAPI = {
       }
     }
   },
+  // Çelik kasa: kilit açılınca kol döner, kapak açılır
   kasa() {
     const g = new THREE.Group()
-    B(g, 0.42, 0.32, 0.36, M.siyah, [0, 0.16, 0], { r: 0.012 })
-    B(g, 0.36, 0.26, 0.01, M.kadife, [0, 0.16, 0.178])
-    const ic = DG(g, [0, 0, 0.12])
+    kutuKoy(g, 0.42, 0.32, 0.36, MALZEME.siyah, [0, 0.16, 0], { r: 0.012 })
+    kutuKoy(g, 0.36, 0.26, 0.01, MALZEME.kadife, [0, 0.16, 0.178])
+    const ic = hareketliGrup(g, [0, 0, 0.12])
     for (let i = 0; i < 4; i++)
-      B(ic, 0.09, 0.025, 0.045, M.pirinc, [-0.06 + (i % 2) * 0.11, 0.06 + (i >> 1) * 0.028, 0.05], { r: 0.005 })
-    const k = DG(g, [-0.19, 0.16, 0.185])
-    B(k, 0.38, 0.29, 0.04, M.gri, [0.19, 0, 0.0], { r: 0.01 })
-    S(k, 0.04, 0.044, 0.03, M.pirinc, [0.24, -0.03, 0.03], { don: [P / 2, 0, 0], seg: 36 })
-    const d = DG(k, [0.24, -0.03, 0.05])
-    for (let i = 0; i < 3; i++) S(d, 0.005, 0.005, 0.12, M.pirinc, [0, 0, 0], { don: [0, 0, (i * P) / 3], seg: 8 })
+      kutuKoy(ic, 0.09, 0.025, 0.045, MALZEME.pirinc, [-0.06 + (i % 2) * 0.11, 0.06 + (i >> 1) * 0.028, 0.05], {
+        r: 0.005
+      })
+    const k = hareketliGrup(g, [-0.19, 0.16, 0.185])
+    kutuKoy(k, 0.38, 0.29, 0.04, MALZEME.gri, [0.19, 0, 0.0], { r: 0.01 })
+    silindirKoy(k, 0.04, 0.044, 0.03, MALZEME.pirinc, [0.24, -0.03, 0.03], { don: [P / 2, 0, 0], seg: 36 })
+    const d = hareketliGrup(k, [0.24, -0.03, 0.05])
+    for (let i = 0; i < 3; i++)
+      silindirKoy(d, 0.005, 0.005, 0.12, MALZEME.pirinc, [0, 0, 0], { don: [0, 0, (i * P) / 3], seg: 8 })
     const l = led(k, [0.08, 0.06, 0.022], 0.007)
     const t = []
     for (let i = 0; i < 9; i++)
-      B(k, 0.016, 0.016, 0.006, M.siyah, [0.06 + (i % 3) * 0.022, 0.02 - ((i / 3) | 0) * 0.022, 0.022], { r: 0.003 })
+      kutuKoy(k, 0.016, 0.016, 0.006, MALZEME.siyah, [0.06 + (i % 3) * 0.022, 0.02 - ((i / 3) | 0) * 0.022, 0.022], {
+        r: 0.003
+      })
     let a = 0
     return {
       g,
@@ -1680,25 +1753,43 @@ export const YAPI = {
       }
     }
   },
+  // Gardırop: kapaklar açılır, seçilen kıyafet öne gelir, kirliler sepete gider
   dolap(c, detay) {
     const g = new THREE.Group(),
       w = 2.7,
       h = 2.5,
       d = 0.62
-    B(g, w, h, 0.02, M.ceviz, [0, h / 2, -d / 2])
-    for (const x of [-w / 2, w / 2]) B(g, 0.03, h, d, M.ceviz, [x, h / 2, 0])
-    for (const y of [0.04, 0.34, 2.1, h]) B(g, w, 0.03, d, M.ceviz, [0, y, 0])
-    S(g, 0.014, 0.014, w - 0.06, M.pirinc, [0, 1.98, 0], { don: [0, 0, P / 2], seg: 14 })
-    const l = isikli('#ffe0b4', 0)
-    B(g, w - 0.1, 0.012, 0.02, l, [0, 2.075, 0.2], { golge: false })
-    for (let i = 0; i < 3; i++) B(g, 0.34, 0.18, 0.26, i % 2 ? M.keten : M.deri, [-0.9 + i * 0.9, 2.22, 0], { r: 0.02 })
+    kutuKoy(g, w, h, 0.02, MALZEME.ceviz, [0, h / 2, -d / 2])
+    for (const x of [-w / 2, w / 2]) kutuKoy(g, 0.03, h, d, MALZEME.ceviz, [x, h / 2, 0])
+    for (const y of [0.04, 0.34, 2.1, h]) kutuKoy(g, w, 0.03, d, MALZEME.ceviz, [0, y, 0])
+    silindirKoy(g, 0.014, 0.014, w - 0.06, MALZEME.pirinc, [0, 1.98, 0], { don: [0, 0, P / 2], seg: 14 })
+    const l = isikliMalzeme('#ffe0b4', 0)
+    kutuKoy(g, w - 0.1, 0.012, 0.02, l, [0, 2.075, 0.2], { golge: false })
+    for (let i = 0; i < 3; i++)
+      kutuKoy(g, 0.34, 0.18, 0.26, i % 2 ? MALZEME.keten : MALZEME.deri, [-0.9 + i * 0.9, 2.22, 0], { r: 0.02 })
     for (let i = 0; i < 5; i++) {
-      B(g, 0.1, 0.05, 0.25, [M.siyah, M.karamel, M.beyaz, M.lacivert, M.deri][i], [-1.1 + i * 0.5, 0.38, 0.05], {
-        r: 0.02
-      })
-      B(g, 0.1, 0.05, 0.25, [M.siyah, M.karamel, M.beyaz, M.lacivert, M.deri][i], [-0.98 + i * 0.5, 0.38, 0.05], {
-        r: 0.02
-      })
+      kutuKoy(
+        g,
+        0.1,
+        0.05,
+        0.25,
+        [MALZEME.siyah, MALZEME.karamel, MALZEME.beyaz, MALZEME.lacivert, MALZEME.deri][i],
+        [-1.1 + i * 0.5, 0.38, 0.05],
+        {
+          r: 0.02
+        }
+      )
+      kutuKoy(
+        g,
+        0.1,
+        0.05,
+        0.25,
+        [MALZEME.siyah, MALZEME.karamel, MALZEME.beyaz, MALZEME.lacivert, MALZEME.deri][i],
+        [-0.98 + i * 0.5, 0.38, 0.05],
+        {
+          r: 0.02
+        }
+      )
     }
     // Kıyafetler: askı + kalıptan kesilmiş kumaş
     const kalip = {
@@ -1711,11 +1802,11 @@ export const YAPI = {
       pantolon: [0.16, 0.95, 0, 3]
     }
     const ask = KIYAFET.map(([, renk, tip], i) => {
-      const a = DG(g, [-1.16 + i * 0.29, 1.98, 0]),
+      const a = hareketliGrup(g, [-1.16 + i * 0.29, 1.98, 0]),
         [W, H2, kol, ek] = kalip[tip],
-        m = ozel(renk, 0.88, 0, { side: 2 })
-      H(a, 0.022, 0.0028, M.krom, [0, 0.012, 0], { seg: 20, yay: P * 1.5, don: [0, 0, -0.6] })
-      Boru(
+        m = ozelMalzeme(renk, 0.88, 0, { side: 2 })
+      halkaKoy(a, 0.022, 0.0028, MALZEME.krom, [0, 0.012, 0], { seg: 20, yay: P * 1.5, don: [0, 0, -0.6] })
+      boruKoy(
         a,
         [
           [0, -0.01, 0],
@@ -1725,7 +1816,7 @@ export const YAPI = {
           [0, -0.035, 0]
         ],
         0.005,
-        M.ceviz,
+        MALZEME.ceviz,
         { seg: 30, s2: 6 }
       )
       const s = new THREE.Shape()
@@ -1756,17 +1847,25 @@ export const YAPI = {
         s.lineTo(-W, -0.1)
       }
       s.closePath()
-      const k = DG(a),
-        q = X(k, s, 0.05, m, [0, 0, -0.025], { pah: 0.016, cs: 10 })
+      const k = hareketliGrup(a),
+        q = kalipKoy(k, s, 0.05, m, [0, 0, -0.025], { pah: 0.016, cs: 10 })
       q.geometry.computeVertexNormals()
       if (ek === 1) {
-        B(k, 0.005, H2 - 0.16, 0.004, M.siyah, [0, -0.09 - H2 / 2, 0.043])
+        kutuKoy(k, 0.005, H2 - 0.16, 0.004, MALZEME.siyah, [0, -0.09 - H2 / 2, 0.043])
         for (let j = 0; j < 4; j++)
-          S(k, 0.008, 0.008, 0.005, tip === 'gomlek' ? M.beyaz : M.pirinc, [0.018, -0.22 - j * 0.13, 0.044], {
-            don: [P / 2, 0, 0],
-            seg: 12
-          })
-        for (const x of [-1, 1]) B(k, 0.055, 0.13, 0.006, m, [x * 0.05, -0.13, 0.045], { don: [0, 0, x * 0.5] })
+          silindirKoy(
+            k,
+            0.008,
+            0.008,
+            0.005,
+            tip === 'gomlek' ? MALZEME.beyaz : MALZEME.pirinc,
+            [0.018, -0.22 - j * 0.13, 0.044],
+            {
+              don: [P / 2, 0, 0],
+              seg: 12
+            }
+          )
+        for (const x of [-1, 1]) kutuKoy(k, 0.055, 0.13, 0.006, m, [x * 0.05, -0.13, 0.045], { don: [0, 0, x * 0.5] })
       }
       a.rotation.y = P / 2
       a.userData = { dyn: true, kiyafet: i }
@@ -1779,18 +1878,18 @@ export const YAPI = {
         [0, 1],
         [w / 2, -1]
       ].map(([x, y]) => {
-        const k = DG(g, [x + y * 0.004, h / 2, d / 2])
-        B(k, w / 4 - 0.008, h - 0.02, 0.025, M.lacivert, [(y * w) / 8, 0, 0.012], { r: 0.004 })
+        const k = hareketliGrup(g, [x + y * 0.004, h / 2, d / 2])
+        kutuKoy(k, w / 4 - 0.008, h - 0.02, 0.025, MALZEME.lacivert, [(y * w) / 8, 0, 0.012], { r: 0.004 })
         for (const [iw, ih, iy] of [
           [w / 4 - 0.14, 1.5, 0.38],
           [w / 4 - 0.14, 0.7, -0.82]
         ]) {
           for (const s of [-1, 1]) {
-            B(k, iw, 0.01, 0.008, M.pirinc, [(y * w) / 8, iy + (s * ih) / 2, 0.027])
-            B(k, 0.01, ih, 0.008, M.pirinc, [(y * w) / 8 + (s * iw) / 2, iy, 0.027])
+            kutuKoy(k, iw, 0.01, 0.008, MALZEME.pirinc, [(y * w) / 8, iy + (s * ih) / 2, 0.027])
+            kutuKoy(k, 0.01, ih, 0.008, MALZEME.pirinc, [(y * w) / 8 + (s * iw) / 2, iy, 0.027])
           }
         }
-        S(k, 0.009, 0.009, 0.3, M.pirinc, [y * (w / 4 - 0.045), 0, 0.05], { seg: 12 })
+        silindirKoy(k, 0.009, 0.009, 0.3, MALZEME.pirinc, [y * (w / 4 - 0.045), 0, 0.05], { seg: 12 })
         return [k, y]
       })
     let a = 0
@@ -1829,22 +1928,28 @@ export const YAPI = {
       }
     }
   },
+  // Kirli sepeti: gardıroptan atılan kıyafetler içinde birikir
   sepet(c, d) {
     const g = new THREE.Group()
     for (let i = 0; i < 13; i++)
-      H(g, 0.19 + i * 0.004, 0.0135, ozel('#b58f5c', 0.85), [0, 0.03 + i * 0.04, 0], {
+      halkaKoy(g, 0.19 + i * 0.004, 0.0135, ozelMalzeme('#b58f5c', 0.85), [0, 0.03 + i * 0.04, 0], {
         don: [P / 2, 0, 0],
         seg: 36,
         s2: 7
       })
-    S(g, 0.19, 0.18, 0.02, M.ceviz, [0, 0.01, 0], { seg: 36 })
-    S(g, 0.2, 0.18, 0.5, M.beyazMat, [0, 0.27, 0], { seg: 36, acik: 1 }).material = ozel('#d9c7ab', 0.95, 0, {
-      side: 2
-    })
-    H(g, 0.245, 0.018, M.pirinc, [0, 0.54, 0], { don: [P / 2, 0, 0], seg: 48 })
+    silindirKoy(g, 0.19, 0.18, 0.02, MALZEME.ceviz, [0, 0.01, 0], { seg: 36 })
+    silindirKoy(g, 0.2, 0.18, 0.5, MALZEME.beyazMat, [0, 0.27, 0], { seg: 36, acik: 1 }).material = ozelMalzeme(
+      '#d9c7ab',
+      0.95,
+      0,
+      {
+        side: 2
+      }
+    )
+    halkaKoy(g, 0.245, 0.018, MALZEME.pirinc, [0, 0.54, 0], { don: [P / 2, 0, 0], seg: 48 })
     const y = KIYAFET.map(([, r], i) => {
-      const q = DG(g, [Math.cos(i * 2.4) * 0.07, 0.1, Math.sin(i * 2.4) * 0.07]),
-        m = K(q, 0.12, ozel(r, 0.95), [0, 0, 0], { seg: 18, seg2: 12 }),
+      const q = hareketliGrup(g, [Math.cos(i * 2.4) * 0.07, 0.1, Math.sin(i * 2.4) * 0.07]),
+        m = kureKoy(q, 0.12, ozelMalzeme(r, 0.95), [0, 0, 0], { seg: 18, seg2: 12 }),
         p = m.geometry.attributes.position
       for (let j = 0; j < p.count; j++) {
         const n = 1 + 0.22 * Math.sin(p.getX(j) * 50 + i) * Math.cos(p.getZ(j) * 43) + 0.1 * Math.sin(p.getY(j) * 60)
@@ -1870,15 +1975,16 @@ export const YAPI = {
   },
 
   // --- Çocuk ---
+  // Çocuk odası kamerası: başını çevirir, ninni çalarken notalar yükselir
   bebekkamera() {
     const g = new THREE.Group()
-    B(g, 0.36, 0.02, 0.2, M.beyaz, [0, -0.07, 0.08], { r: 0.006 })
-    S(g, 0.04, 0.048, 0.02, M.beyaz, [0, -0.05, 0.08], { seg: 32 })
-    const k = DG(g, [0, 0, 0.08])
-    K(k, 0.05, M.beyaz, [0, 0, 0], { seg: 32, seg2: 24 })
-    S(k, 0.03, 0.03, 0.02, M.siyah, [0, 0, 0.04], { don: [P / 2, 0, 0], seg: 32 })
-    K(k, 0.014, M.camKoyu, [0, 0, 0.05])
-    for (const x of [-1, 1]) K(k, 0.018, M.karamel, [x * 0.035, 0.042, 0])
+    kutuKoy(g, 0.36, 0.02, 0.2, MALZEME.beyaz, [0, -0.07, 0.08], { r: 0.006 })
+    silindirKoy(g, 0.04, 0.048, 0.02, MALZEME.beyaz, [0, -0.05, 0.08], { seg: 32 })
+    const k = hareketliGrup(g, [0, 0, 0.08])
+    kureKoy(k, 0.05, MALZEME.beyaz, [0, 0, 0], { seg: 32, seg2: 24 })
+    silindirKoy(k, 0.03, 0.03, 0.02, MALZEME.siyah, [0, 0, 0.04], { don: [P / 2, 0, 0], seg: 32 })
+    kureKoy(k, 0.014, MALZEME.camKoyu, [0, 0, 0.05])
+    for (const x of [-1, 1]) kureKoy(k, 0.018, MALZEME.karamel, [x * 0.035, 0.042, 0])
     const l = led(k, [0, -0.026, 0.046], 0.004, '#7fe0a8')
     const n = parcacik(g, 8, [0, 0.06, 0.08], {
       renk: '#e2c08e',
@@ -1898,18 +2004,19 @@ export const YAPI = {
       }
     }
   },
+  // Ay biçimli gece lambası: çevresindeki yıldızlar masal açıkken hızlanır
   gecelamba() {
     const g = new THREE.Group(),
-      m = isikli('#ffb46b', 1)
+      m = isikliMalzeme('#ffb46b', 1)
     m.color.set('#f3e6d0')
     const ay = new THREE.Shape()
     ay.absarc(0, 0, 0.12, 0.6, 5.68, false)
     ay.absarc(0.075, 0, 0.088, 5.2, 1.08, true)
-    const q = X(g, ay, 0.045, m, [-0.01, 0.17, -0.022], { pah: 0.012, cs: 30, golge: false })
-    S(g, 0.075, 0.08, 0.03, M.ceviz, [0, 0.015, 0], { seg: 40 })
-    S(g, 0.006, 0.006, 0.05, M.pirinc, [0, 0.05, 0], { seg: 10 })
+    const q = kalipKoy(g, ay, 0.045, m, [-0.01, 0.17, -0.022], { pah: 0.012, cs: 30, golge: false })
+    silindirKoy(g, 0.075, 0.08, 0.03, MALZEME.ceviz, [0, 0.015, 0], { seg: 40 })
+    silindirKoy(g, 0.006, 0.006, 0.05, MALZEME.pirinc, [0, 0.05, 0], { seg: 10 })
     const y = []
-    const sm = isikli('#ffe6b0', 1)
+    const sm = isikliMalzeme('#ffe6b0', 1)
     for (let i = 0; i < 5; i++) {
       const s = new THREE.Shape()
       for (let k = 0; k < 10; k++) {
@@ -1917,8 +2024,8 @@ export const YAPI = {
           a = (k / 10) * 2 * P
         s[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r)
       }
-      const d = DG(g, [0, 0, 0])
-      X(d, s, 0.006, sm, [0, 0, 0], { golge: false })
+      const d = hareketliGrup(g, [0, 0, 0])
+      kalipKoy(d, s, 0.006, sm, [0, 0, 0], { golge: false })
       y.push(d)
     }
     const p = parcacik(g, 22, [0, 0.2, 0], {
@@ -1947,11 +2054,12 @@ export const YAPI = {
       }
     }
   },
+  // Hava sensörü: ekranında sıcaklık ve nem yazar
   sensor() {
     const g = new THREE.Group()
-    B(g, 0.075, 0.075, 0.016, M.beyaz, [0, 0, 0.008], { r: 0.016, seg: 4 })
+    kutuKoy(g, 0.075, 0.075, 0.016, MALZEME.beyaz, [0, 0, 0.008], { r: 0.016, seg: 4 })
     const t = tuval(200, 200, () => 0)
-    D2(g, 0.062, 0.062, ekranMat(t), [0, 0, 0.0165], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.062, 0.062, ekranMat(t), [0, 0, 0.0165], { uv: 1, dyn: true })
     let n0 = ''
     return {
       g,
@@ -1969,6 +2077,7 @@ export const YAPI = {
       }
     }
   },
+  // Oyuncaklar: toplanınca tek tek havalanıp kutuya girer
   oyuncak(c, detay) {
     const g = new THREE.Group()
     for (const [w, h, d, x, y, z] of [
@@ -1978,15 +2087,21 @@ export const YAPI = {
       [0.025, 0.4, 0.48, -0.39, 0.22, 0],
       [0.025, 0.4, 0.48, 0.39, 0.22, 0]
     ])
-      B(g, w, h, d, M.ceviz, [x, y, z], { r: 0.006 })
-    const k = DG(g, [0, 0.43, -0.24])
-    B(k, 0.82, 0.03, 0.5, M.lacivert, [0, 0.015, 0.25], { r: 0.012 })
-    const yl = isikli('#e2c08e', 1)
-    K(g, 0.012, yl, [0, 0.3, 0.25], { golge: false })
-    const r = [M.kan, ozel('#e0b04a', 0.4), M.lacivert, ozel('#6f9a86', 0.4), M.karamel],
+      kutuKoy(g, w, h, d, MALZEME.ceviz, [x, y, z], { r: 0.006 })
+    const k = hareketliGrup(g, [0, 0.43, -0.24])
+    kutuKoy(k, 0.82, 0.03, 0.5, MALZEME.lacivert, [0, 0.015, 0.25], { r: 0.012 })
+    const yl = isikliMalzeme('#e2c08e', 1)
+    kureKoy(g, 0.012, yl, [0, 0.3, 0.25], { golge: false })
+    const r = [
+        MALZEME.kan,
+        ozelMalzeme('#e0b04a', 0.4),
+        MALZEME.lacivert,
+        ozelMalzeme('#6f9a86', 0.4),
+        MALZEME.karamel
+      ],
       o = []
     const ek = (x, z, f) => {
-      const d = DG(g)
+      const d = hareketliGrup(g)
       f(d)
       o.push({ d, x, z, f: Math.random() })
     }
@@ -1998,22 +2113,23 @@ export const YAPI = {
           c.fillRect(0, 0, 64, 64)
           yazi(c, 'ÖZDEMİ'[i], 32, 36, 40, '#fff', SERIF)
         })
-        B(d, 0.1, 0.1, 0.1, new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }), [0, 0.05, 0], {
+        kutuKoy(d, 0.1, 0.1, 0.1, new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }), [0, 0.05, 0], {
           r: 0.01,
           uv: 1
         })
       })
-    ek(-1.5 * e, -0.9 * e + 0.1, d => K(d, 0.12, r[0], [0, 0.12, 0], { seg: 28, seg2: 20 }))
+    ek(-1.5 * e, -0.9 * e + 0.1, d => kureKoy(d, 0.12, r[0], [0, 0.12, 0], { seg: 28, seg2: 20 }))
     ek(0.7 * e, 0.95 * e + 0.1, d => {
-      B(d, 0.24, 0.07, 0.11, r[2], [0, 0.06, 0], { r: 0.02 })
-      B(d, 0.12, 0.06, 0.1, r[1], [-0.01, 0.115, 0], { r: 0.02 })
+      kutuKoy(d, 0.24, 0.07, 0.11, r[2], [0, 0.06, 0], { r: 0.02 })
+      kutuKoy(d, 0.12, 0.06, 0.1, r[1], [-0.01, 0.115, 0], { r: 0.02 })
       for (const x of [-0.07, 0.07])
-        for (const z of [-0.055, 0.055]) S(d, 0.03, 0.03, 0.02, M.siyah, [x, 0.03, z], { don: [P / 2, 0, 0], seg: 18 })
+        for (const z of [-0.055, 0.055])
+          silindirKoy(d, 0.03, 0.03, 0.02, MALZEME.siyah, [x, 0.03, z], { don: [P / 2, 0, 0], seg: 18 })
     })
     ek(-1 * e, 1.05 * e + 0.1, d => {
       for (let i = 0; i < 4; i++)
-        H(d, 0.075 - i * 0.014, 0.018, r[i], [0, 0.02 + i * 0.034, 0], { don: [P / 2, 0, 0], seg: 28 })
-      S(d, 0.012, 0.014, 0.16, M.ceviz, [0, 0.08, 0])
+        halkaKoy(d, 0.075 - i * 0.014, 0.018, r[i], [0, 0.02 + i * 0.034, 0], { don: [P / 2, 0, 0], seg: 28 })
+      silindirKoy(d, 0.012, 0.014, 0.16, MALZEME.ceviz, [0, 0.08, 0])
     })
     const y = Promise.all([
       new Promise(q => ek(-0.3 * e, -1 * e + 0.1, d => model(d, 'carved_wooden_elephant', [0, 0, 0], 1, 1.8).then(q))),
@@ -2045,32 +2161,33 @@ export const YAPI = {
       }
     }
   },
+  // Çocuk tableti: ekranda ders, çizim ya da oyun açılır
   tablet() {
     const g = new THREE.Group()
-    B(g, 0.9, 0.025, 0.5, M.ceviz, [0, 0.56, 0], { r: 0.01 })
+    kutuKoy(g, 0.9, 0.025, 0.5, MALZEME.ceviz, [0, 0.56, 0], { r: 0.01 })
     for (const x of [-0.4, 0.4])
-      for (const z of [-0.2, 0.2]) S(g, 0.02, 0.014, 0.55, M.beyaz, [x, 0.275, z], { seg: 14 })
-    B(g, 0.12, 0.05, 0.09, M.beyaz, [0, 0.595, -0.08], { r: 0.02 })
-    const k = DG(g, [0, 0.71, -0.07], 0)
+      for (const z of [-0.2, 0.2]) silindirKoy(g, 0.02, 0.014, 0.55, MALZEME.beyaz, [x, 0.275, z], { seg: 14 })
+    kutuKoy(g, 0.12, 0.05, 0.09, MALZEME.beyaz, [0, 0.595, -0.08], { r: 0.02 })
+    const k = hareketliGrup(g, [0, 0.71, -0.07], 0)
     k.rotation.x = -0.3
-    B(k, 0.28, 0.2, 0.01, M.siyah, [0, 0, 0], { r: 0.005 })
+    kutuKoy(k, 0.28, 0.2, 0.01, MALZEME.siyah, [0, 0, 0], { r: 0.005 })
     const t = tuval(560, 400, () => 0),
       m = ekranMat(t)
-    D2(k, 0.264, 0.185, m, [0, 0, 0.0056], { uv: 1, dyn: true })
+    duzlemKoy(k, 0.264, 0.185, m, [0, 0, 0.0056], { uv: 1, dyn: true })
     for (let i = 0; i < 5; i++)
-      S(
+      silindirKoy(
         g,
         0.005,
         0.005,
         0.12,
-        [M.kan, M.lacivert, M.yaprak, M.karamel, M.pirinc][i],
+        [MALZEME.kan, MALZEME.lacivert, MALZEME.yaprak, MALZEME.karamel, MALZEME.pirinc][i],
         [-0.33 + i * 0.014, 0.64, 0.03 + (i % 2) * 0.016],
         { seg: 8, don: [0.08 * (i - 2), 0, 0.08 * (i - 2)] }
       )
-    S(g, 0.035, 0.03, 0.08, M.seramik, [-0.3, 0.61, 0.035], { seg: 24 })
-    S(g, 0.15, 0.15, 0.04, M.lacivert, [0, 0.33, 0.45], { seg: 32 })
-    S(g, 0.02, 0.02, 0.3, M.beyaz, [0, 0.16, 0.45])
-    S(g, 0.13, 0.13, 0.02, M.beyaz, [0, 0.01, 0.45], { seg: 32 })
+    silindirKoy(g, 0.035, 0.03, 0.08, MALZEME.seramik, [-0.3, 0.61, 0.035], { seg: 24 })
+    silindirKoy(g, 0.15, 0.15, 0.04, MALZEME.lacivert, [0, 0.33, 0.45], { seg: 32 })
+    silindirKoy(g, 0.02, 0.02, 0.3, MALZEME.beyaz, [0, 0.16, 0.45])
+    silindirKoy(g, 0.13, 0.13, 0.02, MALZEME.beyaz, [0, 0.01, 0.45], { seg: 32 })
     let n0 = ''
     return {
       g,
@@ -2112,19 +2229,20 @@ export const YAPI = {
   },
 
   // --- Çalışma ---
+  // Yüksekliği ayarlanan çalışma masası. Üstündekiler de onunla kalkar
   masa() {
     const g = new THREE.Group(),
-      u = DG(g, [0, 0.74, 0])
-    B(u, 1.9, 0.035, 0.8, M.ceviz, [0, -0.018, 0], { r: 0.008 })
-    B(u, 0.8, 0.004, 0.36, M.deri, [0, 0.002, 0.18], { r: 0.002 })
-    B(u, 0.14, 0.02, 0.04, M.siyah, [0.75, -0.045, 0.37], { r: 0.006 })
+      u = hareketliGrup(g, [0, 0.74, 0])
+    kutuKoy(u, 1.9, 0.035, 0.8, MALZEME.ceviz, [0, -0.018, 0], { r: 0.008 })
+    kutuKoy(u, 0.8, 0.004, 0.36, MALZEME.deri, [0, 0.002, 0.18], { r: 0.002 })
+    kutuKoy(u, 0.14, 0.02, 0.04, MALZEME.siyah, [0.75, -0.045, 0.37], { r: 0.006 })
     const l = led(u, [0.75, -0.045, 0.392], 0.005, '#e2c08e')
     for (const x of [-0.75, 0.75]) {
-      B(g, 0.07, 0.03, 0.7, M.siyah, [x, 0.015, 0], { r: 0.01 })
-      B(g, 0.07, 0.42, 0.1, M.siyah, [x, 0.22, 0])
+      kutuKoy(g, 0.07, 0.03, 0.7, MALZEME.siyah, [x, 0.015, 0], { r: 0.01 })
+      kutuKoy(g, 0.07, 0.42, 0.1, MALZEME.siyah, [x, 0.22, 0])
     }
-    const b = [-0.75, 0.75].map(x => B(g, 0.05, 0.5, 0.08, M.celik, [x, 0.45, 0], { dyn: true }))
-    B(g, 1.4, 0.05, 0.05, M.siyah, [0, 0.4, 0])
+    const b = [-0.75, 0.75].map(x => kutuKoy(g, 0.05, 0.5, 0.08, MALZEME.celik, [x, 0.45, 0], { dyn: true }))
+    kutuKoy(g, 1.4, 0.05, 0.05, MALZEME.siyah, [0, 0.4, 0])
     return {
       g,
       ust: u,
@@ -2138,15 +2256,16 @@ export const YAPI = {
       }
     }
   },
+  // Çalışma lambası: okuma, odak ve gece ayarına göre parlar
   masalamba() {
     const g = new THREE.Group(),
-      m = isikli('#fff1dc', 1)
-    S(g, 0.08, 0.085, 0.018, M.pirincKoyu, [0, 0.009, 0], { seg: 40 })
-    S(g, 0.009, 0.009, 0.4, M.pirinc, [0, 0.2, 0], { seg: 14 })
-    K(g, 0.016, M.pirinc, [0, 0.4, 0])
-    const k = DG(g, [0, 0.4, 0])
-    S(k, 0.007, 0.007, 0.34, M.pirinc, [0, 0.03, 0.16], { don: [P / 2 - 0.18, 0, 0], seg: 12 })
-    L(
+      m = isikliMalzeme('#fff1dc', 1)
+    silindirKoy(g, 0.08, 0.085, 0.018, MALZEME.pirincKoyu, [0, 0.009, 0], { seg: 40 })
+    silindirKoy(g, 0.009, 0.009, 0.4, MALZEME.pirinc, [0, 0.2, 0], { seg: 14 })
+    kureKoy(g, 0.016, MALZEME.pirinc, [0, 0.4, 0])
+    const k = hareketliGrup(g, [0, 0.4, 0])
+    silindirKoy(k, 0.007, 0.007, 0.34, MALZEME.pirinc, [0, 0.03, 0.16], { don: [P / 2 - 0.18, 0, 0], seg: 12 })
+    tornaKoy(
       k,
       [
         [0, 0.05],
@@ -2156,10 +2275,10 @@ export const YAPI = {
         [0.08, -0.03],
         [0.04, 0.026]
       ],
-      M.lacivert,
+      MALZEME.lacivert,
       [0, 0.05, 0.33]
     )
-    S(k, 0.07, 0.07, 0.006, m, [0, 0.026, 0.33], { seg: 32, golge: false })
+    silindirKoy(k, 0.07, 0.07, 0.006, m, [0, 0.026, 0.33], { seg: 32, golge: false })
     const kn = new THREE.Mesh(
       new THREE.ConeGeometry(0.24, 0.42, 32, 1, true),
       new THREE.MeshBasicMaterial({
@@ -2186,19 +2305,20 @@ export const YAPI = {
       }
     }
   },
+  // Bilgisayar: seçilen pencere ekrana çizilir
   pc() {
     const g = new THREE.Group()
-    B(g, 0.82, 0.36, 0.022, M.siyah, [0, 0.34, -0.12], { r: 0.008 })
+    kutuKoy(g, 0.82, 0.36, 0.022, MALZEME.siyah, [0, 0.34, -0.12], { r: 0.008 })
     const t = tuval(1024, 448, () => 0),
       m = ekranMat(t)
-    D2(g, 0.8, 0.34, m, [0, 0.34, -0.108], { uv: 1, dyn: true })
-    B(g, 0.05, 0.2, 0.03, M.celik, [0, 0.12, -0.15])
-    B(g, 0.24, 0.012, 0.18, M.celik, [0, 0.006, -0.14], { r: 0.005 })
-    B(g, 0.42, 0.014, 0.13, M.beyaz, [0, 0.008, 0.13], { r: 0.005 })
+    duzlemKoy(g, 0.8, 0.34, m, [0, 0.34, -0.108], { uv: 1, dyn: true })
+    kutuKoy(g, 0.05, 0.2, 0.03, MALZEME.celik, [0, 0.12, -0.15])
+    kutuKoy(g, 0.24, 0.012, 0.18, MALZEME.celik, [0, 0.006, -0.14], { r: 0.005 })
+    kutuKoy(g, 0.42, 0.014, 0.13, MALZEME.beyaz, [0, 0.008, 0.13], { r: 0.005 })
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 14; j++)
-        B(g, 0.024, 0.005, 0.022, M.gri, [-0.185 + j * 0.0285, 0.017, 0.087 + i * 0.028], { golge: false })
-    B(g, 0.06, 0.022, 0.1, M.beyaz, [0.3, 0.012, 0.14], { r: 0.01, seg: 4 })
+        kutuKoy(g, 0.024, 0.005, 0.022, MALZEME.gri, [-0.185 + j * 0.0285, 0.017, 0.087 + i * 0.028], { golge: false })
+    kutuKoy(g, 0.06, 0.022, 0.1, MALZEME.beyaz, [0.3, 0.012, 0.14], { r: 0.01, seg: 4 })
     let n0 = -1,
       y = ''
     return {
@@ -2273,19 +2393,20 @@ export const YAPI = {
       }
     }
   },
+  // Kitaplık: seçilen kitap raftan öne çıkar, spotu yanar
   kitaplik(c, detay) {
     const g = new THREE.Group(),
       w = detay ? 2 : 4.4,
       h = 2.7,
       n = detay ? 2 : 4,
       r = rasgele(21)
-    B(g, w, h, 0.02, M.ceviz, [0, h / 2, -0.16])
-    for (let i = 0; i <= n; i++) B(g, 0.05, h, 0.34, M.ceviz, [-w / 2 + (i * w) / n, h / 2, 0])
+    kutuKoy(g, w, h, 0.02, MALZEME.ceviz, [0, h / 2, -0.16])
+    for (let i = 0; i <= n; i++) kutuKoy(g, 0.05, h, 0.34, MALZEME.ceviz, [-w / 2 + (i * w) / n, h / 2, 0])
     const ry = [0.06, 0.5, 0.92, 1.34, 1.76, 2.18]
-    for (const y of [...ry, h - 0.02]) B(g, w, 0.035, 0.34, M.ceviz, [0, y, 0])
-    const l = isikli('#ffd9a0', 0)
-    for (const y of ry.slice(1)) B(g, w - 0.06, 0.008, 0.012, l, [0, y - 0.022, 0.15], { golge: false })
-    for (let i = 0; i <= n; i++) B(g, 0.052, h, 0.012, M.pirinc, [-w / 2 + (i * w) / n, h / 2, 0.172])
+    for (const y of [...ry, h - 0.02]) kutuKoy(g, w, 0.035, 0.34, MALZEME.ceviz, [0, y, 0])
+    const l = isikliMalzeme('#ffd9a0', 0)
+    for (const y of ry.slice(1)) kutuKoy(g, w - 0.06, 0.008, 0.012, l, [0, y - 0.022, 0.15], { golge: false })
+    for (let i = 0; i <= n; i++) kutuKoy(g, 0.052, h, 0.012, MALZEME.pirinc, [-w / 2 + (i * w) / n, h / 2, 0.172])
     const rk = [
         '#1f3a5f',
         '#7a3b1e',
@@ -2297,7 +2418,7 @@ export const YAPI = {
         '#a9713d',
         '#e9dfcb',
         '#47618a'
-      ].map(q => ozel(q, 0.7)),
+      ].map(q => ozelMalzeme(q, 0.7)),
       bw = w / n
     for (let i = 0; i < n; i++)
       for (let j = 0; j < 6; j++) {
@@ -2311,7 +2432,7 @@ export const YAPI = {
             b = 0.2 + r() * 0.13,
             d = 0.16 + r() * 0.06
           if (!(j === 2 && i === n >> 1 && x > -w / 2 + i * bw + 0.2 && x < -w / 2 + i * bw + 0.52))
-            B(g, k, b, d, rk[Math.floor(r() * 10)], [x + k / 2, ry[j] + 0.018 + b / 2, 0.03], {
+            kutuKoy(g, k, b, d, rk[Math.floor(r() * 10)], [x + k / 2, ry[j] + 0.018 + b / 2, 0.03], {
               don: [0, 0, r() > 0.93 ? 0.12 : 0],
               golge: false
             })
@@ -2321,8 +2442,8 @@ export const YAPI = {
       }
     const x0 = -w / 2 + (n >> 1) * bw + 0.24,
       kt = KITAPLAR.map(([a, yz, renk], i) => {
-        const d = DG(g, [x0 + i * 0.055, ry[2] + 0.15, 0.05]),
-          m = ozel(renk, 0.55),
+        const d = hareketliGrup(g, [x0 + i * 0.055, ry[2] + 0.15, 0.05]),
+          m = ozelMalzeme(renk, 0.55),
           t = tuval(256, 360, q => {
             q.fillStyle = renk
             q.fillRect(0, 0, 256, 360)
@@ -2340,12 +2461,12 @@ export const YAPI = {
             s.forEach((k, z) => yazi(q, k, 128, 60 + z * 32, s.length > 3 ? 26 : 32, '#f3ead9', SERIF))
             yazi(q, yz, 128, 318, 22, '#e2c08e')
           })
-        B(d, 0.045, 0.27, 0.19, m, [0, 0, 0], { r: 0.003 })
-        D2(d, 0.185, 0.262, new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 }), [0.0235, 0, 0], {
+        kutuKoy(d, 0.045, 0.27, 0.19, m, [0, 0, 0], { r: 0.003 })
+        duzlemKoy(d, 0.185, 0.262, new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 }), [0.0235, 0, 0], {
           don: [0, P / 2, 0],
           uv: 1
         })
-        for (const y of [-0.08, 0.08]) B(d, 0.047, 0.006, 0.004, M.pirinc, [0, y, 0.096])
+        for (const y of [-0.08, 0.08]) kutuKoy(d, 0.047, 0.006, 0.004, MALZEME.pirinc, [0, y, 0.096])
         return { d, f: 0, x: x0 + i * 0.055 }
       })
     const y = Promise.all([
@@ -2367,14 +2488,15 @@ export const YAPI = {
       }
     }
   },
+  // Yazıcı: kâğıt içeriden çıkar
   yazici() {
     const g = new THREE.Group()
-    B(g, 0.46, 0.2, 0.36, M.beyaz, [0, 0.1, 0], { r: 0.025, seg: 4 })
-    B(g, 0.4, 0.02, 0.24, M.gri, [0, 0.205, -0.03], { r: 0.006 })
-    B(g, 0.36, 0.03, 0.01, M.siyah, [0, 0.09, 0.178])
-    B(g, 0.34, 0.008, 0.14, M.gri, [0, 0.06, 0.22])
-    const l = isikli('#7fb8ff', 1)
-    B(g, 0.06, 0.03, 0.004, l, [0.15, 0.16, 0.181], { golge: false })
+    kutuKoy(g, 0.46, 0.2, 0.36, MALZEME.beyaz, [0, 0.1, 0], { r: 0.025, seg: 4 })
+    kutuKoy(g, 0.4, 0.02, 0.24, MALZEME.gri, [0, 0.205, -0.03], { r: 0.006 })
+    kutuKoy(g, 0.36, 0.03, 0.01, MALZEME.siyah, [0, 0.09, 0.178])
+    kutuKoy(g, 0.34, 0.008, 0.14, MALZEME.gri, [0, 0.06, 0.22])
+    const l = isikliMalzeme('#7fb8ff', 1)
+    kutuKoy(g, 0.06, 0.03, 0.004, l, [0.15, 0.16, 0.181], { golge: false })
     const t = tuval(212, 300, c => {
       c.fillStyle = '#fffdf7'
       c.fillRect(0, 0, 212, 300)
@@ -2392,10 +2514,18 @@ export const YAPI = {
       c.fillStyle = '#cfc6b5'
       for (let i = 0; i < 3; i++) c.fillRect(40, 240 + i * 14, 132, 5)
     })
-    const k = B(g, 0.21, 0.002, 0.297, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), [0, 0.072, 0.05], {
-      uv: 1,
-      dyn: true
-    })
+    const k = kutuKoy(
+      g,
+      0.21,
+      0.002,
+      0.297,
+      new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }),
+      [0, 0.072, 0.05],
+      {
+        uv: 1,
+        dyn: true
+      }
+    )
     return {
       g,
       b: 1.3,
@@ -2409,12 +2539,16 @@ export const YAPI = {
       }
     }
   },
+  // Ses makinesi: çalışırken çevresine ses halkaları yayılır
   gurultu() {
     const g = new THREE.Group()
-    K(g, 0.055, M.lacivert, [0, 0.042, 0], { seg: 40, seg2: 24 }).scale.y = 0.78
-    S(g, 0.04, 0.04, 0.006, M.pirinc, [0, 0.004, 0], { seg: 40 })
+    kureKoy(g, 0.055, MALZEME.lacivert, [0, 0.042, 0], { seg: 40, seg2: 24 }).scale.y = 0.78
+    silindirKoy(g, 0.04, 0.04, 0.006, MALZEME.pirinc, [0, 0.004, 0], { seg: 40 })
     for (let i = 0; i < 4; i++)
-      H(g, 0.052 - i * 0.009, 0.0012, M.pirinc, [0, 0.052 + i * 0.0085, 0], { don: [P / 2, 0, 0], seg: 40 })
+      halkaKoy(g, 0.052 - i * 0.009, 0.0012, MALZEME.pirinc, [0, 0.052 + i * 0.0085, 0], {
+        don: [P / 2, 0, 0],
+        seg: 40
+      })
     const h = [0, 1, 2].map(() => {
       const m = new THREE.Mesh(
         new THREE.RingGeometry(0.97, 1, 64),
@@ -2443,12 +2577,13 @@ export const YAPI = {
   },
 
   // --- Banyo ---
+  // Akıllı ayna: saat ve hava durumu camın arkasından görünür
   ayna() {
     const g = new THREE.Group()
-    B(g, 1.5, 0.05, 0.5, M.lacivertMermer, [0, 0.84, 0.27], { r: 0.008 })
-    B(g, 1.44, 0.34, 0.44, M.ceviz, [0, 0.64, 0.25], { r: 0.008 })
-    for (const x of [-0.36, 0.36]) B(g, 0.3, 0.012, 0.02, M.pirinc, [x, 0.72, 0.48], { r: 0.005 })
-    L(
+    kutuKoy(g, 1.5, 0.05, 0.5, MALZEME.lacivertMermer, [0, 0.84, 0.27], { r: 0.008 })
+    kutuKoy(g, 1.44, 0.34, 0.44, MALZEME.ceviz, [0, 0.64, 0.25], { r: 0.008 })
+    for (const x of [-0.36, 0.36]) kutuKoy(g, 0.3, 0.012, 0.02, MALZEME.pirinc, [x, 0.72, 0.48], { r: 0.005 })
+    tornaKoy(
       g,
       [
         [0, 0],
@@ -2459,11 +2594,11 @@ export const YAPI = {
         [0.09, 0.015],
         [0, 0.012]
       ],
-      M.seramik,
+      MALZEME.seramik,
       [0, 0.865, 0.28],
       { seg: 48 }
     )
-    Boru(
+    boruKoy(
       g,
       [
         [0, 0.87, 0.06],
@@ -2472,15 +2607,15 @@ export const YAPI = {
         [0, 1.09, 0.18]
       ],
       0.011,
-      M.pirinc,
+      MALZEME.pirinc,
       { seg: 24, s2: 12 }
     )
     for (const [x, y] of [
       [-0.5, 0.13],
       [-0.42, 0.1]
     ]) {
-      S(g, 0.028, 0.03, y, M.camKoyu, [x, 0.865 + y / 2, 0.2], { seg: 24 })
-      S(g, 0.008, 0.008, 0.04, M.pirinc, [x, 0.88 + y, 0.2], { seg: 10 })
+      silindirKoy(g, 0.028, 0.03, y, MALZEME.camKoyu, [x, 0.865 + y / 2, 0.2], { seg: 24 })
+      silindirKoy(g, 0.008, 0.008, 0.04, MALZEME.pirinc, [x, 0.88 + y, 0.2], { seg: 10 })
     }
     const w = 1,
       h = 1.15,
@@ -2490,8 +2625,8 @@ export const YAPI = {
     s.lineTo(w / 2, h - w / 2)
     s.absarc(0, h - w / 2, w / 2, 0, P, false)
     s.closePath()
-    const m = isikli('#fff3df', 1)
-    const f = new THREE.Mesh(new THREE.ShapeGeometry(s, 40), ozel('#cdd9e0', 0.03, 1, { envMapIntensity: 1.5 }))
+    const m = isikliMalzeme('#fff3df', 1)
+    const f = new THREE.Mesh(new THREE.ShapeGeometry(s, 40), ozelMalzeme('#cdd9e0', 0.03, 1, { envMapIntensity: 1.5 }))
     f.position.set(0, 1.22, 0.032)
     g.add(f)
     const c = s.clone()
@@ -2502,10 +2637,10 @@ export const YAPI = {
     o.lineTo(w / 2 + 0.03, h - w / 2)
     o.absarc(0, h - w / 2, w / 2 + 0.03, 0, P, false)
     o.closePath()
-    X(g, o, 0.02, m, [0, 1.22, 0.004], { golge: false, cs: 40 })
+    kalipKoy(g, o, 0.02, m, [0, 1.22, 0.004], { golge: false, cs: 40 })
     const t = tuval(512, 512, () => 0),
       e = new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false })
-    D2(g, 0.7, 0.7, e, [0, 1.75, 0.036], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.7, 0.7, e, [0, 1.75, 0.036], { uv: 1, dyn: true })
     let n0 = ''
     return {
       g,
@@ -2538,15 +2673,16 @@ export const YAPI = {
       }
     }
   },
+  // Duş: su başlıktan dökülür, sıcakken buhar çıkar
   dus() {
     const g = new THREE.Group()
-    B(g, 1.3, 0.05, 1.2, M.lacivertMermer, [0, 0.025, 0])
-    B(g, 1.3, 2.15, 0.012, M.cam, [0, 1.1, 0.6])
-    B(g, 0.012, 2.15, 0.6, M.cam, [-0.65, 1.1, 0.3])
-    for (const x of [-0.65, 0.65]) B(g, 0.02, 2.2, 0.02, M.pirinc, [x, 1.1, 0.6])
-    B(g, 1.3, 0.02, 0.02, M.pirinc, [0, 2.2, 0.6])
-    S(g, 0.15, 0.15, 0.012, M.pirinc, [0, 2.12, -0.1], { seg: 48 })
-    Boru(
+    kutuKoy(g, 1.3, 0.05, 1.2, MALZEME.lacivertMermer, [0, 0.025, 0])
+    kutuKoy(g, 1.3, 2.15, 0.012, MALZEME.cam, [0, 1.1, 0.6])
+    kutuKoy(g, 0.012, 2.15, 0.6, MALZEME.cam, [-0.65, 1.1, 0.3])
+    for (const x of [-0.65, 0.65]) kutuKoy(g, 0.02, 2.2, 0.02, MALZEME.pirinc, [x, 1.1, 0.6])
+    kutuKoy(g, 1.3, 0.02, 0.02, MALZEME.pirinc, [0, 2.2, 0.6])
+    silindirKoy(g, 0.15, 0.15, 0.012, MALZEME.pirinc, [0, 2.12, -0.1], { seg: 48 })
+    boruKoy(
       g,
       [
         [0, 2.13, -0.1],
@@ -2555,12 +2691,12 @@ export const YAPI = {
         [0, 2.22, -0.58]
       ],
       0.012,
-      M.pirinc
+      MALZEME.pirinc
     )
-    B(g, 0.1, 0.3, 0.02, M.siyah, [0.35, 1.2, -0.585], { r: 0.008 })
+    kutuKoy(g, 0.1, 0.3, 0.02, MALZEME.siyah, [0.35, 1.2, -0.585], { r: 0.008 })
     const t = tuval(128, 256, () => 0),
       e = ekranMat(t)
-    D2(g, 0.085, 0.17, e, [0.35, 1.24, -0.574], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.085, 0.17, e, [0.35, 1.24, -0.574], { uv: 1, dyn: true })
     const n = 130,
       v = new Float32Array(n * 6),
       f = []
@@ -2604,21 +2740,24 @@ export const YAPI = {
       }
     }
   },
+  // Havluluk: ısınınca boruları kızarır, istenince havlu öne gelir
   havluluk() {
     const g = new THREE.Group(),
-      p = isikli('#ff7a3a', 0)
+      p = isikliMalzeme('#ff7a3a', 0)
     p.color.set('#c2965a')
     p.metalness = 1
     p.roughness = 0.3
-    for (const x of [-0.25, 0.25]) S(g, 0.014, 0.014, 1, p, [x, 0, 0.07], { seg: 16 })
-    for (let i = 0; i < 8; i++) S(g, 0.01, 0.01, 0.5, p, [0, -0.43 + i * 0.123, 0.07], { don: [0, 0, P / 2], seg: 12 })
+    for (const x of [-0.25, 0.25]) silindirKoy(g, 0.014, 0.014, 1, p, [x, 0, 0.07], { seg: 16 })
+    for (let i = 0; i < 8; i++)
+      silindirKoy(g, 0.01, 0.01, 0.5, p, [0, -0.43 + i * 0.123, 0.07], { don: [0, 0, P / 2], seg: 12 })
     for (const y of [-0.4, 0.4])
-      for (const x of [-0.25, 0.25]) S(g, 0.008, 0.008, 0.07, M.pirinc, [x, y, 0.035], { don: [P / 2, 0, 0], seg: 10 })
-    const h = DG(g, [0, 0.1, 0.09])
-    B(h, 0.4, 0.55, 0.02, M.havlu, [0, -0.1, 0.012], { r: 0.009 })
-    B(h, 0.4, 0.4, 0.02, M.havlu, [0, -0.03, -0.035], { r: 0.009 })
-    B(h, 0.4, 0.02, 0.06, M.havlu, [0, 0.17, -0.01], { r: 0.009 })
-    B(h, 0.402, 0.03, 0.022, M.kadife, [0, -0.3, 0.0125])
+      for (const x of [-0.25, 0.25])
+        silindirKoy(g, 0.008, 0.008, 0.07, MALZEME.pirinc, [x, y, 0.035], { don: [P / 2, 0, 0], seg: 10 })
+    const h = hareketliGrup(g, [0, 0.1, 0.09])
+    kutuKoy(h, 0.4, 0.55, 0.02, MALZEME.havlu, [0, -0.1, 0.012], { r: 0.009 })
+    kutuKoy(h, 0.4, 0.4, 0.02, MALZEME.havlu, [0, -0.03, -0.035], { r: 0.009 })
+    kutuKoy(h, 0.4, 0.02, 0.06, MALZEME.havlu, [0, 0.17, -0.01], { r: 0.009 })
+    kutuKoy(h, 0.402, 0.03, 0.022, MALZEME.kadife, [0, -0.3, 0.0125])
     const q = parcacik(g, 14, [0, 0.2, 0.12], {
       boy: 0.1,
       hiz: [0, 0.16, 0.02],
@@ -2638,6 +2777,7 @@ export const YAPI = {
       }
     }
   },
+  // Akıllı klozet: kapak açılır, sifon çekilir, gece ışığı yanar
   klozet() {
     const g = new THREE.Group()
     const s = new THREE.Shape()
@@ -2646,8 +2786,8 @@ export const YAPI = {
     s.lineTo(0.19, 0.28)
     s.absellipse(0, 0.28, 0.19, 0.26, 0, P, false)
     s.lineTo(-0.18, 0)
-    const d = X(g, s, 0.12, M.seramik, [0, 0.42, 0.04], { don: [P / 2, 0, 0], pah: 0.012, cs: 30 })
-    L(
+    const d = kalipKoy(g, s, 0.12, MALZEME.seramik, [0, 0.42, 0.04], { don: [P / 2, 0, 0], pah: 0.012, cs: 30 })
+    tornaKoy(
       g,
       [
         [0, 0],
@@ -2657,16 +2797,16 @@ export const YAPI = {
         [0.17, 0.28],
         [0, 0.28]
       ],
-      M.seramik,
+      MALZEME.seramik,
       [0, 0.06, 0.3],
       { seg: 36 }
     ).scale.z = 1.25
-    B(g, 0.38, 0.62, 0.12, M.lacivertMermer, [0, 0.6, -0.0])
-    B(g, 0.2, 0.12, 0.006, M.pirinc, [0, 0.8, 0.063], { r: 0.003 })
-    const k = DG(g, [0, 0.435, 0.06]),
-      q = X(k, s, 0.018, M.beyaz, [0, 0.02, 0], { don: [P / 2, 0, 0], cs: 30 })
-    const l = isikli('#7fb8ff', 0)
-    H(g, 0.13, 0.006, l, [0, 0.425, 0.32], { don: [P / 2, 0, 0], golge: false }).scale.y = 1.25
+    kutuKoy(g, 0.38, 0.62, 0.12, MALZEME.lacivertMermer, [0, 0.6, -0.0])
+    kutuKoy(g, 0.2, 0.12, 0.006, MALZEME.pirinc, [0, 0.8, 0.063], { r: 0.003 })
+    const k = hareketliGrup(g, [0, 0.435, 0.06]),
+      q = kalipKoy(k, s, 0.018, MALZEME.beyaz, [0, 0.02, 0], { don: [P / 2, 0, 0], cs: 30 })
+    const l = isikliMalzeme('#7fb8ff', 0)
+    halkaKoy(g, 0.13, 0.006, l, [0, 0.425, 0.32], { don: [P / 2, 0, 0], golge: false }).scale.y = 1.25
     const su = parcacik(g, 30, [0, 0.34, 0.3], {
       renk: '#9fd8ee',
       boy: 0.05,
@@ -2684,16 +2824,25 @@ export const YAPI = {
       }
     }
   },
+  // Banyo havalandırması: pervane hızına göre döner
   fan() {
     const g = new THREE.Group()
-    H(g, 0.12, 0.012, M.beyaz, [0, -0.008, 0], { don: [P / 2, 0, 0], seg: 48 })
-    S(g, 0.118, 0.118, 0.004, M.siyah, [0, -0.002, 0], { seg: 48 })
-    const f = DG(g, [0, -0.014, 0])
+    halkaKoy(g, 0.12, 0.012, MALZEME.beyaz, [0, -0.008, 0], { don: [P / 2, 0, 0], seg: 48 })
+    silindirKoy(g, 0.118, 0.118, 0.004, MALZEME.siyah, [0, -0.002, 0], { seg: 48 })
+    const f = hareketliGrup(g, [0, -0.014, 0])
     for (let i = 0; i < 6; i++)
-      B(f, 0.085, 0.003, 0.04, M.beyaz, [Math.cos((i / 6) * 2 * P) * 0.055, 0, Math.sin((i / 6) * 2 * P) * 0.055], {
-        don: [0.5, (-i / 6) * 2 * P, 0]
-      })
-    S(f, 0.022, 0.022, 0.012, M.pirinc, [0, 0, 0], { seg: 24 })
+      kutuKoy(
+        f,
+        0.085,
+        0.003,
+        0.04,
+        MALZEME.beyaz,
+        [Math.cos((i / 6) * 2 * P) * 0.055, 0, Math.sin((i / 6) * 2 * P) * 0.055],
+        {
+          don: [0.5, (-i / 6) * 2 * P, 0]
+        }
+      )
+    silindirKoy(f, 0.022, 0.022, 0.012, MALZEME.pirinc, [0, 0, 0], { seg: 24 })
     let h = 0
     const p = parcacik(g, 16, [0, -0.5, 0], { boy: 0.06, hiz: [0, 0.3, 0], yay: [0.14, 0, 0.14], omur: 1.5, op: 0.22 })
     return {
@@ -2707,8 +2856,10 @@ export const YAPI = {
       }
     }
   },
+  // Çamaşır ve kurutma makineleri aynı gövdeyi kullanır (aşağıdaki makine işlevi)
   camasir: () => makine('#a7c4d8', 1),
   kurutucu: () => makine('#e8c79a', 0),
+  // Küvet: yavaşça dolar, köpük eklenir, oyuncak ördek suyun üstünde yüzer
   kuvet() {
     const g = new THREE.Group()
     const p = []
@@ -2717,10 +2868,10 @@ export const YAPI = {
       p.push([0.3 + 0.12 * Math.pow(a, 0.5) + (a > 0.9 ? (a - 0.9) * 0.4 : 0), a * 0.56])
     }
     const n = p.map(q => [q[0] - 0.035, Math.max(0.05, q[1])]).reverse()
-    const t = L(g, [[0, 0], ...p, ...n, [0, 0.06]], M.seramik, [0, 0.02, 0], { seg: 64 })
+    const t = tornaKoy(g, [[0, 0], ...p, ...n, [0, 0.06]], MALZEME.seramik, [0, 0.02, 0], { seg: 64 })
     t.scale.x = 1.95
-    H(g, 0.31, 0.02, M.pirinc, [0, 0.03, 0], { don: [P / 2, 0, 0], seg: 64 }).scale.x = 1.95
-    Boru(
+    halkaKoy(g, 0.31, 0.02, MALZEME.pirinc, [0, 0.03, 0], { don: [P / 2, 0, 0], seg: 64 }).scale.x = 1.95
+    boruKoy(
       g,
       [
         [0.2, 0, -0.5],
@@ -2730,17 +2881,21 @@ export const YAPI = {
         [0.2, 0.84, -0.25]
       ],
       0.014,
-      M.pirinc,
+      MALZEME.pirinc,
       { seg: 30, s2: 12 }
     )
-    const su = S(g, 0.4, 0.4, 0.004, M.su, [0, 0.2, 0], { seg: 48, dyn: true, golge: false })
+    const su = silindirKoy(g, 0.4, 0.4, 0.004, MALZEME.su, [0, 0.2, 0], { seg: 48, dyn: true, golge: false })
     su.scale.x = 1.95
-    const ak = S(g, 0.01, 0.012, 0.5, M.su, [0.2, 0.56, -0.25], { seg: 12, dyn: true, golge: false })
-    const kp = DG(g)
+    const ak = silindirKoy(g, 0.01, 0.012, 0.5, MALZEME.su, [0.2, 0.56, -0.25], { seg: 12, dyn: true, golge: false })
+    const kp = hareketliGrup(g)
     const r = rasgele(4)
     for (let i = 0; i < 46; i++)
-      K(kp, 0.03 + r() * 0.05, M.beyaz, [(r() - 0.5) * 1.2, 0, (r() - 0.5) * 0.5], { seg: 12, seg2: 8, golge: false })
-    const o = DG(g, [0, 0.3, 0])
+      kureKoy(kp, 0.03 + r() * 0.05, MALZEME.beyaz, [(r() - 0.5) * 1.2, 0, (r() - 0.5) * 0.5], {
+        seg: 12,
+        seg2: 8,
+        golge: false
+      })
+    const o = hareketliGrup(g, [0, 0.3, 0])
     const y = model(o, 'rubber_duck_toy', [0, -0.02, 0], 0.6, 0.55)
     let h = 0
     return {
@@ -2767,12 +2922,13 @@ export const YAPI = {
   },
 
   // --- Balkon ---
+  // Balkon sulaması: damlalar saksılara düşer, sulanan bitkiler canlanır
   sulama() {
     const g = new THREE.Group()
-    B(g, 1.7, 0.42, 0.4, M.traverten, [0, 0.21, 0], { r: 0.015 })
-    B(g, 1.72, 0.03, 0.42, M.pirinc, [0, 0.4, 0])
-    B(g, 1.6, 0.03, 0.32, M.toprak, [0, 0.418, 0])
-    Boru(
+    kutuKoy(g, 1.7, 0.42, 0.4, MALZEME.traverten, [0, 0.21, 0], { r: 0.015 })
+    kutuKoy(g, 1.72, 0.03, 0.42, MALZEME.pirinc, [0, 0.4, 0])
+    kutuKoy(g, 1.6, 0.03, 0.32, MALZEME.toprak, [0, 0.418, 0])
+    boruKoy(
       g,
       [
         [-0.78, 0.46, 0],
@@ -2780,27 +2936,27 @@ export const YAPI = {
         [0.78, 0.46, 0]
       ],
       0.008,
-      M.siyah
+      MALZEME.siyah
     )
     const y = [],
       r = rasgele(8),
-      c = ['#d8677a', '#f2e2c0', '#b5472f', '#e0a458'].map(q => ozel(q, 0.6, 0, { side: 2 }))
+      c = ['#d8677a', '#f2e2c0', '#b5472f', '#e0a458'].map(q => ozelMalzeme(q, 0.6, 0, { side: 2 }))
     for (let i = 0; i < 13; i++) {
-      const d = DG(g, [-0.7 + i * 0.117, 0.42, (r() - 0.5) * 0.2]),
+      const d = hareketliGrup(g, [-0.7 + i * 0.117, 0.42, (r() - 0.5) * 0.2]),
         h = 0.25 + r() * 0.3
       for (let k = 0; k < 9; k++) {
         const a = k * 2.4 + r(),
           b = 0.13 + r() * 0.09
         yaprakKoy(d, [0, 0.01 + k * 0.016, 0], a, 0.35 + k * 0.075, b, b * 0.42)
       }
-      S(d, 0.004, 0.005, h, M.yaprak, [0, h / 2, 0], { seg: 6 })
-      const f = DG(d, [0, h, 0])
+      silindirKoy(d, 0.004, 0.005, h, MALZEME.yaprak, [0, h / 2, 0], { seg: 6 })
+      const f = hareketliGrup(d, [0, h, 0])
       for (const [n, u, e, t] of [
         [11, 0.05, 0.02, 1.32],
         [9, 0.036, 0.017, 0.98]
       ])
         for (let k = 0; k < n; k++) yaprakKoy(f, [0, 0, 0], (k / n) * 2 * P + t, t, u, e, c[i % 4])
-      K(f, 0.014, M.pirinc, [0, 0.004, 0], { seg: 8, seg2: 6 })
+      kureKoy(f, 0.014, MALZEME.pirinc, [0, 0.004, 0], { seg: 8, seg2: 6 })
       y.push([d, f])
     }
     const p = parcacik(g, 90, [0, 0.47, 0], {
@@ -2835,7 +2991,7 @@ export const YAPI = {
       w = d ? 3 : 11.2,
       en = w - 0.1,
       cizgi = 32 // dokudaki çizgi sayısı (5 metrede)
-    B(g, w, 0.12, 0.14, M.pirincKoyu, [0, 0, 0.07], { r: 0.03 })
+    kutuKoy(g, w, 0.12, 0.14, MALZEME.pirincKoyu, [0, 0, 0.07], { r: 0.03 })
     const t = tuval(1024, 256, c2 => {
       const r = rasgele(5)
       for (let i = 0; i < cizgi; i++) {
@@ -2862,7 +3018,7 @@ export const YAPI = {
     t.wrapS = THREE.RepeatWrapping
     t.repeat.x = w / 5
     const kumas = new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: 2 }),
-      k = DG(g, [0, 0, 0.12])
+      k = hareketliGrup(g, [0, 0, 0.12])
     k.rotation.x = 0.17
     // Branda: boyu 0-1 arası bir düzlem, açıldıkça uzar ve sarkar
     const yuzey = new THREE.PlaneGeometry(en, 1, Math.round(en * 6), 14),
@@ -2873,7 +3029,7 @@ export const YAPI = {
       n.setXYZ(i, x, -Math.sin(z * P) * 0.055 + Math.sin(x * 5.2) * 0.008 * z, z)
     }
     yuzey.computeVertexNormals()
-    const m = mk(k, yuzey, kumas, [0, 0, 0], { uv: 1, dyn: true })
+    const m = parcaKoy(k, yuzey, kumas, [0, 0, 0], { uv: 1, dyn: true })
     // Etek: her çizginin ucu yuvarlak kesilir
     const dis = Math.round((en / 5) * cizgi),
       e1 = en / dis,
@@ -2889,9 +3045,9 @@ export const YAPI = {
       ep = eg.attributes.position,
       eu = eg.attributes.uv
     for (let i = 0; i < ep.count; i++) eu.setXY(i, ep.getX(i) / en + 0.5, 0.9 + ep.getY(i))
-    const u = DG(k, [0, 0, 1])
-    B(u, en, 0.05, 0.04, M.pirincKoyu, [0, 0, 0], { r: 0.01 })
-    mk(u, eg, kumas, [0, -0.02, 0.012], { uv: 1 })
+    const u = hareketliGrup(k, [0, 0, 1])
+    kutuKoy(u, en, 0.05, 0.04, MALZEME.pirincKoyu, [0, 0, 0], { r: 0.01 })
+    parcaKoy(u, eg, kumas, [0, -0.02, 0.012], { uv: 1 })
     let a = -1
     return {
       g,
@@ -2906,24 +3062,29 @@ export const YAPI = {
       }
     }
   },
+  // Hava istasyonu: pervane hava durumuna göre hızlanır
   istasyon() {
     const g = new THREE.Group()
-    S(g, 0.018, 0.018, 1.7, M.beyaz, [0, 0.85, 0], { seg: 16 })
-    S(g, 0.1, 0.12, 0.03, M.beyaz, [0, 0.015, 0], { seg: 32 })
-    const f = DG(g, [0, 1.72, 0])
+    silindirKoy(g, 0.018, 0.018, 1.7, MALZEME.beyaz, [0, 0.85, 0], { seg: 16 })
+    silindirKoy(g, 0.1, 0.12, 0.03, MALZEME.beyaz, [0, 0.015, 0], { seg: 32 })
+    const f = hareketliGrup(g, [0, 1.72, 0])
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * 2 * P
-      S(f, 0.004, 0.004, 0.14, M.siyah, [Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07], { don: [0, -a, P / 2], seg: 6 })
-      K(f, 0.032, M.pirinc, [Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15], {
+      silindirKoy(f, 0.004, 0.004, 0.14, MALZEME.siyah, [Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07], {
+        don: [0, -a, P / 2],
+        seg: 6
+      })
+      kureKoy(f, 0.032, MALZEME.pirinc, [Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15], {
         yari: 1,
         don: [P / 2, 0, -a]
       }).material.side = 2
     }
-    const o = DG(g, [0, 1.55, 0])
-    B(o, 0.22, 0.006, 0.006, M.pirinc, [0, 0, 0])
-    B(o, 0.07, 0.06, 0.004, M.pirinc, [-0.12, 0, 0])
-    for (let i = 0; i < 5; i++) S(g, 0.065, 0.065, 0.012, M.beyaz, [0, 1.22 + i * 0.024, 0], { seg: 32 })
-    B(g, 0.14, 0.09, 0.02, M.beyaz, [0, 1.02, 0.02], { r: 0.01 })
+    const o = hareketliGrup(g, [0, 1.55, 0])
+    kutuKoy(o, 0.22, 0.006, 0.006, MALZEME.pirinc, [0, 0, 0])
+    kutuKoy(o, 0.07, 0.06, 0.004, MALZEME.pirinc, [-0.12, 0, 0])
+    for (let i = 0; i < 5; i++)
+      silindirKoy(g, 0.065, 0.065, 0.012, MALZEME.beyaz, [0, 1.22 + i * 0.024, 0], { seg: 32 })
+    kutuKoy(g, 0.14, 0.09, 0.02, MALZEME.beyaz, [0, 1.02, 0.02], { r: 0.01 })
     const l = led(g, [0.05, 1.02, 0.032], 0.005)
     return {
       g,
@@ -2935,6 +3096,7 @@ export const YAPI = {
       }
     }
   },
+  // Güneş paneli: eğimi ayarlanır, güneşli havada ürettiği enerji parçacıklarla görünür
   gunes() {
     const g = new THREE.Group()
     const t = tuval(512, 320, (c, w, h) => {
@@ -2957,12 +3119,12 @@ export const YAPI = {
         }
     })
     const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.12, metalness: 0.5 }),
-      k = DG(g, [0, 0.5, 0])
-    B(k, 1.5, 0.03, 0.94, M.celik, [0, 0, 0], { r: 0.008 })
-    D2(k, 1.46, 0.9, m, [0, 0.0165, 0], { don: [-P / 2, 0, 0], uv: 1 })
+      k = hareketliGrup(g, [0, 0.5, 0])
+    kutuKoy(k, 1.5, 0.03, 0.94, MALZEME.celik, [0, 0, 0], { r: 0.008 })
+    duzlemKoy(k, 1.46, 0.9, m, [0, 0.0165, 0], { don: [-P / 2, 0, 0], uv: 1 })
     for (const x of [-0.6, 0.6]) {
-      S(g, 0.018, 0.018, 0.5, M.celik, [x, 0.25, 0], { seg: 12 })
-      B(g, 0.05, 0.02, 0.5, M.celik, [x, 0.01, 0])
+      silindirKoy(g, 0.018, 0.018, 0.5, MALZEME.celik, [x, 0.25, 0], { seg: 12 })
+      kutuKoy(g, 0.05, 0.02, 0.5, MALZEME.celik, [x, 0.01, 0])
     }
     const p = parcacik(g, 22, [0, 0.6, 0], {
       renk: '#ffd98a',
@@ -2983,27 +3145,28 @@ export const YAPI = {
   },
 
   // --- Koridor ---
+  // Giriş kapısı ve akıllı kilit: sürgü çekilir, kapı açılır
   kilit() {
     const g = new THREE.Group(),
-      k = DG(g, [-0.5, 0, 0])
-    B(g, 1.16, 0.06, 0.14, M.pirinc, [0, 2.33, -0.02])
-    for (const x of [-0.55, 0.55]) B(g, 0.06, 2.33, 0.14, M.pirinc, [x, 1.165, -0.02])
-    B(k, 1, 2.28, 0.055, M.ceviz, [0.5, 1.15, 0], { r: 0.006 })
+      k = hareketliGrup(g, [-0.5, 0, 0])
+    kutuKoy(g, 1.16, 0.06, 0.14, MALZEME.pirinc, [0, 2.33, -0.02])
+    for (const x of [-0.55, 0.55]) kutuKoy(g, 0.06, 2.33, 0.14, MALZEME.pirinc, [x, 1.165, -0.02])
+    kutuKoy(k, 1, 2.28, 0.055, MALZEME.ceviz, [0.5, 1.15, 0], { r: 0.006 })
     for (const [y, h] of [
       [0.55, 0.8],
       [1.65, 0.95]
     ])
       for (const s of [-1, 1]) {
-        B(k, 0.7, 0.012, 0.01, M.pirinc, [0.5, y + (s * h) / 2, 0.03])
-        B(k, 0.012, h, 0.01, M.pirinc, [0.5 + s * 0.35, y, 0.03])
+        kutuKoy(k, 0.7, 0.012, 0.01, MALZEME.pirinc, [0.5, y + (s * h) / 2, 0.03])
+        kutuKoy(k, 0.012, h, 0.01, MALZEME.pirinc, [0.5 + s * 0.35, y, 0.03])
       }
-    B(k, 0.065, 0.34, 0.035, M.siyah, [0.92, 1.08, 0.04], { r: 0.014, seg: 4 })
-    S(k, 0.009, 0.009, 0.13, M.pirinc, [0.87, 1, 0.075], { don: [0, 0, P / 2], seg: 14 })
+    kutuKoy(k, 0.065, 0.34, 0.035, MALZEME.siyah, [0.92, 1.08, 0.04], { r: 0.014, seg: 4 })
+    silindirKoy(k, 0.009, 0.009, 0.13, MALZEME.pirinc, [0.87, 1, 0.075], { don: [0, 0, P / 2], seg: 14 })
     const t = tuval(96, 160, () => 0)
-    D2(k, 0.048, 0.08, ekranMat(t), [0.92, 1.18, 0.0585], { uv: 1, dyn: true })
-    const h = isikli('#7fe0a8', 1)
-    H(k, 0.016, 0.002, h, [0.92, 1.1, 0.0585], { golge: false })
-    const su = B(k, 0.03, 0.03, 0.03, M.pirinc, [0.99, 1.08, 0], { dyn: true })
+    duzlemKoy(k, 0.048, 0.08, ekranMat(t), [0.92, 1.18, 0.0585], { uv: 1, dyn: true })
+    const h = isikliMalzeme('#7fe0a8', 1)
+    halkaKoy(k, 0.016, 0.002, h, [0.92, 1.1, 0.0585], { golge: false })
+    const su = kutuKoy(k, 0.03, 0.03, 0.03, MALZEME.pirinc, [0.99, 1.08, 0], { dyn: true })
     let a = 0,
       b = 0,
       y = ''
@@ -3034,14 +3197,15 @@ export const YAPI = {
       }
     }
   },
+  // Görüntülü kapı zili: ekranında kapının önü görünür, çalınca ışığı yanıp söner
   zil() {
     const g = new THREE.Group()
-    B(g, 0.15, 0.22, 0.022, M.siyah, [0, 0, 0.011], { r: 0.01, seg: 4 })
+    kutuKoy(g, 0.15, 0.22, 0.022, MALZEME.siyah, [0, 0, 0.011], { r: 0.01, seg: 4 })
     const t = tuval(280, 360, () => 0),
       m = ekranMat(t)
-    D2(g, 0.135, 0.174, m, [0, 0.015, 0.0225], { uv: 1, dyn: true })
-    const h = isikli('#e2c08e', 1)
-    S(g, 0.011, 0.011, 0.006, h, [0, -0.092, 0.023], { don: [P / 2, 0, 0], seg: 24, golge: false })
+    duzlemKoy(g, 0.135, 0.174, m, [0, 0.015, 0.0225], { uv: 1, dyn: true })
+    const h = isikliMalzeme('#e2c08e', 1)
+    silindirKoy(g, 0.011, 0.011, 0.006, h, [0, -0.092, 0.023], { don: [P / 2, 0, 0], seg: 24, golge: false })
     let n0 = -9
     return {
       g,
@@ -3056,10 +3220,11 @@ export const YAPI = {
       }
     }
   },
+  // Koridor kamerası: başını çevirir, kayıttayken ışığı yanar
   kamera() {
     const g = new THREE.Group()
-    S(g, 0.05, 0.05, 0.02, M.beyaz, [0, 0.12, 0.0], { don: [P / 2, 0, 0], seg: 32 })
-    Boru(
+    silindirKoy(g, 0.05, 0.05, 0.02, MALZEME.beyaz, [0, 0.12, 0.0], { don: [P / 2, 0, 0], seg: 32 })
+    boruKoy(
       g,
       [
         [0, 0.12, 0.01],
@@ -3067,13 +3232,13 @@ export const YAPI = {
         [0, 0.07, 0.1]
       ],
       0.012,
-      M.beyaz
+      MALZEME.beyaz
     )
-    const k = DG(g, [0, 0.03, 0.1])
-    S(k, 0.048, 0.048, 0.16, M.beyaz, [0, 0, 0.04], { don: [P / 2, 0, 0], seg: 36 })
-    S(k, 0.044, 0.044, 0.01, M.siyah, [0, 0, 0.122], { don: [P / 2, 0, 0], seg: 36 })
-    K(k, 0.02, M.camKoyu, [0, 0, 0.12])
-    H(k, 0.049, 0.004, M.pirinc, [0, 0, 0.11], { seg: 40 })
+    const k = hareketliGrup(g, [0, 0.03, 0.1])
+    silindirKoy(k, 0.048, 0.048, 0.16, MALZEME.beyaz, [0, 0, 0.04], { don: [P / 2, 0, 0], seg: 36 })
+    silindirKoy(k, 0.044, 0.044, 0.01, MALZEME.siyah, [0, 0, 0.122], { don: [P / 2, 0, 0], seg: 36 })
+    kureKoy(k, 0.02, MALZEME.camKoyu, [0, 0, 0.12])
+    halkaKoy(k, 0.049, 0.004, MALZEME.pirinc, [0, 0, 0.11], { seg: 40 })
     const l = led(k, [0.028, 0.02, 0.128], 0.004, '#ff5a3a')
     return {
       g,
@@ -3084,10 +3249,11 @@ export const YAPI = {
       }
     }
   },
+  // Hareket sensörü: algılama halkaları hassasiyete göre büyür
   hareket() {
     const g = new THREE.Group()
-    B(g, 0.065, 0.09, 0.03, M.beyaz, [0, 0, 0.015], { r: 0.012, seg: 4 })
-    K(g, 0.026, ozel('#e9eef0', 0.35), [0, 0.006, 0.026], { seg: 28, seg2: 18 })
+    kutuKoy(g, 0.065, 0.09, 0.03, MALZEME.beyaz, [0, 0, 0.015], { r: 0.012, seg: 4 })
+    kureKoy(g, 0.026, ozelMalzeme('#e9eef0', 0.35), [0, 0.006, 0.026], { seg: 28, seg2: 18 })
     const l = led(g, [0, -0.034, 0.031], 0.004)
     const d = [0, 1, 2].map(() => {
       const m = new THREE.Mesh(
@@ -3113,11 +3279,12 @@ export const YAPI = {
       }
     }
   },
+  // Alarm paneli: evde, gece ve dışarıda durumlarını gösterir
   alarmpanel() {
     const g = new THREE.Group()
-    B(g, 0.2, 0.14, 0.02, M.beyaz, [0, 0, 0.01], { r: 0.009, seg: 4 })
+    kutuKoy(g, 0.2, 0.14, 0.02, MALZEME.beyaz, [0, 0, 0.01], { r: 0.009, seg: 4 })
     const t = tuval(440, 300, () => 0)
-    D2(g, 0.18, 0.122, ekranMat(t), [0, 0, 0.0205], { uv: 1, dyn: true })
+    duzlemKoy(g, 0.18, 0.122, ekranMat(t), [0, 0, 0.0205], { uv: 1, dyn: true })
     let y = ''
     return {
       g,
@@ -3166,46 +3333,47 @@ export const YAPI = {
       }
     }
   },
+  // Ayakkabılık: kapaklar açılır, seçilen çift öne çıkar, UV ışığı temizler
   ayakkabi() {
     const g = new THREE.Group(),
       w = 1.3,
       h = 1.05
-    for (const y of [0.03, 0.37, 0.7, h]) B(g, w, 0.03, 0.34, M.ceviz, [0, y, 0])
-    for (const x of [-w / 2, 0, w / 2]) B(g, 0.025, h, 0.34, M.ceviz, [x, h / 2, 0])
-    B(g, w, h, 0.012, M.ceviz, [0, h / 2, -0.165])
-    B(g, w + 0.04, 0.03, 0.38, M.mermerMat, [0, h + 0.03, 0], { r: 0.006 })
-    const uv = isikli('#8fa8ff', 0)
-    for (const y of [0.35, 0.68, 1.03]) B(g, w - 0.06, 0.008, 0.012, uv, [0, y, 0.1], { golge: false })
+    for (const y of [0.03, 0.37, 0.7, h]) kutuKoy(g, w, 0.03, 0.34, MALZEME.ceviz, [0, y, 0])
+    for (const x of [-w / 2, 0, w / 2]) kutuKoy(g, 0.025, h, 0.34, MALZEME.ceviz, [x, h / 2, 0])
+    kutuKoy(g, w, h, 0.012, MALZEME.ceviz, [0, h / 2, -0.165])
+    kutuKoy(g, w + 0.04, 0.03, 0.38, MALZEME.mermerMat, [0, h + 0.03, 0], { r: 0.006 })
+    const uv = isikliMalzeme('#8fa8ff', 0)
+    for (const y of [0.35, 0.68, 1.03]) kutuKoy(g, w - 0.06, 0.008, 0.012, uv, [0, y, 0.1], { golge: false })
     const cift = (x, y, m, tip) => {
-      const d = DG(g, [x, y + 0.015, 0])
+      const d = hareketliGrup(g, [x, y + 0.015, 0])
       for (const q of [-0.055, 0.055]) {
-        B(d, 0.085, 0.025, 0.25, tip === 1 ? M.beyaz : M.siyah, [q, 0.0125, 0], { r: 0.012 })
-        B(d, 0.078, 0.07, 0.13, m, [q, 0.06, -0.055], { r: 0.03, seg: 4 })
-        B(d, 0.076, 0.045, 0.13, m, [q, 0.045, 0.055], { r: 0.022, seg: 4 })
-        if (tip === 2) B(d, 0.078, 0.14, 0.1, m, [q, 0.13, -0.065], { r: 0.03, seg: 4 })
+        kutuKoy(d, 0.085, 0.025, 0.25, tip === 1 ? MALZEME.beyaz : MALZEME.siyah, [q, 0.0125, 0], { r: 0.012 })
+        kutuKoy(d, 0.078, 0.07, 0.13, m, [q, 0.06, -0.055], { r: 0.03, seg: 4 })
+        kutuKoy(d, 0.076, 0.045, 0.13, m, [q, 0.045, 0.055], { r: 0.022, seg: 4 })
+        if (tip === 2) kutuKoy(d, 0.078, 0.14, 0.1, m, [q, 0.13, -0.065], { r: 0.03, seg: 4 })
       }
       return d
     }
     const l = [
-      cift(-0.45, 0.37, M.beyaz, 1),
-      cift(-0.2, 0.37, M.karamel, 0),
-      cift(0.2, 0.37, M.deri, 2),
-      cift(0.45, 0.37, M.lacivert, 1),
-      cift(-0.45, 0.7, M.kan, 1),
-      cift(-0.2, 0.7, M.siyah, 0),
-      cift(0.2, 0.7, M.siyah, 2),
-      cift(0.45, 0.7, M.karamel, 1),
-      cift(-0.32, 0.03, M.gri, 1),
-      cift(0.3, 0.03, M.deri, 0)
+      cift(-0.45, 0.37, MALZEME.beyaz, 1),
+      cift(-0.2, 0.37, MALZEME.karamel, 0),
+      cift(0.2, 0.37, MALZEME.deri, 2),
+      cift(0.45, 0.37, MALZEME.lacivert, 1),
+      cift(-0.45, 0.7, MALZEME.kan, 1),
+      cift(-0.2, 0.7, MALZEME.siyah, 0),
+      cift(0.2, 0.7, MALZEME.siyah, 2),
+      cift(0.45, 0.7, MALZEME.karamel, 1),
+      cift(-0.32, 0.03, MALZEME.gri, 1),
+      cift(0.3, 0.03, MALZEME.deri, 0)
     ]
     const kp = [
       [-w / 2, 1],
       [w / 2, -1]
     ].map(([x, y]) => {
-      const k = DG(g, [x, h / 2, 0.17])
-      B(k, w / 2 - 0.006, h - 0.02, 0.018, M.lacivert, [(y * w) / 4, 0, 0.009], { r: 0.004 })
-      B(k, 0.01, 0.24, 0.016, M.pirinc, [y * (w / 2 - 0.05), 0.1, 0.026], { r: 0.004 })
-      for (let i = 0; i < 5; i++) B(k, 0.3, 0.004, 0.004, M.pirinc, [(y * w) / 4, -0.2 - i * 0.035, 0.019])
+      const k = hareketliGrup(g, [x, h / 2, 0.17])
+      kutuKoy(k, w / 2 - 0.006, h - 0.02, 0.018, MALZEME.lacivert, [(y * w) / 4, 0, 0.009], { r: 0.004 })
+      kutuKoy(k, 0.01, 0.24, 0.016, MALZEME.pirinc, [y * (w / 2 - 0.05), 0.1, 0.026], { r: 0.004 })
+      for (let i = 0; i < 5; i++) kutuKoy(k, 0.3, 0.004, 0.004, MALZEME.pirinc, [(y * w) / 4, -0.2 - i * 0.035, 0.019])
       return [k, y]
     })
     let a = 0
@@ -3233,18 +3401,19 @@ export const YAPI = {
       }
     }
   },
+  // Duvar saati: akrep, yelkovan ve saniye gerçek saati gösterir
   foto() {
     const g = new THREE.Group()
-    S(g, 0.24, 0.24, 0.03, M.mermerMat, [0, 0, 0.015], { don: [P / 2, 0, 0], seg: 64 })
-    H(g, 0.24, 0.014, M.pirinc, [0, 0, 0.025], { seg: 72 })
+    silindirKoy(g, 0.24, 0.24, 0.03, MALZEME.mermerMat, [0, 0, 0.015], { don: [P / 2, 0, 0], seg: 64 })
+    halkaKoy(g, 0.24, 0.014, MALZEME.pirinc, [0, 0, 0.025], { seg: 72 })
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * 2 * P
-      B(
+      kutuKoy(
         g,
         i % 3 ? 0.006 : 0.011,
         i % 3 ? 0.025 : 0.045,
         0.005,
-        M.pirincKoyu,
+        MALZEME.pirincKoyu,
         [Math.sin(a) * 0.195, Math.cos(a) * 0.195, 0.032],
         { don: [0, 0, -a] }
       )
@@ -3254,11 +3423,11 @@ export const YAPI = {
       [0.165, 0.007],
       [0.18, 0.003]
     ].map(([b, w], i) => {
-      const d = DG(g, [0, 0, 0.036 + i * 0.003])
-      B(d, w, b, 0.003, i === 2 ? M.kan : M.lacivert, [0, b / 2 - 0.02, 0])
+      const d = hareketliGrup(g, [0, 0, 0.036 + i * 0.003])
+      kutuKoy(d, w, b, 0.003, i === 2 ? MALZEME.kan : MALZEME.lacivert, [0, b / 2 - 0.02, 0])
       return d
     })
-    S(g, 0.012, 0.012, 0.014, M.pirinc, [0, 0, 0.042], { don: [P / 2, 0, 0], seg: 20 })
+    silindirKoy(g, 0.012, 0.012, 0.014, MALZEME.pirinc, [0, 0, 0.042], { don: [P / 2, 0, 0], seg: 20 })
     return {
       g,
       b: 1.6,
@@ -3276,13 +3445,13 @@ export const YAPI = {
 }
 function makine(renk, su) {
   const g = new THREE.Group()
-  B(g, 0.6, 0.85, 0.58, M.beyaz, [0, 0.425, 0], { r: 0.02 })
-  H(g, 0.19, 0.026, M.krom, [0, 0.4, 0.295], { seg: 56 })
-  S(g, 0.18, 0.18, 0.01, M.siyah, [0, 0.4, 0.288], { don: [P / 2, 0, 0], seg: 48 })
-  const t = DG(g, [0, 0.4, 0.292])
-  const r = ['#1d2f4d', '#6d2230', '#efe6d6', '#b07a45'].map(c => ozel(c, 0.9))
+  kutuKoy(g, 0.6, 0.85, 0.58, MALZEME.beyaz, [0, 0.425, 0], { r: 0.02 })
+  halkaKoy(g, 0.19, 0.026, MALZEME.krom, [0, 0.4, 0.295], { seg: 56 })
+  silindirKoy(g, 0.18, 0.18, 0.01, MALZEME.siyah, [0, 0.4, 0.288], { don: [P / 2, 0, 0], seg: 48 })
+  const t = hareketliGrup(g, [0, 0.4, 0.292])
+  const r = ['#1d2f4d', '#6d2230', '#efe6d6', '#b07a45'].map(c => ozelMalzeme(c, 0.9))
   for (let i = 0; i < 9; i++)
-    K(
+    kureKoy(
       t,
       0.05,
       r[i % 4],
@@ -3291,17 +3460,17 @@ function makine(renk, su) {
     ).scale.z = 0.25
   const c = new THREE.Mesh(
     new THREE.SphereGeometry(0.185, 40, 16, 0, P * 2, 0, P / 2.6),
-    ozel(renk, 0.03, 0, { transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 2 })
+    ozelMalzeme(renk, 0.03, 0, { transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 2 })
   )
   c.rotation.x = P / 2
   c.scale.z = 1
   c.position.set(0, 0.4, 0.235)
   c.userData.dyn = true
   g.add(c)
-  B(g, 0.56, 0.1, 0.012, M.camKoyu, [0, 0.77, 0.29], { r: 0.005 })
-  S(g, 0.03, 0.032, 0.025, M.pirinc, [0.0, 0.77, 0.305], { don: [P / 2, 0, 0], seg: 32 })
+  kutuKoy(g, 0.56, 0.1, 0.012, MALZEME.camKoyu, [0, 0.77, 0.29], { r: 0.005 })
+  silindirKoy(g, 0.03, 0.032, 0.025, MALZEME.pirinc, [0.0, 0.77, 0.305], { don: [P / 2, 0, 0], seg: 32 })
   const x = tuval(200, 80, () => 0)
-  D2(g, 0.13, 0.052, ekranMat(x), [0.19, 0.77, 0.2972], { uv: 1, dyn: true })
+  duzlemKoy(g, 0.13, 0.052, ekranMat(x), [0.19, 0.77, 0.2972], { uv: 1, dyn: true })
   const k = parcacik(g, 22, [0, 0.34, 0.31], {
     renk: '#e9f6ff',
     boy: 0.035,

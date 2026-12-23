@@ -1,5 +1,22 @@
 // Evi yaşanır gösteren küçük parçalar: dokuma halılar, atılmış bir battaniye, terlikler, kitaplar
-import { mobil, THREE, M, G, B, S, K, H, L, D2, Boru, mk, tuval, isikli, ozel, rasgele } from './lib3.js'
+import {
+  mobil,
+  THREE,
+  MALZEME,
+  grupKoy,
+  kutuKoy,
+  silindirKoy,
+  kureKoy,
+  halkaKoy,
+  tornaKoy,
+  duzlemKoy,
+  boruKoy,
+  parcaKoy,
+  tuval,
+  isikliMalzeme,
+  ozelMalzeme,
+  rasgele
+} from './lib3.js'
 const P = Math.PI
 const R = {
   lacivert: '#22395f',
@@ -247,7 +264,7 @@ function dokuma(tip, w, d) {
       })
     t.channel = 1
     t.anisotropy = 8
-    const m = new THREE.MeshStandardMaterial({ map: t, normalMap: M.hali.normalMap, roughness: 0.96 })
+    const m = new THREE.MeshStandardMaterial({ map: t, normalMap: MALZEME.hali.normalMap, roughness: 0.96 })
     m.normalScale.setScalar(1.3)
     m.userData.ts = 0.5
     return m
@@ -262,12 +279,12 @@ export function hali(u, x, z, w, d, tip, yuvarlak) {
     uv[i * 2 + 1] = 0.5 - p.getZ(i) / (d + 0.03)
   }
   g.setAttribute('uv1', new THREE.BufferAttribute(uv, 2))
-  const m = mk(u, g, dokuma(tip, w, d), [x, 0.012, z])
+  const m = parcaKoy(u, g, dokuma(tip, w, d), [x, 0.012, z])
   m.castShadow = false
   // Kısa kenarlarda saçak
   if (!yuvarlak && tip !== 'paspas') {
     const n = Math.round(d / 0.035),
-      im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 0.004, 0.008), ozel('#e6d8bd', 1), n * 2),
+      im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 0.004, 0.008), ozelMalzeme('#e6d8bd', 1), n * 2),
       o = new THREE.Object3D(),
       q = rasgele(3)
     for (let i = 0; i < n; i++)
@@ -322,30 +339,30 @@ function ortu(u, nok, x0, x1, mat, kat = 0.008) {
     })
   ip.castShadow = true
   u.add(ip)
-  return mk(u, g, mat, [0, 0, 0], { golge: true })
+  return parcaKoy(u, g, mat, [0, 0, 0], { golge: true })
 }
 const terlik = (u, x, z, don, m) => {
   for (const s of [-1, 1]) {
-    const g = G(u, [x, 0, z], don)
+    const g = grupKoy(u, [x, 0, z], don)
     g.translateX(s * 0.07)
     g.rotateY(s * -0.08)
-    B(g, 0.092, 0.018, 0.265, M.karamel, [0, 0.012, 0], { r: 0.009, seg: 3 })
-    const k = K(g, 0.052, m, [0, 0.018, 0.058], { yari: 1, seg: 18, seg2: 10 })
+    kutuKoy(g, 0.092, 0.018, 0.265, MALZEME.karamel, [0, 0.012, 0], { r: 0.009, seg: 3 })
+    const k = kureKoy(g, 0.052, m, [0, 0.018, 0.058], { yari: 1, seg: 18, seg2: 10 })
     k.scale.set(0.92, 1, 1.35)
   }
 }
 const kitap = (u, x, y, z, don, w, h, d, m) => {
-  const g = G(u, [x, y, z], don)
-  B(g, w, h, d, m, [0, h / 2, 0], { r: 0.003 })
-  B(g, w - 0.008, h - 0.008, d - 0.004, M.beyazMat, [0.005, h / 2, 0])
+  const g = grupKoy(u, [x, y, z], don)
+  kutuKoy(g, w, h, d, m, [0, h / 2, 0], { r: 0.003 })
+  kutuKoy(g, w - 0.008, h - 0.008, d - 0.004, MALZEME.beyazMat, [0.005, h / 2, 0])
 }
 const mum = (u, x, y, z, h, r = 0.035) => {
-  S(u, r, r, h, M.beyazMat, [x, y + h / 2, z], { seg: 20 })
-  const a = K(u, 0.011, isikli('#ffb45e', 5), [x, y + h + 0.016, z], { golge: false, seg: 8, seg2: 8 })
+  silindirKoy(u, r, r, h, MALZEME.beyazMat, [x, y + h / 2, z], { seg: 20 })
+  const a = kureKoy(u, 0.011, isikliMalzeme('#ffb45e', 5), [x, y + h + 0.016, z], { golge: false, seg: 8, seg2: 8 })
   a.scale.y = 1.7
 }
 const sise = (u, x, y, z, h, m) => {
-  L(
+  tornaKoy(
     u,
     [
       [0, 0],
@@ -359,14 +376,14 @@ const sise = (u, x, y, z, h, m) => {
     [x, y, z],
     { seg: 20 }
   )
-  S(u, h * 0.045, h * 0.045, h * 0.09, M.pirinc, [x, y + h * 0.98, z], { seg: 14 })
+  silindirKoy(u, h * 0.045, h * 0.045, h * 0.09, MALZEME.pirinc, [x, y + h * 0.98, z], { seg: 14 })
 }
 
 // Odaya göre eşyalar. "ust" verilen noktadaki yüzeyin yüksekliğini bulur
 export function ayrinti(o, u, ust) {
   const A = {
     salon() {
-      const k = G(u, [-8.1, 0, -2.2], -P / 2)
+      const k = grupKoy(u, [-8.1, 0, -2.2], -P / 2)
       ortu(
         k,
         [
@@ -382,24 +399,24 @@ export function ayrinti(o, u, ust) {
         ],
         0.62,
         1.18,
-        M.battaniye
+        MALZEME.battaniye
       )
       const y = ust(-9.95, -1.72)
       if (y) {
-        kitap(u, -9.95, y, -1.76, 0.3, 0.24, 0.032, 0.17, M.lacivert)
-        kitap(u, -9.94, y + 0.032, -1.76, -0.15, 0.2, 0.026, 0.15, M.keten)
+        kitap(u, -9.95, y, -1.76, 0.3, 0.24, 0.032, 0.17, MALZEME.lacivert)
+        kitap(u, -9.94, y + 0.032, -1.76, -0.15, 0.2, 0.026, 0.15, MALZEME.keten)
       }
       const m = ust(-9.95, -2.68)
       if (m) {
-        S(u, 0.1, 0.1, 0.012, M.pirinc, [-9.95, m + 0.006, -2.68], { seg: 32 })
+        silindirKoy(u, 0.1, 0.1, 0.012, MALZEME.pirinc, [-9.95, m + 0.006, -2.68], { seg: 32 })
         mum(u, -9.98, m + 0.012, -2.67, 0.09)
         mum(u, -9.91, m + 0.012, -2.71, 0.055, 0.028)
       }
     },
     mutfak() {
-      sise(u, -0.2, 0.92, -0.76, 0.25, ozel('#6b7a2f', 0.08, 0, { transparent: true, opacity: 0.82 }))
-      sise(u, -0.28, 0.92, -0.68, 0.2, ozel('#3a1c12', 0.1))
-      L(
+      sise(u, -0.2, 0.92, -0.76, 0.25, ozelMalzeme('#6b7a2f', 0.08, 0, { transparent: true, opacity: 0.82 }))
+      sise(u, -0.28, 0.92, -0.68, 0.2, ozelMalzeme('#3a1c12', 0.1))
+      tornaKoy(
         u,
         [
           [0, 0],
@@ -409,7 +426,7 @@ export function ayrinti(o, u, ust) {
           [0.042, 0.01],
           [0, 0.01]
         ],
-        M.seramik,
+        MALZEME.seramik,
         [-0.2, 0.92, -1.72],
         { seg: 24 }
       )
@@ -418,26 +435,26 @@ export function ayrinti(o, u, ust) {
         [-0.14, 1.6],
         [0.08, 2.9]
       ])
-        S(u, 0.006, 0.006, 0.27, M.ceviz, [-0.2 + Math.sin(b) * 0.02, 1.05, -1.72 + a * 0.16], {
+        silindirKoy(u, 0.006, 0.006, 0.27, MALZEME.ceviz, [-0.2 + Math.sin(b) * 0.02, 1.05, -1.72 + a * 0.16], {
           don: [a, 0, a * 0.6],
           seg: 8
         })
-      const g = G(u, [-0.722, 0, -2.17])
+      const g = grupKoy(u, [-0.722, 0, -2.17])
       for (const [y, h, m] of [
-        [0.66, 0.24, M.havlu],
-        [0.6, 0.02, M.lacivert],
-        [0.57, 0.008, M.lacivert]
+        [0.66, 0.24, MALZEME.havlu],
+        [0.6, 0.02, MALZEME.lacivert],
+        [0.57, 0.008, MALZEME.lacivert]
       ])
-        B(g, 0.012 + (m === M.lacivert ? 0.003 : 0), h, 0.2, m, [0, y, 0], { r: 0.003 })
+        kutuKoy(g, 0.012 + (m === MALZEME.lacivert ? 0.003 : 0), h, 0.2, m, [0, y, 0], { r: 0.003 })
     },
     yatak() {
-      terlik(u, 2.05, -2.62, P * 0.52, M.haliLacivert)
+      terlik(u, 2.05, -2.62, P * 0.52, MALZEME.haliLacivert)
       const y = ust(0.52, -5.86) || 0.7
-      kitap(u, 0.5, y, -5.84, 0.4, 0.19, 0.026, 0.135, M.lacivert)
+      kitap(u, 0.5, y, -5.84, 0.4, 0.19, 0.026, 0.135, MALZEME.lacivert)
       const t = ust(2.9, -4.6)
       if (t) {
-        B(u, 0.32, 0.014, 0.46, M.ceviz, [2.9, t + 0.012, -4.55], { r: 0.006 })
-        L(
+        kutuKoy(u, 0.32, 0.014, 0.46, MALZEME.ceviz, [2.9, t + 0.012, -4.55], { r: 0.006 })
+        tornaKoy(
           u,
           [
             [0, 0],
@@ -447,12 +464,12 @@ export function ayrinti(o, u, ust) {
             [0.02, 0.006],
             [0, 0.006]
           ],
-          M.seramik,
+          MALZEME.seramik,
           [2.86, t + 0.02, -4.44],
           { seg: 26 }
         )
-        S(u, 0.055, 0.05, 0.006, M.seramik, [2.86, t + 0.021, -4.44], { seg: 26 })
-        L(
+        silindirKoy(u, 0.055, 0.05, 0.006, MALZEME.seramik, [2.86, t + 0.021, -4.44], { seg: 26 })
+        tornaKoy(
           u,
           [
             [0, 0],
@@ -462,12 +479,12 @@ export function ayrinti(o, u, ust) {
             [0.02, 0.13],
             [0, 0.13]
           ],
-          M.lacivert,
+          MALZEME.lacivert,
           [2.94, t + 0.02, -4.68],
           { seg: 24 }
         )
         for (let i = 0; i < 5; i++)
-          Boru(
+          boruKoy(
             u,
             [
               [2.94, t + 0.14, -4.68],
@@ -475,15 +492,15 @@ export function ayrinti(o, u, ust) {
               [2.94 + Math.cos(i * 1.3) * 0.08, t + 0.31 + (i % 2) * 0.03, -4.68 + Math.sin(i * 1.3) * 0.08]
             ],
             0.0022,
-            M.yaprak,
+            MALZEME.yaprak,
             { seg: 8, s2: 4 }
           )
       }
     },
     calisma() {
-      const g = G(u, [-10.45, 0, 6.85])
-      S(g, 0.15, 0.16, 0.025, M.pirinc, [0, 0.013, 0], { seg: 40 })
-      Boru(
+      const g = grupKoy(u, [-10.45, 0, 6.85])
+      silindirKoy(g, 0.15, 0.16, 0.025, MALZEME.pirinc, [0, 0.013, 0], { seg: 40 })
+      boruKoy(
         g,
         [
           [0, 0.02, 0],
@@ -493,10 +510,10 @@ export function ayrinti(o, u, ust) {
           [0.5, 1.6, -0.38]
         ],
         0.011,
-        M.pirinc,
+        MALZEME.pirinc,
         { seg: 50 }
       )
-      L(
+      tornaKoy(
         g,
         [
           [0.045, 0.13],
@@ -505,14 +522,14 @@ export function ayrinti(o, u, ust) {
           [0.145, 0],
           [0.055, 0.115]
         ],
-        M.pirinc,
+        MALZEME.pirinc,
         [0.5, 1.46, -0.38],
         { seg: 36 }
       )
-      K(g, 0.042, isikli('#ffd29a', 3.2), [0.5, 1.51, -0.38], { golge: false })
+      kureKoy(g, 0.042, isikliMalzeme('#ffd29a', 3.2), [0.5, 1.51, -0.38], { golge: false })
       const y = ust(-8.3, 5.3)
       if (y) {
-        const a = G(u, [-8.3, y, 5.3], 0.5)
+        const a = grupKoy(u, [-8.3, y, 5.3], 0.5)
         for (const s of [-1, 1]) {
           const p = new THREE.PlaneGeometry(0.15, 0.22, 10, 1),
             q = p.attributes.position
@@ -521,19 +538,19 @@ export function ayrinti(o, u, ust) {
             q.setZ(i, Math.sin(t * P * 0.9) * 0.018 + 0.006)
           }
           p.computeVertexNormals()
-          mk(a, p, M.kagit, [s * 0.075, 0.004, 0], { don: [-P / 2, 0, 0], golge: false })
+          parcaKoy(a, p, MALZEME.kagit, [s * 0.075, 0.004, 0], { don: [-P / 2, 0, 0], golge: false })
         }
-        B(a, 0.31, 0.005, 0.225, M.lacivert, [0, 0.003, 0])
+        kutuKoy(a, 0.31, 0.005, 0.225, MALZEME.lacivert, [0, 0.003, 0])
       }
-      terlik(u, -8.75, 6.55, 2.4, M.kadife)
+      terlik(u, -8.75, 6.55, 2.4, MALZEME.kadife)
     },
     cocuk() {
       const n = 15
-      Boru(
+      boruKoy(
         u,
         Array.from({ length: 9 }, (_, i) => [7.87, 2.5 - Math.sin((i / 8) * P) * 0.14, 3.9 + (i / 8) * 3.7]),
         0.004,
-        M.beyazMat,
+        MALZEME.beyazMat,
         { seg: 40, s2: 5 }
       )
       for (let i = 0; i < n; i++) {
@@ -543,30 +560,30 @@ export function ayrinti(o, u, ust) {
         s.lineTo(0.085, 0)
         s.lineTo(0, -0.19)
         s.closePath()
-        mk(
+        parcaKoy(
           u,
           new THREE.ShapeGeometry(s),
-          [M.bayrak1, M.bayrak2, M.bayrak3, M.bayrak4][i % 4],
+          [MALZEME.bayrak1, MALZEME.bayrak2, MALZEME.bayrak3, MALZEME.bayrak4][i % 4],
           [7.865, 2.5 - Math.sin(t * P) * 0.14, 3.9 + t * 3.7],
           { don: [0, -P / 2, 0], golge: false }
         )
       }
       for (let i = 0; i < 6; i++)
-        S(
+        silindirKoy(
           u,
           0.005,
           0.005,
           0.09,
-          [M.kan, M.karamel, M.lacivert, M.yaprak][i % 4],
+          [MALZEME.kan, MALZEME.karamel, MALZEME.lacivert, MALZEME.yaprak][i % 4],
           [7.4 + ((i * 37) % 9) * 0.012, 0.735, 5.62 + i * 0.022],
           { don: [P / 2, 0, i * 0.7], seg: 7 }
         )
     },
     banyo2() {
       const y = ust(-1.55, 7.02) || 0.58
-      B(u, 0.17, 0.018, 0.84, M.ceviz, [-1.5, y + 0.012, 7.35], { r: 0.006 })
+      kutuKoy(u, 0.17, 0.018, 0.84, MALZEME.ceviz, [-1.5, y + 0.012, 7.35], { r: 0.006 })
       mum(u, -1.5, y + 0.021, 7.14, 0.07, 0.03)
-      kitap(u, -1.5, y + 0.021, 7.42, 0.2, 0.11, 0.018, 0.16, M.keten)
+      kitap(u, -1.5, y + 0.021, 7.42, 0.2, 0.11, 0.018, 0.16, MALZEME.keten)
       for (const [x, z, h] of [
         [-3.55, 7.62, 0.2],
         [-3.42, 7.5, 0.13],
@@ -588,24 +605,32 @@ export function ayrinti(o, u, ust) {
           [-6.02, -6.72],
           [-6.38, -7.06]
         ]) {
-          S(u, 0.03, 0.025, 0.11, M.cam, [x, y + 0.055, z], { seg: 20 })
-          S(u, 0.026, 0.022, 0.075, ozel('#e9b44c', 0.1, 0, { transparent: true, opacity: 0.75 }), [x, y + 0.042, z], {
-            seg: 20,
-            golge: false
-          })
+          silindirKoy(u, 0.03, 0.025, 0.11, MALZEME.cam, [x, y + 0.055, z], { seg: 20 })
+          silindirKoy(
+            u,
+            0.026,
+            0.022,
+            0.075,
+            ozelMalzeme('#e9b44c', 0.1, 0, { transparent: true, opacity: 0.75 }),
+            [x, y + 0.042, z],
+            {
+              seg: 20,
+              golge: false
+            }
+          )
         }
     },
     koridor() {
-      const g = G(u, [7.5, 0, 2.66])
-      S(g, 0.1, 0.085, 0.46, M.pirinc, [0, 0.23, 0], { seg: 30, acik: 1 })
-      S(g, 0.085, 0.085, 0.01, M.pirincKoyu, [0, 0.01, 0])
+      const g = grupKoy(u, [7.5, 0, 2.66])
+      silindirKoy(g, 0.1, 0.085, 0.46, MALZEME.pirinc, [0, 0.23, 0], { seg: 30, acik: 1 })
+      silindirKoy(g, 0.085, 0.085, 0.01, MALZEME.pirincKoyu, [0, 0.01, 0])
       for (const [x, m, d] of [
-        [-0.03, M.lacivert, 0.1],
-        [0.035, M.kan, -0.12]
+        [-0.03, MALZEME.lacivert, 0.1],
+        [0.035, MALZEME.kan, -0.12]
       ]) {
-        const s = G(g, [x, 0.02, 0])
+        const s = grupKoy(g, [x, 0.02, 0])
         s.rotation.z = d
-        L(
+        tornaKoy(
           s,
           [
             [0, 0.02],
@@ -620,7 +645,7 @@ export function ayrinti(o, u, ust) {
           [0, 0, 0],
           { seg: 10 }
         )
-        H(s, 0.035, 0.007, M.ceviz, [0.035, 0.72, 0], { yay: P, seg: 18, s2: 6 })
+        halkaKoy(s, 0.035, 0.007, MALZEME.ceviz, [0.035, 0.72, 0], { yay: P, seg: 18, s2: 6 })
       }
     }
   }

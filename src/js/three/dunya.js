@@ -2,19 +2,19 @@
 import {
   THREE,
   ORTAK,
-  M,
+  MALZEME,
   KOK,
   yonetici,
   mobil,
   mergeGeometries,
-  G,
-  B,
-  S,
-  mk,
+  grupKoy,
+  kutuKoy,
+  silindirKoy,
+  parcaKoy,
   rasgele,
   kemerSekli,
   tuval,
-  isikli,
+  isikliMalzeme,
   nefes,
   araVer
 } from './lib3.js'
@@ -105,7 +105,7 @@ export class Dunya {
   constructor(sahne, cizici) {
     this.sahne = sahne
     this.cizici = cizici
-    this.kok = G(sahne)
+    this.kok = grupKoy(sahne)
     this.zaman = 0
     this.hedef = { gece: 0, bulut: 0, yagmur: 0 }
     this.evre = 0
@@ -974,8 +974,8 @@ export class Dunya {
     this.kok.add(this.lamba)
   }
   gokdelen() {
-    const ust = (this.ustKat = G(this.kok)),
-      alt = (this.altKat = G(this.kok))
+    const ust = (this.ustKat = grupKoy(this.kok)),
+      alt = (this.altKat = grupKoy(this.kok))
     // Dairenin üstü, kuş bakışına geçerken gürültülü bir silinmeyle kaybolur
     const sil = kaynak => {
       const m = kaynak.clone(),
@@ -1112,7 +1112,9 @@ export class Dunya {
         grp.add(im)
       }
     }
-    const tas = sil(Object.assign(M.traverten.clone(), { color: new THREE.Color(1.2, 1.19, 1.17), roughness: 0.6 })),
+    const tas = sil(
+        Object.assign(MALZEME.traverten.clone(), { color: new THREE.Color(1.2, 1.19, 1.17), roughness: 0.6 })
+      ),
       korkuluk = sil(
         new THREE.MeshStandardMaterial({
           color: '#cfe0e6',
@@ -1234,7 +1236,7 @@ export class Dunya {
     const ty = -26 * KAT - 0.34,
       th = ty - ZEMIN - 0.9
     revak(alt, 27, 19, th, 3.4, ZEMIN + 0.9)
-    for (let i = 0; i < 3; i++) tek(alt, plaka(34 - i * 1.6, 26 - i * 1.6, 0.3, 4), M.mermerMat, ZEMIN + i * 0.3)
+    for (let i = 0; i < 3; i++) tek(alt, plaka(34 - i * 1.6, 26 - i * 1.6, 0.3, 4), MALZEME.mermerMat, ZEMIN + i * 0.3)
     const lob = new THREE.Mesh(new THREE.BoxGeometry(23, th, 15), cam)
     lob.position.set(0, ZEMIN + 0.9 + th / 2, 0)
     alt.add(lob)
@@ -1266,7 +1268,7 @@ export class Dunya {
       )
       const sz = []
       for (let i = 0; i < 7; i++) sz.push(new THREE.BoxGeometry(0.75, 0.3, 2).translate(-9 + i * 2.6, 0.2, 2.4))
-      tek(alt, mergeGeometries(sz), M.beyazMat, ZEMIN + 5.35, x, -4)
+      tek(alt, mergeGeometries(sz), MALZEME.beyazMat, ZEMIN + 5.35, x, -4)
     }
     // Taç: geri çekilmiş iki kat, kemerli revak ve ince çatı
     const cy = 14 * KAT
@@ -1294,7 +1296,7 @@ export class Dunya {
     this.tacIsik.position.y = cy + 3.6
     ust.add(this.tacIsik)
     this.ikaz = [-1, 1].map(s => {
-      const m = isikli('#ff3b28', 0)
+      const m = isikliMalzeme('#ff3b28', 0)
       tek(ust, new THREE.CylinderGeometry(0.05, 0.07, 3.2, 6), prn, cy + 12.9, s * 7, 0)
       return tek(ust, new THREE.SphereGeometry(0.24, 10, 8), m, cy + 14.6, s * 7, 0).material
     })
@@ -1480,7 +1482,7 @@ export class Dunya {
       [40, -1100, 26, 1],
       [420, -420, 13, -1]
     ].map(([x, z, b, y]) => {
-      const g = G(this.kok, [x, DENIZ + 2.6, z])
+      const g = grupKoy(this.kok, [x, DENIZ + 2.6, z])
       g.scale.set(b * y, b, b)
       g.add(
         new THREE.Mesh(gv, bz),
@@ -1495,7 +1497,7 @@ export class Dunya {
   }
   // İskele ve bağlı yatlar
   marina() {
-    const u = G(this.kok),
+    const u = grupKoy(this.kok),
       gs = []
     for (const x of [96, -118]) {
       gs.push(new THREE.BoxGeometry(4, 0.5, 74).translate(x, DENIZ + 3.6, -140))

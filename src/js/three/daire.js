@@ -2,23 +2,23 @@
 import {
   modelYukle,
   THREE,
-  M,
-  G,
-  DG,
-  B,
-  S,
-  K,
-  H,
-  L,
-  X,
-  D2,
-  Boru,
-  mk,
+  MALZEME,
+  grupKoy,
+  hareketliGrup,
+  kutuKoy,
+  silindirKoy,
+  kureKoy,
+  halkaKoy,
+  tornaKoy,
+  kalipKoy,
+  duzlemKoy,
+  boruKoy,
+  parcaKoy,
   model,
   birlestir,
   ISIKLAR,
   tuval,
-  isikli,
+  isikliMalzeme,
   yaklas,
   mobil,
   kemerSekli,
@@ -73,7 +73,7 @@ const P = Math.PI,
 function duvar(u, x0, z0, x1, z1, mat, { t = 0.16, gecis = [], pencere = [], cerceve = true } = {}) {
   const W = Math.hypot(x1 - x0, z1 - z0),
     a = Math.atan2(-(z1 - z0), x1 - x0),
-    g = G(u, [x0, 0, z0], a),
+    g = grupKoy(u, [x0, 0, z0], a),
     s = new THREE.Shape()
   s.moveTo(0, 0)
   for (const [p, w, h] of [...gecis].sort((a, b) => a[0] - b[0])) {
@@ -97,7 +97,7 @@ function duvar(u, x0, z0, x1, z1, mat, { t = 0.16, gecis = [], pencere = [], cer
     k.closePath()
     s.holes.push(k)
   }
-  X(g, s, t, mat, [0, 0, -t / 2], { cs: 28 })
+  kalipKoy(g, s, t, mat, [0, 0, -t / 2], { cs: 28 })
   const yol = (p, w, h, y) => {
     const r = w / 2,
       n = [[p - r, y, 0]]
@@ -111,11 +111,11 @@ function duvar(u, x0, z0, x1, z1, mat, { t = 0.16, gecis = [], pencere = [], cer
   for (const [p, w, h] of gecis)
     if (cerceve)
       for (const z of [-1, 1])
-        Boru(
+        boruKoy(
           g,
           yol(p, w, h, 0).map(n => [n[0], n[1], z * (t / 2 + 0.004)]),
           0.016,
-          M.pirinc,
+          MALZEME.pirinc,
           { seg: 60, s2: 6 }
         )
   for (const [p, w, h, y] of pencere) {
@@ -126,19 +126,20 @@ function duvar(u, x0, z0, x1, z1, mat, { t = 0.16, gecis = [], pencere = [], cer
     c.absarc(p, h - r, r, P, 0, true)
     c.lineTo(p + r, y)
     c.closePath()
-    mk(g, new THREE.ShapeGeometry(c, 28), M.cam, [0, 0, 0], { golge: false })
-    Boru(g, yol(p, w, h, y), 0.022, M.pirincKoyu, { seg: 60, s2: 6 })
+    parcaKoy(g, new THREE.ShapeGeometry(c, 28), MALZEME.cam, [0, 0, 0], { golge: false })
+    boruKoy(g, yol(p, w, h, y), 0.022, MALZEME.pirincKoyu, { seg: 60, s2: 6 })
     for (const q of [-0.17, 0.17])
-      B(g, 0.026, h - y - r * 0.07, 0.03, M.pirincKoyu, [p + q * w, (h + y) / 2 - r * 0.03, 0])
-    B(g, w, 0.026, 0.03, M.pirincKoyu, [p, h - r, 0])
-    B(g, w + 0.2, 0.05, t + 0.14, M.mermerMat, [p, y - 0.025, 0], { r: 0.01 })
+      kutuKoy(g, 0.026, h - y - r * 0.07, 0.03, MALZEME.pirincKoyu, [p + q * w, (h + y) / 2 - r * 0.03, 0])
+    kutuKoy(g, w, 0.026, 0.03, MALZEME.pirincKoyu, [p, h - r, 0])
+    kutuKoy(g, w + 0.2, 0.05, t + 0.14, MALZEME.mermerMat, [p, y - 0.025, 0], { r: 0.01 })
   }
   if (t < 0.2) {
     let b = 0
     for (const [p, w] of [...gecis, [W + 99, 198]].sort((a, b) => a[0] - b[0])) {
       const e = Math.min(W, p - w / 2)
       if (e - b > 0.05)
-        for (const z of [-1, 1]) B(g, e - b, 0.12, 0.018, M.mermerMat, [(e + b) / 2, 0.06, z * (t / 2 + 0.008)])
+        for (const z of [-1, 1])
+          kutuKoy(g, e - b, 0.12, 0.018, MALZEME.mermerMat, [(e + b) / 2, 0.06, z * (t / 2 + 0.008)])
       b = p + w / 2
     }
   }
@@ -153,12 +154,12 @@ function sutun(u, x, z, r = 0.16, h = YUK) {
       q = r * (1 - 0.08 * Math.abs(Math.sin((a * n) / 2)))
     s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q)
   }
-  const g = G(u, [x, 0, z])
-  X(g, s, h - 0.5, M.mermerMat, [0, h - 0.28, 0], { don: [P / 2, 0, 0] })
-  B(g, r * 2.9, 0.08, r * 2.9, M.mermerMat, [0, 0.04, 0])
-  H(g, r * 1.12, 0.045, M.mermerMat, [0, 0.12, 0], { don: [P / 2, 0, 0] })
-  H(g, r * 0.98, 0.02, M.pirinc, [0, 0.2, 0], { don: [P / 2, 0, 0] })
-  L(
+  const g = grupKoy(u, [x, 0, z])
+  kalipKoy(g, s, h - 0.5, MALZEME.mermerMat, [0, h - 0.28, 0], { don: [P / 2, 0, 0] })
+  kutuKoy(g, r * 2.9, 0.08, r * 2.9, MALZEME.mermerMat, [0, 0.04, 0])
+  halkaKoy(g, r * 1.12, 0.045, MALZEME.mermerMat, [0, 0.12, 0], { don: [P / 2, 0, 0] })
+  halkaKoy(g, r * 0.98, 0.02, MALZEME.pirinc, [0, 0.2, 0], { don: [P / 2, 0, 0] })
+  tornaKoy(
     g,
     [
       [0, 0],
@@ -167,17 +168,17 @@ function sutun(u, x, z, r = 0.16, h = YUK) {
       [r * 1.35, 0.16],
       [0, 0.16]
     ],
-    M.mermerMat,
+    MALZEME.mermerMat,
     [0, h - 0.28, 0]
   )
-  B(g, r * 2.9, 0.1, r * 2.9, M.mermerMat, [0, h - 0.05, 0])
+  kutuKoy(g, r * 2.9, 0.1, r * 2.9, MALZEME.mermerMat, [0, h - 0.05, 0])
   return g
 }
 const tablo = (u, yer, don, w, h, ciz) => {
-  const g = G(u, yer, don)
-  B(g, w + 0.07, h + 0.07, 0.03, M.pirincKoyu, [0, 0, 0.015])
-  B(g, w + 0.02, h + 0.02, 0.01, M.beyazMat, [0, 0, 0.028])
-  D2(
+  const g = grupKoy(u, yer, don)
+  kutuKoy(g, w + 0.07, h + 0.07, 0.03, MALZEME.pirincKoyu, [0, 0, 0.015])
+  kutuKoy(g, w + 0.02, h + 0.02, 0.01, MALZEME.beyazMat, [0, 0, 0.028])
+  duzlemKoy(
     g,
     w * 0.8,
     h * 0.8,
@@ -202,7 +203,7 @@ const kemerResim = (z, r) => (c, w, h) => {
 
 export class Daire {
   constructor(sahne) {
-    this.kok = G(sahne)
+    this.kok = grupKoy(sahne)
     this.kok.visible = false
     this.cihaz = {}
     this.vurucu = []
@@ -229,24 +230,24 @@ export class Daire {
     this.isik.lobi.position.set(8.95, 2.35, 2.35)
   }
   async mimari() {
-    const u = (this.mim = G(this.kok)),
+    const u = (this.mim = grupKoy(this.kok)),
       zem = (x0, x1, z0, z1, m) =>
-        B(u, x1 - x0, 0.04, z1 - z0, m, [(x0 + x1) / 2, -0.02, (z0 + z1) / 2], { golge: false })
-    zem(-12, -4, -5.5, 1, M.mermer)
-    zem(-4, 0, -5.5, 1, M.mermer)
-    zem(-12, 8, 1, 3, M.mermer)
-    zem(0, 8, -8, 1, M.parke)
-    zem(0, 8, 3, 8, M.parke)
-    zem(-12, -4, 3, 8, M.parke)
-    zem(8, 12, -8, -1.5, M.lacivertMermer)
-    zem(-4, 0, 3, 8, M.mermerMat)
-    zem(-12, 0, -8, -5.5, M.traverten)
-    zem(8, 12, -1.5, 4.4, M.mermer)
-    zem(8, 12, 4.4, 8, M.mermerMat)
+        kutuKoy(u, x1 - x0, 0.04, z1 - z0, m, [(x0 + x1) / 2, -0.02, (z0 + z1) / 2], { golge: false })
+    zem(-12, -4, -5.5, 1, MALZEME.mermer)
+    zem(-4, 0, -5.5, 1, MALZEME.mermer)
+    zem(-12, 8, 1, 3, MALZEME.mermer)
+    zem(0, 8, -8, 1, MALZEME.parke)
+    zem(0, 8, 3, 8, MALZEME.parke)
+    zem(-12, -4, 3, 8, MALZEME.parke)
+    zem(8, 12, -8, -1.5, MALZEME.lacivertMermer)
+    zem(-4, 0, 3, 8, MALZEME.mermerMat)
+    zem(-12, 0, -8, -5.5, MALZEME.traverten)
+    zem(8, 12, -1.5, 4.4, MALZEME.mermer)
+    zem(8, 12, 4.4, 8, MALZEME.mermerMat)
     // Koridorda lacivert mermer bordür ve madalyon
-    for (const z of [1.28, 2.72]) B(u, 19.6, 0.004, 0.1, M.lacivertMermer, [-2, 0.002, z], { golge: false })
+    for (const z of [1.28, 2.72]) kutuKoy(u, 19.6, 0.004, 0.1, MALZEME.lacivertMermer, [-2, 0.002, z], { golge: false })
     for (const x of [-10, -6, -2, 2, 6]) {
-      const q = B(u, 0.5, 0.004, 0.5, M.lacivertMermer, [x, 0.003, 2], { golge: false, don: [0, P / 4, 0] })
+      const q = kutuKoy(u, 0.5, 0.004, 0.5, MALZEME.lacivertMermer, [x, 0.003, 2], { golge: false, don: [0, P / 4, 0] })
     }
     for (const [w, x, z, d] of [
       [7.4, -8, -2.25, 0],
@@ -254,10 +255,10 @@ export class Daire {
     ])
       for (const s of [-1, 1])
         d
-          ? B(u, 0.06, 0.004, 5.9, M.pirinc, [x + s * 3.7, 0.002, z], { golge: false })
-          : B(u, 7.4, 0.004, 0.06, M.pirinc, [x, 0.002, z + s * 2.95], { golge: false })
-    const si = M.siva,
-      tr = M.traverten,
+          ? kutuKoy(u, 0.06, 0.004, 5.9, MALZEME.pirinc, [x + s * 3.7, 0.002, z], { golge: false })
+          : kutuKoy(u, 7.4, 0.004, 0.06, MALZEME.pirinc, [x, 0.002, z + s * 2.95], { golge: false })
+    const si = MALZEME.siva,
+      tr = MALZEME.traverten,
       pn = p => [p, 3.1, 2.75, 0.32]
     await araVer()
     // Dış duvarlar
@@ -286,8 +287,8 @@ export class Daire {
       [-9.2, 1.45],
       [-6.75, 1.5]
     ]) {
-      B(u, w, 2.2, 0.012, M.cam, [x, 1.1, -5.5])
-      for (const s of [-1, 1]) B(u, 0.03, 2.2, 0.04, M.pirincKoyu, [x + (s * w) / 2, 1.1, -5.5])
+      kutuKoy(u, w, 2.2, 0.012, MALZEME.cam, [x, 1.1, -5.5])
+      for (const s of [-1, 1]) kutuKoy(u, 0.03, 2.2, 0.04, MALZEME.pirincKoyu, [x + (s * w) / 2, 1.1, -5.5])
     }
     await araVer()
     // İç duvarlar
@@ -301,37 +302,43 @@ export class Daire {
     duvar(u, 0, 1, 8, 1, si, { gecis: [[4, 1.15, 2.4]] })
     duvar(u, -4, -5.5, -4, 1, si, { gecis: [[3.3, 2.4, 2.65]] })
     await araVer()
-    duvar(u, 0, -8, 0, 1, M.sivaKahve)
+    duvar(u, 0, -8, 0, 1, MALZEME.sivaKahve)
     duvar(u, 8, -8, 8, 1, si, { gecis: [[1.7, 1, 2.35]] })
-    duvar(u, 8, -1.5, 12, -1.5, M.traverten)
+    duvar(u, 8, -1.5, 12, -1.5, MALZEME.traverten)
     duvar(u, 8, 1, 8, 3, si)
     duvar(u, 8, 3, 8, 8, si)
     await araVer()
     duvar(u, -12, 3, -4, 3, si, { gecis: [[6, 1.5, 2.5]] })
     duvar(u, -4, 3, 0, 3, si, { gecis: [[2, 1, 2.35]] })
     duvar(u, 0, 3, 8, 3, si, { gecis: [[4, 1.15, 2.4]] })
-    duvar(u, -4, 3, -4, 8, M.sivaKoyu)
-    duvar(u, 0, 3, 0, 8, M.sivaAcik)
+    duvar(u, -4, 3, -4, 8, MALZEME.sivaKoyu)
+    duvar(u, 0, 3, 0, 8, MALZEME.sivaAcik)
     await araVer()
     // Kat holü: iki asansör kabini, merdiven ve giriş kapısının önü
     {
       this.katHolu(u)
-      B(u, 0.5, 0.02, 3.7, M.lacivertMermer, [9.72, 0.003, 2.35], { golge: false })
+      kutuKoy(u, 0.5, 0.02, 3.7, MALZEME.lacivertMermer, [9.72, 0.003, 2.35], { golge: false })
       hali(u, 8.95, 2, 1.1, 1.5, 'krem')
-      B(u, 0.42, 0.06, 1.5, M.ceviz, [8.42, 0.45, -0.4], { r: 0.02 })
-      for (const z of [-0.98, 0.18]) B(u, 0.34, 0.42, 0.05, M.pirinc, [8.42, 0.22, z])
-      B(u, 3.7, 2.96, 0.14, si, [9.95, 1.48, 4.5])
-      B(u, 2.35, 1, 0.06, M.cam, [10, 1.9, 6.16])
-      B(u, 2.45, 0.045, 0.05, M.pirinc, [10, 2.42, 6.16], { r: 0.015 })
+      kutuKoy(u, 0.42, 0.06, 1.5, MALZEME.ceviz, [8.42, 0.45, -0.4], { r: 0.02 })
+      for (const z of [-0.98, 0.18]) kutuKoy(u, 0.34, 0.42, 0.05, MALZEME.pirinc, [8.42, 0.22, z])
+      kutuKoy(u, 3.7, 2.96, 0.14, si, [9.95, 1.48, 4.5])
+      kutuKoy(u, 2.35, 1, 0.06, MALZEME.cam, [10, 1.9, 6.16])
+      kutuKoy(u, 2.45, 0.045, 0.05, MALZEME.pirinc, [10, 2.42, 6.16], { r: 0.015 })
       for (let i = 0; i < 9; i++) {
-        B(u, 0.29, 0.05, 1.42, M.mermer, [8.82 + i * 0.27, 0.165 * (i + 1) - 0.025, 5.38], { r: 0.012 })
-        B(u, 0.27, 0.165 * (i + 1) - 0.05, 1.38, M.traverten, [8.84 + i * 0.27, (0.165 * (i + 1) - 0.05) / 2, 5.38])
-        B(u, 0.29, 0.05, 1.42, M.mermer, [10.98 - i * 0.27, 1.5 + 0.165 * (i + 1) - 0.025, 6.98], { r: 0.012 })
-        B(u, 0.27, 0.12, 1.38, M.traverten, [10.98 - i * 0.27, 1.5 + 0.165 * (i + 1) - 0.11, 6.98])
+        kutuKoy(u, 0.29, 0.05, 1.42, MALZEME.mermer, [8.82 + i * 0.27, 0.165 * (i + 1) - 0.025, 5.38], { r: 0.012 })
+        kutuKoy(u, 0.27, 0.165 * (i + 1) - 0.05, 1.38, MALZEME.traverten, [
+          8.84 + i * 0.27,
+          (0.165 * (i + 1) - 0.05) / 2,
+          5.38
+        ])
+        kutuKoy(u, 0.29, 0.05, 1.42, MALZEME.mermer, [10.98 - i * 0.27, 1.5 + 0.165 * (i + 1) - 0.025, 6.98], {
+          r: 0.012
+        })
+        kutuKoy(u, 0.27, 0.12, 1.38, MALZEME.traverten, [10.98 - i * 0.27, 1.5 + 0.165 * (i + 1) - 0.11, 6.98])
       }
-      B(u, 0.72, 0.1, 3.1, M.mermer, [11.5, 1.46, 6.17])
+      kutuKoy(u, 0.72, 0.1, 3.1, MALZEME.mermer, [11.5, 1.46, 6.17])
       for (let i = 0; i < 9; i++)
-        B(u, 0.2, 0.012, 0.03, M.pirinc, [8.82 + i * 0.27, 0.165 * (i + 1) + 0.004, 4.86], { golge: false })
+        kutuKoy(u, 0.2, 0.012, 0.03, MALZEME.pirinc, [8.82 + i * 0.27, 0.165 * (i + 1) + 0.004, 4.86], { golge: false })
     }
     await araVer()
     // Balkon arkadı, korkuluk
@@ -346,9 +353,9 @@ export class Daire {
       s.lineTo(2, 3)
       s.lineTo(-2, 3)
       s.closePath()
-      X(u, s, 0.3, tr, [-10 + i * 4, 0, -8.15], { cs: 28 })
-      B(u, 3.2, 0.95, 0.014, M.cam, [-10 + i * 4, 0.5, -8])
-      B(u, 3.24, 0.04, 0.06, M.pirinc, [-10 + i * 4, 1, -8], { r: 0.015 })
+      kalipKoy(u, s, 0.3, tr, [-10 + i * 4, 0, -8.15], { cs: 28 })
+      kutuKoy(u, 3.2, 0.95, 0.014, MALZEME.cam, [-10 + i * 4, 0.5, -8])
+      kutuKoy(u, 3.24, 0.04, 0.06, MALZEME.pirinc, [-10 + i * 4, 1, -8], { r: 0.015 })
     }
     await araVer()
     duvar(u, -12, -8, -12, -5.5, tr, { t: 0.3, pencere: [[1.25, 1.5, 2.5, 1]] })
@@ -361,16 +368,16 @@ export class Daire {
       sutun(u, x, z)
     await araVer()
     // Batı ucunda niş
-    const n = G(u, [-11.84, 0, 2], SAG),
+    const n = grupKoy(u, [-11.84, 0, 2], SAG),
       ns = new THREE.Shape()
     ns.moveTo(-0.55, 0.0)
     ns.lineTo(-0.55, 1.9)
     ns.absarc(0, 1.9, 0.55, P, 0, true)
     ns.lineTo(0.55, 0)
     ns.closePath()
-    X(n, ns, 0.02, M.sivaKoyu, [0, 0, 0], { cs: 28 })
-    const nl = isikli('#ffd29a', 1.4)
-    Boru(
+    kalipKoy(n, ns, 0.02, MALZEME.sivaKoyu, [0, 0, 0], { cs: 28 })
+    const nl = isikliMalzeme('#ffd29a', 1.4)
+    boruKoy(
       n,
       [
         [-0.55, 0, 0.03],
@@ -387,32 +394,59 @@ export class Daire {
     )
     birlestir(u)
     // Tavan yalnızca içeriden görünür (yüzü aşağı bakar)
-    const t = (this.tavan = G(this.kok))
+    const t = (this.tavan = grupKoy(this.kok))
     for (const o in ODALAR) {
       const [a, b, c, d] = ODALAR[o].kutu
-      mk(t, new THREE.PlaneGeometry(b - a, d - c), M.siva, [(a + b) / 2, YUK - 0.002, (c + d) / 2], {
+      parcaKoy(t, new THREE.PlaneGeometry(b - a, d - c), MALZEME.siva, [(a + b) / 2, YUK - 0.002, (c + d) / 2], {
         don: [P / 2, 0, 0],
         golge: false
       })
       if (o !== 'balkon') {
         const q = 0.34,
-          l = isikli('#ffdfb4', 0.55)
+          l = isikliMalzeme('#ffdfb4', 0.55)
         this.gizli ??= {}
         this.gizli[o] = l
         for (const s of [-1, 1]) {
-          B(t, b - a - 0.4, 0.06, 0.05, M.beyazMat, [(a + b) / 2, YUK - 0.05, (c + d) / 2 + s * ((d - c) / 2 - q)], {
-            golge: false
-          })
-          B(t, 0.05, 0.06, d - c - 0.4, M.beyazMat, [(a + b) / 2 + s * ((b - a) / 2 - q), YUK - 0.05, (c + d) / 2], {
-            golge: false
-          })
-          B(t, b - a - 0.7, 0.012, 0.02, l, [(a + b) / 2, YUK - 0.035, (c + d) / 2 + s * ((d - c) / 2 - q + 0.06)], {
-            golge: false
-          })
+          kutuKoy(
+            t,
+            b - a - 0.4,
+            0.06,
+            0.05,
+            MALZEME.beyazMat,
+            [(a + b) / 2, YUK - 0.05, (c + d) / 2 + s * ((d - c) / 2 - q)],
+            {
+              golge: false
+            }
+          )
+          kutuKoy(
+            t,
+            0.05,
+            0.06,
+            d - c - 0.4,
+            MALZEME.beyazMat,
+            [(a + b) / 2 + s * ((b - a) / 2 - q), YUK - 0.05, (c + d) / 2],
+            {
+              golge: false
+            }
+          )
+          kutuKoy(
+            t,
+            b - a - 0.7,
+            0.012,
+            0.02,
+            l,
+            [(a + b) / 2, YUK - 0.035, (c + d) / 2 + s * ((d - c) / 2 - q + 0.06)],
+            {
+              golge: false
+            }
+          )
         }
       }
     }
-    mk(t, new THREE.PlaneGeometry(4, 9.5), M.siva, [10, YUK - 0.002, 3.25], { don: [P / 2, 0, 0], golge: false })
+    parcaKoy(t, new THREE.PlaneGeometry(4, 9.5), MALZEME.siva, [10, YUK - 0.002, 3.25], {
+      don: [P / 2, 0, 0],
+      golge: false
+    })
     birlestir(t)
     // Birinci şahısta güneşi kesen görünmez çatı
     this.cati = new THREE.Mesh(
@@ -432,24 +466,24 @@ export class Daire {
   mobilya = {
     salon: u => {
       hali(u, -9.7, -2.2, 4.4, 4, 'krem')
-      B(u, 0.3, 0.05, 2.6, M.mermerMat, [-11.72, 0.92, -2.2], { r: 0.01 })
-      B(u, 0.03, 3, 3.6, M.lacivertMermer, [-11.838, 1.5, -2.2])
-      for (const z of [-4.02, -0.38]) B(u, 0.07, 3, 0.05, M.pirinc, [-11.82, 1.5, z])
+      kutuKoy(u, 0.3, 0.05, 2.6, MALZEME.mermerMat, [-11.72, 0.92, -2.2], { r: 0.01 })
+      kutuKoy(u, 0.03, 3, 3.6, MALZEME.lacivertMermer, [-11.838, 1.5, -2.2])
+      for (const z of [-4.02, -0.38]) kutuKoy(u, 0.07, 3, 0.05, MALZEME.pirinc, [-11.82, 1.5, z])
 
       // Modüler bukle koltuk ve oval ceviz yemek masası (bizim tasarım)
-      const k = G(u, [-8.1, 0, -2.2], SOL)
-      B(k, 2.7, 0.12, 0.98, M.ceviz, [0, 0.12, 0], { r: 0.02 })
+      const k = grupKoy(u, [-8.1, 0, -2.2], SOL)
+      kutuKoy(k, 2.7, 0.12, 0.98, MALZEME.ceviz, [0, 0.12, 0], { r: 0.02 })
       for (const x of [-0.66, 0.66]) {
-        B(k, 1.3, 0.24, 0.8, M.bukle, [x, 0.31, 0.08], { r: 0.09, seg: 5 })
-        B(k, 1.28, 0.46, 0.24, M.bukle, [x, 0.6, -0.36], { r: 0.1, seg: 5, don: [-0.12, 0, 0] })
+        kutuKoy(k, 1.3, 0.24, 0.8, MALZEME.bukle, [x, 0.31, 0.08], { r: 0.09, seg: 5 })
+        kutuKoy(k, 1.28, 0.46, 0.24, MALZEME.bukle, [x, 0.6, -0.36], { r: 0.1, seg: 5, don: [-0.12, 0, 0] })
       }
-      for (const x of [-1.42, 1.42]) B(k, 0.24, 0.42, 0.98, M.bukle, [x, 0.39, 0], { r: 0.1, seg: 5 })
+      for (const x of [-1.42, 1.42]) kutuKoy(k, 0.24, 0.42, 0.98, MALZEME.bukle, [x, 0.39, 0], { r: 0.1, seg: 5 })
       const ms = new THREE.Shape()
       ms.absellipse(0, 0, 0.62, 1.2, 0, 2 * P)
-      X(u, ms, 0.035, M.ceviz, [-5.75, 0.76, -2.2], { don: [-P / 2, 0, 0], pah: 0.008, cs: 48 })
+      kalipKoy(u, ms, 0.035, MALZEME.ceviz, [-5.75, 0.76, -2.2], { don: [-P / 2, 0, 0], pah: 0.008, cs: 48 })
       for (const z of [-2.75, -1.65]) {
-        S(u, 0.05, 0.05, 0.7, M.pirinc, [-5.75, 0.39, z])
-        S(u, 0.26, 0.28, 0.03, M.pirinc, [-5.75, 0.015, z], { seg: 40 })
+        silindirKoy(u, 0.05, 0.05, 0.7, MALZEME.pirinc, [-5.75, 0.39, z])
+        silindirKoy(u, 0.26, 0.28, 0.03, MALZEME.pirinc, [-5.75, 0.015, z], { seg: 40 })
       }
       return [
         model(u, 'modern_coffee_table_02', [-9.95, 0, -2.2]),
@@ -464,8 +498,10 @@ export class Daire {
           [-4.85, -2.8, SOL],
           [-4.85, -1.6, SOL]
         ].map(([x, z, d]) => model(u, 'dining_chair_02', [x, 0, z], d)),
-        B(u, 0.5, 0.005, 1.62, M.keten, [-5.75, 0.8055, -2.2], { golge: false }),
-        ...[-0.19, 0.19].map(x => B(u, 0.018, 0.006, 1.62, M.lacivert, [-5.75 + x, 0.8055, -2.2], { golge: false })),
+        kutuKoy(u, 0.5, 0.005, 1.62, MALZEME.keten, [-5.75, 0.8055, -2.2], { golge: false }),
+        ...[-0.19, 0.19].map(x =>
+          kutuKoy(u, 0.018, 0.006, 1.62, MALZEME.lacivert, [-5.75 + x, 0.8055, -2.2], { golge: false })
+        ),
         model(u, 'tea_set_01', [-5.75, 0.808, -2.2], SAG, 0.9),
         model(u, 'modern_ceiling_lamp_01', [-5.75, 2.05, -2.2]),
         model(u, 'potted_plant_01', [-4.75, 0, 0.3], 1, 1.2),
@@ -477,25 +513,25 @@ export class Daire {
     mutfak: u => {
       const x = -0.39
       for (const [z, w] of [[-1.07, 3.88]]) {
-        B(u, 0.6, 0.78, w, M.ceviz, [x, 0.48, z])
-        B(u, 0.54, 0.1, w, M.siyah, [x + 0.02, 0.05, z])
+        kutuKoy(u, 0.6, 0.78, w, MALZEME.ceviz, [x, 0.48, z])
+        kutuKoy(u, 0.54, 0.1, w, MALZEME.siyah, [x + 0.02, 0.05, z])
       }
-      B(u, 0.66, 0.03, 4.5, M.mermer, [x, 0.9, -1.37], { r: 0.006 })
-      B(u, 0.02, 0.64, 4.5, M.lacivertMermer, [-0.09, 1.235, -1.37])
+      kutuKoy(u, 0.66, 0.03, 4.5, MALZEME.mermer, [x, 0.9, -1.37], { r: 0.006 })
+      kutuKoy(u, 0.02, 0.64, 4.5, MALZEME.lacivertMermer, [-0.09, 1.235, -1.37])
       for (let i = 0; i < 7; i++) {
-        B(u, 0.012, 0.72, 0.004, M.siyah, [-0.693, 0.5, -2.7 + i * 0.55])
-        B(u, 0.02, 0.012, 0.3, M.pirinc, [-0.705, 0.8, -2.72 + i * 0.55 + 0.27], { r: 0.005 })
+        kutuKoy(u, 0.012, 0.72, 0.004, MALZEME.siyah, [-0.693, 0.5, -2.7 + i * 0.55])
+        kutuKoy(u, 0.02, 0.012, 0.3, MALZEME.pirinc, [-0.705, 0.8, -2.72 + i * 0.55 + 0.27], { r: 0.005 })
       }
-      B(u, 0.34, 0.7, 1.1, M.ceviz, [-0.25, 1.9, 0.28], { r: 0.004 })
-      B(u, 0.3, 0.03, 1.06, isikli('#ffe2b8', 1.1), [-0.26, 1.535, 0.28], { golge: false })
-      B(u, 0.96, 0.86, 2.1, M.lacivertMermer, [-2, 0.45, -1.75])
-      B(u, 1.12, 0.05, 2.3, M.mermer, [-2, 0.915, -1.75], { r: 0.012 })
-      B(u, 0.012, 0.03, 2.1, M.pirinc, [-2.486, 0.85, -1.75])
+      kutuKoy(u, 0.34, 0.7, 1.1, MALZEME.ceviz, [-0.25, 1.9, 0.28], { r: 0.004 })
+      kutuKoy(u, 0.3, 0.03, 1.06, isikliMalzeme('#ffe2b8', 1.1), [-0.26, 1.535, 0.28], { golge: false })
+      kutuKoy(u, 0.96, 0.86, 2.1, MALZEME.lacivertMermer, [-2, 0.45, -1.75])
+      kutuKoy(u, 1.12, 0.05, 2.3, MALZEME.mermer, [-2, 0.915, -1.75], { r: 0.012 })
+      kutuKoy(u, 0.012, 0.03, 2.1, MALZEME.pirinc, [-2.486, 0.85, -1.75])
       return [
         ...[-2.45, -1.75, -1.05].map(z => model(u, 'bar_chair_round_01', [-2.78, 0, z], SAG)),
         model(u, 'croissant', [-1.8, 0.96, -1.2], 1),
         model(u, 'croissant', [-1.92, 0.96, -1.06], 2.4),
-        B(u, 0.36, 0.015, 0.22, M.ceviz, [-1.86, 0.948, -1.13], { r: 0.006 }),
+        kutuKoy(u, 0.36, 0.015, 0.22, MALZEME.ceviz, [-1.86, 0.948, -1.13], { r: 0.006 }),
         model(u, 'potted_plant_04', [-0.3, 0.92, 0.78]),
         model(u, 'ceramic_vase_03', [-0.28, 0.92, -1.85], 0, 0.8),
         model(u, 'brass_vase_01', [-3.6, 0, -5.05], 0, 1)
@@ -503,8 +539,8 @@ export class Daire {
     },
     yatak: u => {
       hali(u, 2.6, -4.6, 3.8, 3.4, 'kemer')
-      B(u, 0.04, 2.9, 3.6, M.ceviz, [0.1, 1.5, -4.6])
-      for (let i = 0; i < 13; i++) B(u, 0.025, 2.9, 0.05, M.ceviz, [0.13, 1.5, -6.3 + i * 0.283])
+      kutuKoy(u, 0.04, 2.9, 3.6, MALZEME.ceviz, [0.1, 1.5, -4.6])
+      for (let i = 0; i < 13; i++) kutuKoy(u, 0.025, 2.9, 0.05, MALZEME.ceviz, [0.13, 1.5, -6.3 + i * 0.283])
       tablo(u, [1.25, 1.75, 0.9], P, 1.2, 0.8, kemerResim('#dccbb0', ['#a9713d', '#f0e4cd', '#1f3a5f', '#c99a64']))
       return [
         model(u, 'ClassicNightstand_01', [0.36, 0, -6], SAG),
@@ -521,9 +557,12 @@ export class Daire {
       ]
     },
     banyo1: u => {
-      B(u, 3.2, 0.42, 0.5, M.mermer, [10, 0.21, -7.55], { r: 0.01 })
+      kutuKoy(u, 3.2, 0.42, 0.5, MALZEME.mermer, [10, 0.21, -7.55], { r: 0.01 })
       for (let i = 0; i < 3; i++)
-        B(u, 0.42, 0.06, 0.28, i % 2 ? M.havlu : M.keten, [9.3, 0.46 + i * 0.062, -7.55], { r: 0.028, seg: 4 })
+        kutuKoy(u, 0.42, 0.06, 0.28, i % 2 ? MALZEME.havlu : MALZEME.keten, [9.3, 0.46 + i * 0.062, -7.55], {
+          r: 0.028,
+          seg: 4
+        })
       hali(u, 10, -2.75, 1.4, 0.7, 'paspas')
       return [
         model(u, 'potted_plant_02', [11.3, 0, -6.6], 0, 1.1),
@@ -534,33 +573,48 @@ export class Daire {
     },
     cocuk: u => {
       hali(u, 4.6, 5.9, 3, 3, 'gece', 1)
-      const b = G(u, [1.15, 0, 6.95])
-      B(b, 2.05, 0.2, 1.02, M.beyaz, [0, 0.22, 0], { r: 0.03 })
-      B(b, 1.95, 0.2, 0.94, M.beyazMat, [0, 0.4, 0], { r: 0.08, seg: 4 })
-      B(b, 1.35, 0.1, 1, M.kadife, [0.28, 0.48, 0], { r: 0.045, seg: 4 })
-      B(b, 0.34, 0.14, 0.6, M.keten, [-0.75, 0.55, 0], { r: 0.065, seg: 5 })
-      for (const z of [-0.5, 0.5]) for (const x of [-1, 1]) B(b, 0.05, 1.75, 0.05, M.ceviz, [x, 0.875, z])
+      const b = grupKoy(u, [1.15, 0, 6.95])
+      kutuKoy(b, 2.05, 0.2, 1.02, MALZEME.beyaz, [0, 0.22, 0], { r: 0.03 })
+      kutuKoy(b, 1.95, 0.2, 0.94, MALZEME.beyazMat, [0, 0.4, 0], { r: 0.08, seg: 4 })
+      kutuKoy(b, 1.35, 0.1, 1, MALZEME.kadife, [0.28, 0.48, 0], { r: 0.045, seg: 4 })
+      kutuKoy(b, 0.34, 0.14, 0.6, MALZEME.keten, [-0.75, 0.55, 0], { r: 0.065, seg: 5 })
+      for (const z of [-0.5, 0.5]) for (const x of [-1, 1]) kutuKoy(b, 0.05, 1.75, 0.05, MALZEME.ceviz, [x, 0.875, z])
       for (const x of [-1, 1]) {
-        for (const s of [-1, 1]) B(b, 0.05, 0.72, 0.05, M.ceviz, [x, 1.98, s * 0.25], { don: [s * -0.78, 0, 0] })
+        for (const s of [-1, 1])
+          kutuKoy(b, 0.05, 0.72, 0.05, MALZEME.ceviz, [x, 1.98, s * 0.25], { don: [s * -0.78, 0, 0] })
       }
-      B(b, 2.05, 0.05, 0.05, M.ceviz, [0, 2.23, 0])
-      for (const z of [-0.5, 0.5]) B(b, 2, 0.05, 0.05, M.ceviz, [0, 1.75, z])
+      kutuKoy(b, 2.05, 0.05, 0.05, MALZEME.ceviz, [0, 2.23, 0])
+      for (const z of [-0.5, 0.5]) kutuKoy(b, 2, 0.05, 0.05, MALZEME.ceviz, [0, 1.75, z])
       for (let i = 0; i < 9; i++)
-        K(b, 0.022, isikli('#ffd9a0', 1.6), [-0.9 + i * 0.225, 1.71 - Math.sin((i / 8) * P) * 0.09, -0.5], {
-          golge: false,
-          seg: 8,
-          seg2: 6
-        })
+        kureKoy(
+          b,
+          0.022,
+          isikliMalzeme('#ffd9a0', 1.6),
+          [-0.9 + i * 0.225, 1.71 - Math.sin((i / 8) * P) * 0.09, -0.5],
+          {
+            golge: false,
+            seg: 8,
+            seg2: 6
+          }
+        )
       for (let i = 0; i < 3; i++)
-        B(u, 0.02, 0.32, 0.5, [M.karamel, M.beyaz, M.lacivert][i], [7.9, 1.45, 6.2 + i * 0.56], { r: 0.01 })
-      B(u, 0.3, 0.9, 1.5, M.beyaz, [7.74, 0.45, 7.05], { r: 0.015 })
+        kutuKoy(
+          u,
+          0.02,
+          0.32,
+          0.5,
+          [MALZEME.karamel, MALZEME.beyaz, MALZEME.lacivert][i],
+          [7.9, 1.45, 6.2 + i * 0.56],
+          { r: 0.01 }
+        )
+      kutuKoy(u, 0.3, 0.9, 1.5, MALZEME.beyaz, [7.74, 0.45, 7.05], { r: 0.015 })
       for (let i = 0; i < 12; i++)
-        B(
+        kutuKoy(
           u,
           0.16,
           0.2 + (i % 4) * 0.03,
           0.03 + (i % 3) * 0.01,
-          [M.karamel, M.lacivert, M.kan, M.yaprak, M.beyazMat][i % 5],
+          [MALZEME.karamel, MALZEME.lacivert, MALZEME.kan, MALZEME.yaprak, MALZEME.beyazMat][i % 5],
           [7.74, 1.01, 6.45 + i * 0.05]
         )
       tablo(u, [0.1, 1.75, 7], SAG, 0.6, 0.6, kemerResim('#f1e7d5', ['#b5472f', '#e2c08e', '#6f9a86', '#1f3a5f']))
@@ -572,17 +626,20 @@ export class Daire {
     },
     calisma: u => {
       hali(u, -8.7, 5.6, 3.6, 2.6, 'kemer')
-      B(u, 0.5, 0.69, 0.62, M.ceviz, [-4.4, 0.345, 7.4], { r: 0.008 })
-      const c = G(u, [-5.55, 0, 5.6], SAG)
-      S(c, 0.03, 0.03, 0.4, M.krom, [0, 0.25, 0])
+      kutuKoy(u, 0.5, 0.69, 0.62, MALZEME.ceviz, [-4.4, 0.345, 7.4], { r: 0.008 })
+      const c = grupKoy(u, [-5.55, 0, 5.6], SAG)
+      silindirKoy(c, 0.03, 0.03, 0.4, MALZEME.krom, [0, 0.25, 0])
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * 2 * P
-        B(c, 0.3, 0.025, 0.04, M.krom, [Math.cos(a) * 0.15, 0.06, Math.sin(a) * 0.15], { don: [0, -a, 0], r: 0.01 })
-        K(c, 0.028, M.siyah, [Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3], { seg: 10, seg2: 8 })
+        kutuKoy(c, 0.3, 0.025, 0.04, MALZEME.krom, [Math.cos(a) * 0.15, 0.06, Math.sin(a) * 0.15], {
+          don: [0, -a, 0],
+          r: 0.01
+        })
+        kureKoy(c, 0.028, MALZEME.siyah, [Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3], { seg: 10, seg2: 8 })
       }
-      B(c, 0.5, 0.09, 0.5, M.deri, [0, 0.48, 0], { r: 0.04, seg: 4 })
-      B(c, 0.48, 0.62, 0.08, M.deri, [0, 0.86, -0.25], { r: 0.036, seg: 4, don: [-0.12, 0, 0] })
-      for (const x of [-0.27, 0.27]) B(c, 0.05, 0.03, 0.34, M.ceviz, [x, 0.68, -0.02], { r: 0.012 })
+      kutuKoy(c, 0.5, 0.09, 0.5, MALZEME.deri, [0, 0.48, 0], { r: 0.04, seg: 4 })
+      kutuKoy(c, 0.48, 0.62, 0.08, MALZEME.deri, [0, 0.86, -0.25], { r: 0.036, seg: 4, don: [-0.12, 0, 0] })
+      for (const x of [-0.27, 0.27]) kutuKoy(c, 0.05, 0.03, 0.34, MALZEME.ceviz, [x, 0.68, -0.02], { r: 0.012 })
       tablo(u, [-10.2, 1.65, 3.1], 0, 0.8, 1, kemerResim('#1a2c47', ['#c2965a', '#e9dcc3', '#7a3b1e', '#d9b98a']))
       tablo(u, [-9.1, 1.65, 3.1], 0, 0.8, 1, kemerResim('#e9dcc3', ['#1a2c47', '#a9713d', '#f3ead9', '#47618a']))
       return [
@@ -594,9 +651,12 @@ export class Daire {
       ]
     },
     banyo2: u => {
-      B(u, 0.62, 0.04, 1.36, M.mermerMat, [-0.37, 0.88, 4.085], { r: 0.008 })
+      kutuKoy(u, 0.62, 0.04, 1.36, MALZEME.mermerMat, [-0.37, 0.88, 4.085], { r: 0.008 })
       for (let i = 0; i < 4; i++)
-        B(u, 0.28, 0.055, 0.38, i % 2 ? M.havlu : M.kadife, [-0.35, 0.93 + i * 0.057, 3.8], { r: 0.026, seg: 4 })
+        kutuKoy(u, 0.28, 0.055, 0.38, i % 2 ? MALZEME.havlu : MALZEME.kadife, [-0.35, 0.93 + i * 0.057, 3.8], {
+          r: 0.026,
+          seg: 4
+        })
       hali(u, -2, 6.4, 1.2, 0.6, 'paspas')
       return [
         model(u, 'potted_plant_04', [-0.35, 0.9, 4.5], 0, 1.2),
@@ -617,11 +677,11 @@ export class Daire {
     },
     koridor: u => {
       hali(u, -1.2, 2, 11, 1.05, 'kosu')
-      B(u, 1.2, 0.04, 0.32, M.mermerMat, [-9, 0.82, 2.72], { r: 0.01 })
-      for (const x of [-9.5, -8.5]) B(u, 0.04, 0.8, 0.26, M.pirinc, [x, 0.4, 2.74])
+      kutuKoy(u, 1.2, 0.04, 0.32, MALZEME.mermerMat, [-9, 0.82, 2.72], { r: 0.01 })
+      for (const x of [-9.5, -8.5]) kutuKoy(u, 0.04, 0.8, 0.26, MALZEME.pirinc, [x, 0.4, 2.74])
       tablo(u, [-0.95, 1.65, 1.1], 0, 0.7, 0.9, kemerResim('#efe3cd', ['#8a5a3a', '#1a2c47', '#e2c08e', '#f7efe0']))
       return [
-        S(u, 0.17, 0.2, 0.95, M.traverten, [-11.4, 0.475, 2], { seg: 40 }),
+        silindirKoy(u, 0.17, 0.2, 0.95, MALZEME.traverten, [-11.4, 0.475, 2], { seg: 40 }),
         model(u, 'horse_head', [-11.4, 0.95, 2], SAG, 1.2),
         model(u, 'ornate_mirror_01', [-9, 1.15, 2.9], P, 1.25),
         model(u, 'brass_vase_03', [-9.4, 0.84, 2.72], 0, 1.4),
@@ -632,11 +692,11 @@ export class Daire {
     }
   }
   async odaKur(o) {
-    const u = G(this.kok)
+    const u = grupKoy(this.kok)
     u.userData.oda = o
     for (const c of ESYALAR.filter(c => c.oda === o)) {
       const y = YAPI[c.yapi](c),
-        g = G(u, c.yer, c.don)
+        g = grupKoy(u, c.yer, c.don)
       g.add(y.g)
       this.cihaz[c.id] = { c, g, ...y }
       if (y.askilar)
@@ -760,49 +820,49 @@ export class Daire {
       c.fillText('27', w / 2, h / 2 + 3)
     })
     const katM = new THREE.MeshBasicMaterial({ map: kat })
-    this.kabinIsik ??= isikli('#ffe0b2', 1.2)
+    this.kabinIsik ??= isikliMalzeme('#ffe0b2', 1.2)
     for (const z of [1.3, 3.4]) {
-      const g = G(u, [11, 0, z])
+      const g = grupKoy(u, [11, 0, z])
       for (const [w, h, d, x, y, zz] of [
         [1.8, 2.96, 0.1, 0, 1.48, -0.95],
         [1.8, 2.96, 0.1, 0, 1.48, 0.95],
         [0.1, 2.96, 2, 0.85, 1.48, 0]
       ])
-        B(g, w, h, d, M.mat, [x, y, zz]) // kuyu duvarları
-      B(g, 1.6, 0.03, 1.74, M.lacivertMermer, [0, 0.02, 0])
-      B(g, 0.02, 2.1, 1.5, M.krom, [0.78, 1.2, 0])
+        kutuKoy(g, w, h, d, MALZEME.mat, [x, y, zz]) // kuyu duvarları
+      kutuKoy(g, 1.6, 0.03, 1.74, MALZEME.lacivertMermer, [0, 0.02, 0])
+      kutuKoy(g, 0.02, 2.1, 1.5, MALZEME.krom, [0.78, 1.2, 0])
       for (const s of [-1, 1]) {
-        B(g, 1.5, 2.3, 0.02, M.ceviz, [0, 1.2, s * 0.86])
-        B(g, 1.4, 0.03, 0.04, M.pirinc, [0, 0.95, s * 0.83], { r: 0.012 })
-        B(g, 1.3, 0.02, 0.05, this.kabinIsik, [0, 0.05, s * 0.8], { golge: false })
-        B(g, 0.14, 2.5, 0.07, M.pirincKoyu, [-0.88, 1.25, s * 0.92], { r: 0.008 })
+        kutuKoy(g, 1.5, 2.3, 0.02, MALZEME.ceviz, [0, 1.2, s * 0.86])
+        kutuKoy(g, 1.4, 0.03, 0.04, MALZEME.pirinc, [0, 0.95, s * 0.83], { r: 0.012 })
+        kutuKoy(g, 1.3, 0.02, 0.05, this.kabinIsik, [0, 0.05, s * 0.8], { golge: false })
+        kutuKoy(g, 0.14, 2.5, 0.07, MALZEME.pirincKoyu, [-0.88, 1.25, s * 0.92], { r: 0.008 })
       }
-      B(g, 0.05, 2.34, 1.78, M.pirincKoyu, [-0.8, 1.17, 0])
-      D2(g, 1.78, 2.34, kapiM, [-0.828, 1.17, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kapı
-      B(g, 0.14, 0.16, 1.91, M.pirincKoyu, [-0.88, 2.42, 0], { r: 0.008 })
-      D2(g, 0.27, 0.118, katM, [-0.952, 2.42, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kat göstergesi
+      kutuKoy(g, 0.05, 2.34, 1.78, MALZEME.pirincKoyu, [-0.8, 1.17, 0])
+      duzlemKoy(g, 1.78, 2.34, kapiM, [-0.828, 1.17, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kapı
+      kutuKoy(g, 0.14, 0.16, 1.91, MALZEME.pirincKoyu, [-0.88, 2.42, 0], { r: 0.008 })
+      duzlemKoy(g, 0.27, 0.118, katM, [-0.952, 2.42, 0], { don: [0, -Math.PI / 2, 0], uv: 1 }) // kat göstergesi
     }
     // Mermer kaplama: kapıların üstü, arası ve iki yanı
-    B(u, 0.1, 0.46, 4.18, M.lacivertMermer, [X0, 2.73, 2.34])
+    kutuKoy(u, 0.1, 0.46, 4.18, MALZEME.lacivertMermer, [X0, 2.73, 2.34])
     for (const [z, en] of [
       [0.3, 0.1],
       [2.35, 0.2],
       [4.39, 0.08]
     ])
-      B(u, 0.1, 2.5, en, M.lacivertMermer, [X0, 1.25, z])
-    B(u, 1.86, 2.96, 0.05, M.siva, [11.07, 1.48, 0.27])
+      kutuKoy(u, 0.1, 2.5, en, MALZEME.lacivertMermer, [X0, 1.25, z])
+    kutuKoy(u, 1.86, 2.96, 0.05, MALZEME.siva, [11.07, 1.48, 0.27])
     // Çağrı düğmesi
-    B(u, 0.012, 0.2, 0.09, M.pirincKoyu, [X0 - 0.056, 1.12, 2.35], { r: 0.005 })
+    kutuKoy(u, 0.012, 0.2, 0.09, MALZEME.pirincKoyu, [X0 - 0.056, 1.12, 2.35], { r: 0.005 })
     for (const y of [1.155, 1.085])
-      S(u, 0.016, 0.016, 0.01, isikli('#ffd9a0', y > 1.1 ? 1.6 : 0.3), [X0 - 0.064, y, 2.35], {
+      silindirKoy(u, 0.016, 0.016, 0.01, isikliMalzeme('#ffd9a0', y > 1.1 ? 1.6 : 0.3), [X0 - 0.064, y, 2.35], {
         don: [0, 0, Math.PI / 2],
         seg: 20,
         golge: false
       })
     // Tavandaki gömme ışıklar
     for (const z of [1.3, 3.4]) {
-      S(u, 0.085, 0.085, 0.012, M.pirincKoyu, [9.05, 2.952, z], { seg: 28, golge: false })
-      S(u, 0.065, 0.065, 0.014, isikli('#fff0d6', 2), [9.05, 2.95, z], { seg: 28, golge: false })
+      silindirKoy(u, 0.085, 0.085, 0.012, MALZEME.pirincKoyu, [9.05, 2.952, z], { seg: 28, golge: false })
+      silindirKoy(u, 0.065, 0.065, 0.014, isikliMalzeme('#fff0d6', 2), [9.05, 2.95, z], { seg: 28, golge: false })
     }
   }
   kur(ilerle) {

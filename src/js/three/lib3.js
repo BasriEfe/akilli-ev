@@ -1,4 +1,17 @@
 // Ortak 3D kütüphanesi: malzemeler, geometri yardımcıları, model yükleyici
+//
+// Parça ekleyen işlevler hep aynı sırayı izler: (nereye, ölçüler, malzeme, konum, ek ayarlar). Ölçüler metredir.
+//   kutuKoy      en, yükseklik, derinlik
+//   silindirKoy  üst yarıçap, alt yarıçap, boy
+//   kureKoy      yarıçap
+//   halkaKoy     yarıçap, kalınlık
+//   tornaKoy     bir çizgiyi ekseni çevresinde döndürür: vazo, bardak, sütun
+//   kalipKoy     düz bir şekle kalınlık verir: kemer, ay, yıldız
+//   duzlemKoy    ince düz yüzey: ekran, etiket
+//   boruKoy      noktalardan geçen boru
+//   parcaKoy     hazır bir geometriyi ekler, yukarıdakilerin hepsi bunu kullanır
+//   grupKoy      birlikte duran parçalar, hareketliGrup ise sonradan oynayacak parçalar içindir
+// Ek ayarlar: seg yuvarlaklık, r köşe yarıçapı, don dönüş, golge gölge düşürür mü, dyn sonradan hareket eder mi
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
@@ -253,10 +266,10 @@ const tarif = {
   bayrak4: () => duz('#c1914f', 0.9, 0, { side: 2 })
 }
 const bellek = {}
-export const M = new Proxy({}, { get: (_, k) => (bellek[k] ??= Object.assign(tarif[k](), { name: k })) })
-export const isikli = (renk = '#ffe2b8', g = 1) =>
+export const MALZEME = new Proxy({}, { get: (_, k) => (bellek[k] ??= Object.assign(tarif[k](), { name: k })) })
+export const isikliMalzeme = (renk = '#ffe2b8', g = 1) =>
   new THREE.MeshStandardMaterial({ color: '#191512', emissive: renk, emissiveIntensity: g, roughness: 0.4 })
-export const ozel = duz
+export const ozelMalzeme = duz
 
 // --- Geometri yardımcıları ---
 // Doku ölçeğini metreye bağlar: yüzey yönüne göre kutu izdüşümü
@@ -278,7 +291,7 @@ function metreUV(g, ts, o) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   return g
 }
-export function mk(ust, geo, mat, yer = [0, 0, 0], o = {}) {
+export function parcaKoy(ust, geo, mat, yer = [0, 0, 0], o = {}) {
   const m = new THREE.Mesh(geo, mat)
   m.position.set(...yer)
   if (o.don) m.rotation.set(...o.don)
@@ -290,8 +303,8 @@ export function mk(ust, geo, mat, yer = [0, 0, 0], o = {}) {
   ust.add(m)
   return m
 }
-export const B = (u, w, h, d, mat, yer, o = {}) =>
-  mk(
+export const kutuKoy = (u, w, h, d, mat, yer, o = {}) =>
+  parcaKoy(
     u,
     o.r
       ? new RoundedBoxGeometry(w, h, d, o.seg || 2, Math.min(o.r, w / 2.01, h / 2.01, d / 2.01))
@@ -347,9 +360,9 @@ export function kirlent(ust, en, boy, kalin, mat, yer = [0, 0, 0], o = {}) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(konum, 3))
   g.setIndex(sira)
   g.computeVertexNormals()
-  const m = mk(ust, g, mat, yer, { golge: true, ...o }),
+  const m = parcaKoy(ust, g, mat, yer, { golge: true, ...o }),
     d = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kenar, true, 'catmullrom', 0.2), 120, 0.0055, 6, true)
-  mk(m, d, o.dikis || mat, [0, 0, 0], { golge: false })
+  parcaKoy(m, d, o.dikis || mat, [0, 0, 0], { golge: false })
   return m
 }
 // Yatağa serilen kumaş: üstte hafif kırışır, iki yandan pile yaparak sarkar
@@ -381,24 +394,24 @@ export function serili(ust, { en, y, z0, z1, sark = 0.22, mat, kir = 0.007 }) {
     p.setXYZ(i, x, h, z)
   }
   g.computeVertexNormals()
-  const m = mk(ust, g, mat, [0, 0, 0], { golge: true })
+  const m = parcaKoy(ust, g, mat, [0, 0, 0], { golge: true })
   m.material.side = 2
   return m
 }
-export const S = (u, r1, r2, h, mat, yer, o = {}) =>
-  mk(u, new THREE.CylinderGeometry(r1, r2, h, o.seg || 28, 1, !!o.acik), mat, yer, o)
-export const K = (u, r, mat, yer, o = {}) =>
-  mk(
+export const silindirKoy = (u, r1, r2, h, mat, yer, o = {}) =>
+  parcaKoy(u, new THREE.CylinderGeometry(r1, r2, h, o.seg || 28, 1, !!o.acik), mat, yer, o)
+export const kureKoy = (u, r, mat, yer, o = {}) =>
+  parcaKoy(
     u,
     new THREE.SphereGeometry(r, o.seg || 20, o.seg2 || 14, 0, Math.PI * 2, 0, o.yari ? Math.PI / 2 : Math.PI),
     mat,
     yer,
     o
   )
-export const H = (u, r, t, mat, yer, o = {}) =>
-  mk(u, new THREE.TorusGeometry(r, t, o.s2 || 10, o.seg || 40, o.yay || Math.PI * 2), mat, yer, o)
-export const L = (u, nok, mat, yer, o = {}) =>
-  mk(
+export const halkaKoy = (u, r, t, mat, yer, o = {}) =>
+  parcaKoy(u, new THREE.TorusGeometry(r, t, o.s2 || 10, o.seg || 40, o.yay || Math.PI * 2), mat, yer, o)
+export const tornaKoy = (u, nok, mat, yer, o = {}) =>
+  parcaKoy(
     u,
     new THREE.LatheGeometry(
       nok.map(p => new THREE.Vector2(...p)),
@@ -408,8 +421,8 @@ export const L = (u, nok, mat, yer, o = {}) =>
     yer,
     o
   )
-export const X = (u, sekil, kal, mat, yer, o = {}) =>
-  mk(
+export const kalipKoy = (u, sekil, kal, mat, yer, o = {}) =>
+  parcaKoy(
     u,
     new THREE.ExtrudeGeometry(sekil, {
       depth: kal,
@@ -423,10 +436,10 @@ export const X = (u, sekil, kal, mat, yer, o = {}) =>
     yer,
     o
   )
-export const D2 = (u, w, h, mat, yer, o = {}) =>
-  mk(u, new THREE.PlaneGeometry(w, h, o.sx || 1, o.sy || 1), mat, yer, { golge: false, ...o })
-export const Boru = (u, nok, r, mat, o = {}) =>
-  mk(
+export const duzlemKoy = (u, w, h, mat, yer, o = {}) =>
+  parcaKoy(u, new THREE.PlaneGeometry(w, h, o.sx || 1, o.sy || 1), mat, yer, { golge: false, ...o })
+export const boruKoy = (u, nok, r, mat, o = {}) =>
+  parcaKoy(
     u,
     new THREE.TubeGeometry(
       new THREE.CatmullRomCurve3(
@@ -442,7 +455,7 @@ export const Boru = (u, nok, r, mat, o = {}) =>
     [0, 0, 0],
     o
   )
-export const G = (ust, yer, don) => {
+export const grupKoy = (ust, yer, don) => {
   const g = new THREE.Group()
   if (yer) g.position.set(...yer)
   if (don) g.rotation.y = don
@@ -450,8 +463,8 @@ export const G = (ust, yer, don) => {
   return g
 }
 // Hareketli parça grubu: birleştirmeye girmez
-export const DG = (ust, yer, don) => {
-  const g = G(ust, yer, don)
+export const hareketliGrup = (ust, yer, don) => {
+  const g = grupKoy(ust, yer, don)
   g.userData.dyn = true
   return g
 }
@@ -556,7 +569,7 @@ export async function model(ust, ad, yer = [0, 0, 0], don = 0, olcek = 1, sec) {
       if (!sec(n, i)) n.removeFromParent()
     })
   }
-  const g = G(ust, yer, don)
+  const g = grupKoy(ust, yer, don)
   g.scale.setScalar(olcek)
   g.add(k)
   return g
