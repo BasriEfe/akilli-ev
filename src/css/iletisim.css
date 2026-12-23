@@ -258,6 +258,7 @@
     display: grid;
     align-items: center;
     min-height: max(100svh, 820px);
+    padding-bottom: 1.5rem; /* form 1440×900 ekrana tam sığar */
     background: var(--kara);
   }
   .i-ic {
