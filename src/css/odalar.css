@@ -6,7 +6,7 @@
 .o-ust-ic > * { min-width: 0 }
 .o-metin .buyuk { margin-top: 1rem; min-height: 3em; font-variant-numeric: tabular-nums }
 .o-ara { display: grid; gap: .6rem; margin-top: 1.4rem }
-.ara, .o-tur select { height: 54px; border-radius: 99px; background: var(--kart); box-shadow: inset 0 0 0 1.5px var(--cizgi); transition: box-shadow .25s }
+.ara, .o-tur select { height: 54px; border-radius: var(--r-tam); background: var(--kart); box-shadow: inset 0 0 0 1.5px var(--cizgi); transition: box-shadow .25s }
 .ara { display: flex; align-items: center; gap: .7rem; padding: 0 1.2rem }
 .ara input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none }
 .ara input::placeholder { color: var(--soluk); opacity: 1 }
@@ -18,10 +18,10 @@
 }
 .o-plan { --yr: var(--r) }
 .o-plan .plan { box-shadow: var(--golge) }
-.o-plan .plan-ipucu { margin-top: .7rem; font-size: 1rem }
+.o-plan .plan-ipucu { margin-top: .7rem; font-size: var(--yazi-govde) }
 /* Arama yapılırken plan yer kaplamaz, sonuçlar hemen altta görünür */
 .ariyor .o-plan, .ariyor .o-serit { display: none }
-@media (min-width: 600px) { .o-ara { grid-template-columns: minmax(0, 1fr) 13rem } .o-plan .p-oda span { font-size: .95rem } .o-plan .p-oda small { font-size: .9rem } }
+@media (min-width: 600px) { .o-ara { grid-template-columns: minmax(0, 1fr) 13rem } .o-plan .p-oda span { font-size: var(--yazi-kucuk) } .o-plan .p-oda small { font-size: var(--yazi-kucuk) } }
 @media (min-width: 1000px) {
   .o-ust-ic { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--oluk); align-items: center; min-height: min(46rem, calc(100svh - 14rem)) }
   .o-metin { grid-column: 1 / span 5; padding-right: 1.5vw }
@@ -56,7 +56,7 @@
 .oda-gorsel.karanlik img { filter: brightness(.56) saturate(.72) }
 [data-tema='gece'] .oda-gorsel.karanlik img { filter: brightness(.3) saturate(.6) hue-rotate(-8deg) }
 .oda-isik {
-  position: absolute; left: 50%; bottom: 1rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: 0 1.2rem 0 .95rem; border-radius: 99px; white-space: nowrap;
+  position: absolute; left: 50%; bottom: 1rem; translate: -50% 0; display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: 0 1.2rem 0 .95rem; border-radius: var(--r-tam); white-space: nowrap;
   color: #fff; font-weight: 560; background: #0b1422a6; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff33; transition: background-color .4s, color .4s, transform .3s var(--yay);
 }
 .oda-isik[aria-pressed='true'] { background: #e2c08e; color: #0e1a2b; box-shadow: 0 0 34px #ffcf8f8c }
@@ -80,7 +80,7 @@
 .cihaz h3 { font: 560 1.02rem/1.25 var(--govde); letter-spacing: 0 }
 .cihaz h3 a { text-decoration: none }
 .cihaz h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r) }
-.cihaz p { color: var(--soluk); font-size: .95rem; line-height: 1.3; margin-top: .15rem }
+.cihaz p { color: var(--soluk); font-size: var(--yazi-kucuk); line-height: 1.3; margin-top: .15rem }
 .cihaz .anahtar { position: relative; z-index: 1 }
 @media (hover: hover) {
   .cihaz:hover { transform: translateY(-4px); box-shadow: var(--golge) }
