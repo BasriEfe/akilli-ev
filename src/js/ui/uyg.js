@@ -282,8 +282,8 @@ dinle(() => {
     hap.append(
       T(
         fark > 0
-          ? [`Anlık güç ${sayi(fark)} W arttı`, `Power up by ${sayi(fark)} W`]
-          : [`Anlık güç ${sayi(-fark)} W azaldı`, `Power down by ${sayi(-fark)} W`]
+          ? [`Anlık güç ${sayi(fark)}\u00a0W arttı`, `Power up by ${sayi(fark)}\u00a0W`]
+          : [`Anlık güç ${sayi(-fark)}\u00a0W azaldı`, `Power down by ${sayi(-fark)}\u00a0W`]
       )
     )
     hap.classList.add('gor')

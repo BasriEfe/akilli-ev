@@ -69,8 +69,8 @@ function canli() {
   const n = acikIsik().length,
     c = acikCihazlar().length
   $('#o-cumle').textContent = T([
-    `${sayi(c)} cihaz açık, ${n ? `${n} ışık yanıyor` : 'ışıklar kapalı'}. Ev ${sayi(toplamGuc())} W çekiyor.`,
-    `${adet(sayi(c), 'device')} on, ${n ? `${adet(n, 'light')} lit` : 'lights off'}. The house draws ${sayi(toplamGuc())} W.`
+    `${sayi(c)} cihaz açık, ${n ? `${n} ışık yanıyor` : 'ışıklar kapalı'}. Ev ${sayi(toplamGuc())}\u00a0W çekiyor.`,
+    `${adet(sayi(c), 'device')} on, ${n ? `${adet(n, 'light')} lit` : 'lights off'}. The house draws ${sayi(toplamGuc())}\u00a0W.`
   ])
   document.querySelectorAll('[data-isik-dugme]').forEach(b => {
     const s = durum[b.dataset.isikDugme],
