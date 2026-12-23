@@ -1,7 +1,7 @@
 // Takip: evde olan her şey tek yerde. Dört bölüm: Akış, Güvenlik, Enerji, Bakım.
 import { CIHAZ, CIHAZLAR, ODALAR } from '../core/devices.js'
 import { durum, odaGucu, toplamGuc, guce, ayarla, olay } from '../core/store.js'
-import { T, dil, sayi } from '../core/i18n.js'
+import { T, dil, sayi, adet } from '../core/i18n.js'
 import { gun } from '../core/enerji.js'
 import { calisanlar, sureYaz, acikSure, acikIsik, iklim, bugun, enCok, piller, filtreler, yenile, bakimSayisi, gunesSaati, saatYaz } from '../core/takip.js'
 import { gunluk, goruldu, kaydet } from '../core/gunluk.js'
@@ -131,7 +131,7 @@ const KISIM = {
         const n = bakimSayisi()
         e.querySelector('.bakim-ozet').textContent = n ? T([`${n} parçanın değişme zamanı geldi.`, `${n} parts need replacing.`]) : T(['Bütün piller ve filtreler iyi durumda.', 'All batteries and filters are fine.'])
         e.querySelector('[data-pil]').innerHTML = piller().map(p => satirYaz(p.id, T(CIHAZ[p.id].ad), odaAdi(p.id), p.yuzde, p.yuzde < 20)).join('')
-        e.querySelector('[data-filtre]').innerHTML = filtreler().map(f => satirYaz(f.id, T(f.ad), T([`${T(CIHAZ[f.id].ad)}, ${f.kalan} gün kaldı`, `${T(CIHAZ[f.id].ad)}, ${f.kalan} days left`]), Math.round(f.kalan / f.omur * 100), f.kalan < 10)).join('')
+        e.querySelector('[data-filtre]').innerHTML = filtreler().map(f => satirYaz(f.id, T(f.ad), T([`${T(CIHAZ[f.id].ad)}, ${f.kalan} gün kaldı`, `${T(CIHAZ[f.id].ad)}, ${adet(f.kalan, 'day')} left`]), Math.round(f.kalan / f.omur * 100), f.kalan < 10)).join('')
       }
       e.addEventListener('click', x => {
         const id = x.target.closest('[data-yenile]')?.dataset.yenile
@@ -154,7 +154,7 @@ export function takipEkrani(e, p = 'akis') {
     e.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.id === 't-' + q)); e.scrollTop = 0
     kisim = KISIM[q].kur(g)
   }
-  const guncelle = () => { kisim.guncelle?.(); const n = gunluk().filter(k => new Date(k.z).toDateString() === new Date().toDateString()).length; e.querySelector('[data-canli]').textContent = T([`bugün ${n} kayıt`, `${n} entries today`]) }
+  const guncelle = () => { kisim.guncelle?.(); const n = gunluk().filter(k => new Date(k.z).toDateString() === new Date().toDateString()).length; e.querySelector('[data-canli]').textContent = T([`bugün ${n} kayıt`, `${adet(n, 'entry', 'entries')} today`]) }
   param(p in KISIM ? p : 'akis'); guncelle()
   return { param, guncelle, sn: () => kisim.sn?.(), temizle: () => kisim.temizle?.() }
 }

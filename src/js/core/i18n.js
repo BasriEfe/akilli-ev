@@ -21,4 +21,6 @@ export function dilUygula(kok = document) {
   document.documentElement.lang = dil
 }
 export function dilSec(d) { dil = d; yaz('ozd-dil', d); dilUygula(); dinleyen.forEach(f => f(d)) }
+// İngilizcede sayıdan sonraki kelime tekse eksiz yazılır: adet(1, 'device') → 1 device, adet(3, 'device') → 3 devices
+export const adet = (n, tek, cok = tek + 's') => `${n} ${+n === 1 ? tek : cok}`
 export const sayi = (n, b = 0) => new Intl.NumberFormat(dil === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: b, minimumFractionDigits: b }).format(n)

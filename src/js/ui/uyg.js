@@ -4,7 +4,7 @@ import '../../css/panel.css'
 import '../../css/sayfa.css'
 import '../../css/uygulama.css'
 import '../../css/uyg.css'
-import { T, dil, dilSec, dilDegisince, depo } from '../core/i18n.js'
+import { T, dil, dilSec, dilDegisince, depo, adet } from '../core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../core/devices.js'
 import { durum, genel, genelAyarla, ayarla, dinle, birlikte, geriAl, sifirla, olay } from '../core/store.js'
 import { gunlukDinle, gorulmeyen } from '../core/gunluk.js'
@@ -116,7 +116,7 @@ function rozet() { const r = kok.querySelector('.sekmeler .rozet'), n = yol[0] =
 // --- Dokunmalar ---
 function odayiKapat(o) {
   const kayit = birlikte(() => { for (const c of CIHAZLAR) if (c.oda === o && 'on' in durum[c.id] && !['guvenlik', 'sensor'].includes(c.tur)) ayarla(c.id, { on: false }) }), n = kayit.n
-  olay(n ? [`${ODALAR[o].ad[0]}: ${n} cihaz kapandı.`, `${ODALAR[o].ad[1]}: ${n} devices off.`] : [`${ODALAR[o].ad[0]} zaten kapalı.`, `${ODALAR[o].ad[1]} is already off.`], n && { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) })
+  olay(n ? [`${ODALAR[o].ad[0]}: ${n} cihaz kapandı.`, `${ODALAR[o].ad[1]}: ${adet(n, 'device')} off.`] : [`${ODALAR[o].ad[0]} zaten kapalı.`, `${ODALAR[o].ad[1]} is already off.`], n && { ad: ['Geri al', 'Undo'], yap: () => geriAl(kayit) })
 }
 kok.addEventListener('click', e => {
   if (e.target.closest('[data-asistan]')) { e.stopPropagation(); document.querySelector('#btn-asistan')?.click(); return }

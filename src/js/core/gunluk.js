@@ -1,7 +1,7 @@
 // Evin günlüğü: olan her şey saatiyle buraya yazılır. Uygulamadaki Takip sekmesi ve cihaz geçmişi bunu okur.
 import { CIHAZ, CIHAZLAR } from './devices.js'
 import { dinle, yayinla, MODLAR, durum } from './store.js'
-import { depo } from './i18n.js'
+import { depo, adet } from './i18n.js'
 
 const ANAHTAR = 'ozd-gunluk-2', EN_COK = 160, GUN = 864e5
 const dinleyen = new Set()
@@ -77,7 +77,7 @@ function cumle(id, once, yama) {
 }
 dinle((t, id, ek) => {
   if (t === 'kayit') return sakla(id)
-  if (t === 'sahne') return kaydet('sahne', MODLAR[id].ikon, [`${MODLAR[id].ad[0]} sahnesi uygulandı, ${ek.n} cihaz değişti`, `${MODLAR[id].ad[1]} scene applied, ${ek.n} devices changed`])
+  if (t === 'sahne') return kaydet('sahne', MODLAR[id].ikon, [`${MODLAR[id].ad[0]} sahnesi uygulandı, ${ek.n} cihaz değişti`, `${MODLAR[id].ad[1]} scene applied, ${adet(ek.n, 'device')} changed`])
   if (t === 'geri') return kaydet('sahne', 'dondur', ['Son değişiklik geri alındı', 'Last change undone'])
   if (t !== 'cihaz' || !ek?.yerel || ek.toplu || !CIHAZ[id]) return
   const c = cumle(id, ek.once, ek.yama); if (c) kaydet(c[0], c[1], c[2], { id, ...c[3] })

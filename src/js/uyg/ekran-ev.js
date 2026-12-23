@@ -1,7 +1,7 @@
 // Ana ekran: evin tek bakışta durumu. Üstte cümle, altında canlı plan, çalışanlar ve dört büyük sahne.
 import { CIHAZ, ODALAR } from '../core/devices.js'
 import { durum, genel, MODLAR, modSayisi, toplamGuc } from '../core/store.js'
-import { T, dil, sayi, depo } from '../core/i18n.js'
+import { T, dil, sayi, depo, adet } from '../core/i18n.js'
 import { evCumlesi, calisanlar, sureYaz, bugun } from '../core/takip.js'
 import { gorulmeyen } from '../core/gunluk.js'
 import { ikon } from '../ui/ikon.js'
@@ -18,7 +18,7 @@ export const sahneDugme = k => `<button type="button" class="sahne-d" data-mod="
 export function sahneYaz(kok) {
   kok.querySelectorAll('[data-sahne]').forEach(e => {
     const k = e.dataset.sahne, acik = genel.mod === k && genel.modZ
-    e.textContent = acik ? T([`${saatKisa(genel.modZ)} açıldı`, `since ${saatKisa(genel.modZ)}`]) : T([`${modSayisi(k)} cihaz`, `${modSayisi(k)} devices`])
+    e.textContent = acik ? T([`${saatKisa(genel.modZ)} açıldı`, `since ${saatKisa(genel.modZ)}`]) : T([`${modSayisi(k)} cihaz`, adet(modSayisi(k), 'device')])
   })
 }
 

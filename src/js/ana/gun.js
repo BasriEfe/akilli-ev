@@ -1,6 +1,6 @@
 // Evde bir gün: kaydırdıkça saat ilerler, bir sonraki sahne alttan kemer biçiminde açılır.
 import { MODLAR, modUygula, modSayisi, genel, dinle, geriAl } from '../core/store.js'
-import { T, dilDegisince } from '../core/i18n.js'
+import { T, adet, dilDegisince } from '../core/i18n.js'
 import { ikon } from '../ui/ikon.js'
 import { bildir } from '../ui/kabuk.js'
 
@@ -59,7 +59,7 @@ export function gunBolumu({ azHareket, git, evdeGor }) {
   })
   $('#gun-uygula').addEventListener('click', () => {
     const k = GUN[simdi][0], n = modSayisi(k), kayit = modUygula(k)
-    bildir([`${MODLAR[k].ad[0]}: ${n} cihaz ayarlandı.`, `${MODLAR[k].ad[1]}: ${n} devices set.`], { ad: ['Evde gör', 'See it in the house'], yap: evdeGor })
+    bildir([`${MODLAR[k].ad[0]}: ${n} cihaz ayarlandı.`, `${MODLAR[k].ad[1]}: ${adet(n, 'device')} set.`], { ad: ['Evde gör', 'See it in the house'], yap: evdeGor })
     return kayit
   })
   addEventListener('scroll', kaydir, { passive: true }); addEventListener('resize', kaydir)

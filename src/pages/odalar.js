@@ -2,7 +2,7 @@
 import '../css/sayfa.css'
 import '../css/odalar.css'
 import { kabuk, lenis, azHareket } from '../js/ui/kabuk.js'
-import { T, sayi, dilDegisince } from '../js/core/i18n.js'
+import { T, sayi, adet, dilDegisince } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ, TURLER, turGrubu } from '../js/core/devices.js'
 import { durum, dinle, toplamGuc, guce } from '../js/core/store.js'
 import { acikIsik, acikCihazlar } from '../js/core/takip.js'
@@ -47,7 +47,7 @@ function ciz() {
 function canli() {
   planGuncelle($('#plan'))
   const n = acikIsik().length, c = acikCihazlar().length
-  $('#o-cumle').textContent = T([`${sayi(c)} cihaz açık, ${n ? `${n} ışık yanıyor` : 'ışıklar kapalı'}. Ev ${sayi(toplamGuc())} W çekiyor.`, `${sayi(c)} devices on, ${n ? `${n} light${n > 1 ? 's' : ''} lit` : 'lights off'}. The house draws ${sayi(toplamGuc())} W.`])
+  $('#o-cumle').textContent = T([`${sayi(c)} cihaz açık, ${n ? `${n} ışık yanıyor` : 'ışıklar kapalı'}. Ev ${sayi(toplamGuc())} W çekiyor.`, `${adet(sayi(c), 'device')} on, ${n ? `${adet(n, 'light')} lit` : 'lights off'}. The house draws ${sayi(toplamGuc())} W.`])
   document.querySelectorAll('[data-isik-dugme]').forEach(b => {
     const s = durum[b.dataset.isikDugme], g = b.closest('.oda-gorsel')
     g.classList.toggle('karanlik', !s.on); g.style.setProperty('--parlak', s.on ? .72 + s.bri / 100 * .32 : 0)
@@ -64,7 +64,7 @@ function suz() {
     s.hidden = !k; n += k
   }
   document.body.classList.toggle('ariyor', !!(a || tur)); $('#bos').hidden = n > 0
-  $('#sonuc').textContent = T([`${n} cihaz listeleniyor`, `${n} devices listed`])
+  $('#sonuc').textContent = T([`${n} cihaz listeleniyor`, `${adet(n, 'device')} listed`])
 }
 $('#o-ara').onsubmit = e => { e.preventDefault(); $('#ara').blur() }
 $('#ara').oninput = e => { ara = e.target.value; suz() }
