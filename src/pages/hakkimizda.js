@@ -111,6 +111,18 @@ $('#ikonlar').onpointerover = e => { const a = e.target.closest('li')?.dataset.a
 const ikonSay = () => { $('#ikon-ad').textContent = T([`${IKONLAR.length} adet`, `${IKONLAR.length} in the set`]) }
 $('#ikonlar').onpointerleave = ikonSay
 
+// --- 3D evin üç aşaması: sürgü 0 tel kafes, 100 kil modeli, 200 bitmiş hâl ---
+const asama = $('#asama'), asamaSurgu = $('#asama-surgu'), asamaDugme = [...$('#asama-sec').children]
+const asamaYaz = v => {
+  asama.style.setProperty('--kil', Math.min(100, v) + '%'); asama.style.setProperty('--son', Math.max(0, v - 100) + '%')
+  asama.classList.toggle('kayiyor', v % 100 > .5); asamaSurgu.style.setProperty('--d', v / 2 + '%')
+  asamaDugme.forEach((b, i) => b.setAttribute('aria-pressed', i === Math.round(v / 100)))
+}
+const asamayaGit = (v, sure = 1.4) => gsap.to(asamaSurgu, { value: v, duration: azHareket ? 0 : sure, ease: 'power2.inOut', overwrite: true, onUpdate: () => asamaYaz(+asamaSurgu.value) })
+asamaSurgu.step = 'any'; asamaSurgu.oninput = () => { gsap.killTweensOf(asamaSurgu); asamaYaz(+asamaSurgu.value) }
+asamaDugme.forEach((b, i) => { b.onclick = () => { cal('tik'); asamayaGit(i * 100) } })
+asamaYaz(200)
+
 // --- Photoshop dosyaları ---
 $('#comp-sec').onclick = e => { const b = e.target.closest('button'); if (!b) return;[...b.parentElement.children].forEach((x, i) => { x.setAttribute('aria-pressed', x === b); $('#comp').children[i].classList.toggle('gor', x === b) }) }
 const KATMAN = [['960 Izgara', '960 grid'], ['Eskiz (Kurşun Kalem)', 'Sketch (pencil)'], ['Masaüstü 960', 'Desktop 960'], ['Tablet 768', 'Tablet 768'], ['Mobil 390', 'Mobile 390'], ['Üst Menü', 'Header'], ['Kahraman', 'Hero'], ['Başlıklar', 'Headings'], ['Canlı Bilgi', 'Live facts'], ['Aksiyon', 'Action']]
@@ -124,6 +136,9 @@ kabuk().then(() => {
   // Eskiz sayfa açılınca boydan boya siteye dönüşür, kemerler sırayla yükselir
   gsap.fromTo(kiyas, { '--k': '100%' }, { '--k': '50%', duration: 2.2, delay: .3, ease: 'power3.inOut' })
   gsap.fromTo('.kemerler i', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.1, stagger: .07, ease: 'power3.out', clearProps: 'clipPath', scrollTrigger: { trigger: '.kemerler', start: 'top 78%' } })
+  // Bölüm ekrana gelince oda tel kafesten bitmiş hâline kadar kendini kurar
+  asamaSurgu.value = 0; asamaYaz(0)
+  ScrollTrigger.create({ trigger: asama, start: 'top 62%', once: true, onEnter: () => asamayaGit(200, 4.2) })
   gsap.from('.t-font b', { yPercent: 40, opacity: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.t-font', start: 'top 80%' } })
-  gsap.from('.t-ikon li', { opacity: 0, scale: .4, duration: .5, stagger: { amount: .8, from: 'random' }, ease: 'back.out(2)', clearProps: 'all', scrollTrigger: { trigger: '.t-ikon', start: 'top 82%' } })
+  gsap.from('.t-ikon li', { opacity: 0, scale: .4, duration: .35, stagger: { amount: .4, from: 'random' }, ease: 'back.out(2)', clearProps: 'all', scrollTrigger: { trigger: '.t-ikon', start: 'top 82%' } })
 })

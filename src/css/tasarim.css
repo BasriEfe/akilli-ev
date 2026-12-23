@@ -87,6 +87,23 @@
 @media (hover: hover) { .t-ikon li:hover { background: var(--dolgu); color: var(--dolgu-yazi) } .t-ikon li:hover .ik { scale: 1.18 } }
 
 /* ---------- Photoshop dosyaları ---------- */
+/* ---------- 3D evin aşamaları ---------- */
+.asama { --kil: 100%; --son: 100%; margin-top: clamp(1.8rem, 4vw, 3.2rem) }
+.asama-sahne { position: relative; aspect-ratio: 16/10; border-radius: var(--r2); overflow: hidden; background: var(--krem); isolation: isolate }
+.asama-sahne img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.asama-sahne img:nth-child(2) { clip-path: inset(0 calc(100% - var(--kil)) 0 0) }
+.asama-sahne img:nth-child(3) { clip-path: inset(0 calc(100% - var(--son)) 0 0) }
+.asama-sahne::before, .asama-sahne::after { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; left: var(--kil); background: var(--bronz); opacity: 0; transition: opacity .3s }
+.asama-sahne::after { left: var(--son) }
+.asama.kayiyor .asama-sahne::before, .asama.kayiyor .asama-sahne::after { opacity: 1 }
+.asama-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1.2rem }
+.asama-alt input { flex: 1 1 240px; min-height: 44px }
+.asama-liste { display: grid; gap: 1.4rem var(--oluk); margin-top: clamp(1.8rem, 4vw, 3.2rem) }
+.asama-liste div { border-top: 1px solid var(--cizgi); padding-top: 1.1rem }
+.asama-liste dt { font: 400 clamp(1.3rem, 1.1rem + .6vw, 1.7rem)/1.2 var(--baslik); margin-bottom: .45rem }
+.asama-liste dd { color: var(--soluk); margin: 0 }
+@media (min-width: 768px) { .asama-liste { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+
 .t-dosya { background: var(--zemin2) }
 .surec { display: grid; gap: clamp(3rem, 7vw, 6rem); margin-top: clamp(1.8rem, 4vw, 3.5rem) }
 .surec-adim { align-items: center }
