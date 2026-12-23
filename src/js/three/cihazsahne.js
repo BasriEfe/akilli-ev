@@ -3,6 +3,7 @@ import { THREE, birlestir } from './lib3.js'
 import { YAPI } from './esyalar.js'
 import { CIHAZ } from '../core/devices.js'
 import { durum, genel } from '../core/store.js'
+import { Isleme } from './isleme.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import gsap from 'gsap'
 // Eşyanın en iyi göründüğü açı [yatay, dikey] ve yakınlık
@@ -11,10 +12,10 @@ const YAKIN = { dolap: .92, perde: .95, tente: .8, kitaplik: .95 }
 export class CihazSahne {
   constructor(kap) {
     this.kap = kap; const t = this.tuval = document.createElement('canvas'); t.className = 'cs-tuval'; kap.prepend(t)
-    const r = this.r = new THREE.WebGLRenderer({ canvas: t, antialias: true, alpha: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
+    const r = this.r = new THREE.WebGLRenderer({ canvas: t, antialias: false, alpha: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.NoToneMapping; this.isl = new Isleme(r, true); { const u = this.isl.u; u.uOrtme.value = .85; u.uTasma.value = .32; u.uPoz.value = 1.12; u.uDoy.value = 1.12 } r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
     this.s = new THREE.Scene(); this.k = new THREE.PerspectiveCamera(30, 1, .01, 60); const p = new THREE.PMREMGenerator(r); this.s.environment = p.fromScene(new RoomEnvironment(), .04).texture; p.dispose()
     const a = this.ana = new THREE.DirectionalLight('#fff0da', 2.6); a.castShadow = true; a.shadow.mapSize.setScalar(1024); a.shadow.bias = -.0006; const b = this.arka = new THREE.DirectionalLight('#8fb4ff', 1.1); b.position.set(-3, 2, -3); this.s.add(a, a.target, b)
-    this.golge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .28 })); this.golge.receiveShadow = true; this.s.add(this.golge)
+    this.golge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .28, depthWrite: false })); this.golge.receiveShadow = true; this.s.add(this.golge)
     this.kok = new THREE.Group(); this.s.add(this.kok); this.yaw = this.pit = 0; this.yawH = this.pitH = 0; this.z = 1; this.isaret = new Map(); this.vur = new THREE.Raycaster()
     t.addEventListener('pointerdown', e => { this.isaret.set(e.pointerId, [e.clientX, e.clientY]); t.setPointerCapture(e.pointerId); this.bas = [e.clientX, e.clientY]; this.oto = false })
     t.addEventListener('pointermove', e => { const o = this.isaret.get(e.pointerId); if (!o) return; if (this.isaret.size === 2) { const l = [...this.isaret.values()], d0 = Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]); this.isaret.set(e.pointerId, [e.clientX, e.clientY]); const q = [...this.isaret.values()], d1 = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]); this.zoom(d0 / d1); return } this.yawH += (e.clientX - o[0]) * .009; this.pitH = Math.max(-1.1, Math.min(1.35, this.pitH + (e.clientY - o[1]) * .007)); this.isaret.set(e.pointerId, [e.clientX, e.clientY]) })
@@ -23,7 +24,7 @@ export class CihazSahne {
   }
   zoom(k) { this.z = Math.max(.45, Math.min(1.7, this.z * k)) }
   tik(e) { if (!this.c.askilar || !this.tikla) return; const r = this.tuval.getBoundingClientRect(); this.vur.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.k); const v = this.vur.intersectObjects(this.c.askilar.map(a => a.a), true)[0]; let n = v?.object; while (n && n.userData.kiyafet === undefined) n = n.parent; this.tikla(n ? n.userData.kiyafet : null) }
-  boyut() { const w = this.kap.clientWidth || 1, h = this.kap.clientHeight || 1; this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(w, h, false); this.k.aspect = w / h; this.k.updateProjectionMatrix() }
+  boyut() { const w = this.kap.clientWidth || 1, h = this.kap.clientHeight || 1; this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(w, h, false); this.isl.boyut(this.tuval.width, this.tuval.height); this.k.aspect = w / h; this.k.updateProjectionMatrix() }
   // kaynak: cihazın ana ekrandaki yeri (uçuş oradan başlar)
   async ac(id, kaynak) {
     this.temizle(); this.id = id; const c = CIHAZ[id], y = YAPI[c.yapi](c, true); this.c = y; const g = y.g; await y.y; if (this.id !== id) return; birlestir(g)
@@ -41,7 +42,7 @@ export class CihazSahne {
     const f = k.fov * Math.PI / 360, d = this.R * 1.32 / Math.tan(f) * Math.max(1, (this.b.x > this.b.y ? 1.05 : .72) / k.aspect) * this.zz; k.position.set(Math.sin(this.yaw) * Math.cos(this.pit), Math.sin(this.pit), Math.cos(this.yaw) * Math.cos(this.pit)).multiplyScalar(d); k.lookAt(0, 0, 0)
     // Uçuş: ekrandaki ilk yerinden merkeze ve tam boya
     const e = u.k, o = u.s + (1 - u.s) * e; k.clearViewOffset(); k.updateProjectionMatrix(); const P = k.projectionMatrix; P.elements[0] *= o; P.elements[5] *= o; P.elements[8] = -u.x * (1 - e); P.elements[9] = -u.y * (1 - e); k.projectionMatrixInverse.copy(P).invert(); k.updateMatrixWorld()
-    const g = genel.gece; this.s.environmentIntensity = THREE.MathUtils.lerp(this.s.environmentIntensity, g ? .3 : .62, .05); this.ana.intensity = THREE.MathUtils.lerp(this.ana.intensity, g ? 1.1 : 2.5, .05); this.golge.material.opacity = .3 * e; this.r.render(this.s, k)
+    const g = genel.gece; this.s.environmentIntensity = THREE.MathUtils.lerp(this.s.environmentIntensity, g ? .3 : .62, .05); this.ana.intensity = THREE.MathUtils.lerp(this.ana.intensity, g ? 1.1 : 2.5, .05); this.golge.material.opacity = .34 * e; this.isl.mO.uniforms.uR.value = this.R * .32; this.isl.ciz(this.s, k)
   }
   kapat() { this.r.setAnimationLoop(null); this.temizle(); this.id = null; this.r.clear() }
   temizle() { this.kok.clear(); this.c = null }
