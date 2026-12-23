@@ -38,6 +38,45 @@ export const nefes = () =>
   })
 export const araVer = () => (performance.now() - sonNefes > 8 ? nefes() : undefined)
 
+// --- Ekran kartını beklemek ---
+// Kart elindeki işi bitirene kadar bekler. Sıra tarayıcıda kalır, sayfa donmaz
+export const kartBitsin = cizici =>
+  new Promise(devam => {
+    const gl = cizici.getContext(),
+      imza = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+      bak = () => {
+        if (imza && !document.hidden && gl.clientWaitSync(imza, 0, 0) === gl.TIMEOUT_EXPIRED) return setTimeout(bak, 4)
+        gl.deleteSync(imza)
+        devam()
+      }
+    gl.flush()
+    setTimeout(bak, 4)
+  })
+// Shader programları hazır olunca hepsini bir kez okur. İlk çizimde okunurlarsa sayfa kartı beklemek zorunda kalır
+export async function programlarHazir(cizici) {
+  while (cizici.info.programs.some(p => !p.isReady())) await new Promise(r => setTimeout(r, 12))
+  await kartBitsin(cizici)
+  for (const p of [...cizici.info.programs]) {
+    p.getUniforms()
+    await araVer()
+  }
+}
+// Gölge geçişinin malzemeleri. Tek malzeme ortak kullanılırsa three.js nesne türü değiştikçe onu yeniden derler
+const GOLGE = {}
+export const golgeMalzemesi = n => (GOLGE[[!!n.isInstancedMesh, !!n.instanceColor]] ??= new THREE.MeshDepthMaterial())
+// Bir işi önce çizmeden dener, böylece kullanacağı programlar derlenir. Hepsi hazır olunca işi gerçekten yapar
+export async function derleyipYap(cizici, is) {
+  const { render } = cizici
+  cizici.render = (sahne, kamera) => cizici.compile(sahne, kamera)
+  try {
+    is().forEach(h => h.dispose())
+  } finally {
+    cizici.render = render
+  }
+  await programlarHazir(cizici)
+  return is()
+}
+
 // --- Yükleme takibi (preloader gerçek yüzdeyi buradan okur) ---
 export const yonetici = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(yonetici)
@@ -75,11 +114,12 @@ export const ORTAK = {
   uHava: { value: { x: 0.66, y: 0.76, z: 0.86, w: 0 } }
 }
 for (const k of ['standard', 'physical']) Object.assign(THREE.ShaderLib[k].uniforms, ORTAK)
-// Sayılar malzemeye kopyalanır ve sonradan değişmez; bu yüzden üçü tek bir nesnede tutulur
+// Sayılar malzemeye kopyalanır ve sonradan değişmez; bu yüzden dördü tek bir nesnede tutulur
 for (const [ad, k] of [
   ['uKis', 'x'],
   ['uHavaT', 'y'],
-  ['uGolgeB', 'z']
+  ['uGolgeB', 'z'],
+  ['uEvde', 'w']
 ])
   ORTAK[ad] = {
     get value() {
@@ -100,6 +140,7 @@ uniform vec4 uSecili,uHava,uDurum;
 #define uKis uDurum.x
 #define uHavaT uDurum.y
 #define uGolgeB uDurum.z
+#define uEvde uDurum.w
 float bg(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1,0),vec2(12.9,78.2)),dot(i+vec2(0,1),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }`
 C.lights_fragment_begin =
   `
@@ -107,23 +148,26 @@ vec3 evYer = transpose(mat3(viewMatrix)) * (-vViewPosition - viewMatrix[3].xyz);
 float evAO = 1.;
 ` +
   C.lights_fragment_begin
+    // Lambalar tek döngüde hesaplanır. three.js bu döngüyü lamba sayısı kadar açarak yazar, o zaman ilk derleme çok uzar.
     // Işık bu odada değilse ya da sönükse hesabı hiç yapılmaz: kuş bakışını hızlandıran asıl adım
     .replace(
-      /(pointLight = pointLights\[ i \];)([\s\S]*?RE_Direct\([^;]*;)/,
-      `$1
+      /#pragma unroll_loop_start\s+for \( int i = 0; i < NUM_POINT_LIGHTS[\s\S]*?#pragma unroll_loop_end/,
+      `for(int i=0;i<NUM_POINT_LIGHTS;i++){
+  pointLight = pointLights[i];
 #if NUM_POINT_LIGHTS == ${N}
-  if(pointLight.color.r + pointLight.color.g > .001 && odada(evYer, UNROLLED_LOOP_INDEX)) {
-#else
-  {
+  if(uEvde < .5) break;
+  if(pointLight.color.r + pointLight.color.g <= .001 || !odada(evYer,i)) continue;
 #endif
-$2 }`
+  getPointLightInfo(pointLight, geometryPosition, directLight);
+  RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+}`
     )
     .replace(
       'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );',
       `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
 #if NUM_POINT_LIGHTS == ${N}
   vec3 evN = inverseTransformDirection(geometryNormal, viewMatrix);
-  for(int i=0;i<${OD};i++) if(odada(evYer,i)){
+  if(uEvde > .5) for(int i=0;i<${OD};i++) if(odada(evYer,i)){
     vec4 k=ODA_KUTU[i];
     // Sekmiş ışık (ucuz GI) ve köşelerde yumuşak temas karartması
     irradiance += pointLights[i].color * .055 * (i==${Object.keys(ODALAR).indexOf('balkon')} ? .3 : 1.);

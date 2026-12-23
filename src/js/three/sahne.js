@@ -1,5 +1,5 @@
 // Evin 3D motoru: dış dünya + daire + kamera. Ana sayfa, enerji ve uygulama sayfası ortak kullanır.
-import { THREE, yonetici, mobil, ORTAK, nefes, araVer } from './lib3.js'
+import { THREE, yonetici, mobil, ORTAK, nefes, araVer, kartBitsin, programlarHazir, golgeMalzemesi } from './lib3.js'
 import { Dunya, U } from './dunya.js'
 import { Daire } from './daire.js'
 import { Isleme } from './isleme.js'
@@ -25,6 +25,7 @@ const KOMSU = {
   koridor: ['salon', 'mutfak', 'calisma', 'banyo2', 'yatak', 'cocuk']
 }
 const SINIR = 0.28 // daire hazır olana kadar kamera kulenin yanında bekler
+const DENEME = 2 // ilk çizimi denenen nesnelerin katmanı; 1 numara dokunma kutularının
 // Uygulamadaki plan görselini çeken kamera (scripts/plan-uret.mjs ile aynı sayılar)
 const PLAN_KAM = { aci: 15, egim: 0.32, uzak: 28.4 / 2 / Math.tan((7.5 * P) / 180) / (1800 / 1240), oran: 1800 / 1240 }
 // Görseller ekran kartına gitmeden önce arka planda çözülür. Safari'de çevrilmiş bitmap güvenilir değil, orada tarayıcı çözer
@@ -43,6 +44,8 @@ export class Ev {
     this.calisir = false
     this.yavas = false
     this.sonraki = []
+    this.derlenen = new Set()
+    this.denenen = new Set()
     this.q = this.qh = 0
     const r = (this.cizici = new THREE.WebGLRenderer({
       canvas: tuval,
@@ -202,23 +205,83 @@ export class Ev {
     t.flipY = cevir
     bitmap.close()
   }
-  // Shader'ları parça parça derler; görünen kare bu sırada değişmez
+  // Kamera q konumundaymış gibi bir iş yapar, sonra eski hâle döner; görünen kare değişmez
+  konumda(q, is) {
+    const eski = [this.ph, this.p]
+    this.ph = this.p = q
+    this.gorunum(true)
+    is()
+    this.cizici.setRenderTarget(null)
+    ;[this.ph, this.p] = eski
+    this.gorunum(true)
+  }
+  // Shader'ları parça parça derler; her malzeme, kullanıldığı nesne türü başına bir kez derlenir. Kart tarayıcının
+  // kendi çizimini de aynı sırada derler: sayfa görünürken sıraya en çok beş program konur, kaydırma takılmaz
   async derle(q) {
-    const parcalar = this.sahne.children.flatMap(n => (n.isGroup ? n.children : [n]))
+    const parcalar = [],
+      sira = this.sadeceKus || q ? 5 : Infinity,
+      dolu = () => this.cizici.info.programs.filter(p => !p.isReady()).length >= sira
+    this.sahne.traverse(n => {
+      if (!n.material) return
+      if (n.castShadow && !n.material.alphaTest) n.customDepthMaterial ??= golgeMalzemesi(n)
+      for (const m of [].concat(n.material)) {
+        const tur = [m.id, n.isInstancedMesh, !!n.instanceColor, Object.keys(n.geometry.attributes)].join()
+        if (this.derlenen.has(tur)) continue
+        this.derlenen.add(tur)
+        parcalar.push(n)
+      }
+    })
+    this.isl.derle()
     while (parcalar.length) {
-      const eski = [this.ph, this.p],
-        bas = performance.now()
-      this.ph = this.p = q
-      this.gorunum(true)
-      this.isl.hazirla()
-      do this.cizici.compile(parcalar.shift(), this.kam, this.sahne)
-      while (parcalar.length && performance.now() - bas < 9)
-      this.cizici.setRenderTarget(null)
-      ;[this.ph, this.p] = eski
-      this.gorunum(true)
+      const bas = performance.now()
+      this.konumda(q, () => {
+        this.isl.hazirla()
+        do this.cizici.compile(parcalar.shift(), this.kam, this.sahne)
+        while (parcalar.length && performance.now() - bas < 9 && !dolu())
+      })
       await nefes()
+      while (dolu()) await new Promise(r => setTimeout(r, 8))
     }
-    while (this.cizici.info.programs.some(p => !p.isReady())) await new Promise(r => setTimeout(r, 12))
+    await programlarHazir(this.cizici)
+    await this.dene(q)
+  }
+  // Kart, bir malzemeyi ilk çizdiğinde son bir derleme daha yapar. Her türden birer nesne görünmeyen küçük bir hedefe
+  // önceden çizilir, aralarda kart beklenir: ilk gerçek karede sayfa donmaz
+  async dene(q) {
+    const nesneler = []
+    this.konumda(q, () =>
+      this.sahne.traverseVisible(n => {
+        if (n.isLight) n.layers.enable(DENEME)
+        else if (n.material && n.geometry) nesneler.push(n)
+      })
+    )
+    for (const n of nesneler) {
+      const m = [].concat(n.material).map(m => [this.cizici.properties.get(m).currentProgram?.id, m.blending]),
+        tur = [m, Object.keys(n.geometry.attributes), n.castShadow].join()
+      if (this.denenen.has(tur)) continue
+      this.denenen.add(tur)
+      this.konumda(q, () => this.kucukCiz(n))
+      await kartBitsin(this.cizici)
+    }
+  }
+  // Yalnızca verilen nesneyi ve gölgesini küçük hedefe çizer
+  kucukCiz(nesne) {
+    const golge = this.dunya.gunes.shadow,
+      { map, mapSize } = golge,
+      kesim = nesne.frustumCulled
+    golge.map = this.kucukGolge || null
+    golge.mapSize = new THREE.Vector2(16, 16)
+    nesne.layers.enable(DENEME)
+    nesne.frustumCulled = false
+    this.kam.layers.set(DENEME)
+    this.cizici.shadowMap.needsUpdate = true
+    this.cizici.setRenderTarget(this.isl.kucuk)
+    this.cizici.render(this.sahne, this.kam)
+    this.kam.layers.set(0)
+    nesne.layers.disable(DENEME)
+    nesne.frustumCulled = kesim
+    this.kucukGolge = golge.map
+    Object.assign(golge, { map, mapSize })
   }
   // 1. aşama: kule, şehir ve deniz. Sayfa bununla açılır
   async yukleDis(ilerle) {
@@ -375,7 +438,6 @@ export class Ev {
       r = this.cizici,
       [a, b, c, e] = ODALAR[o].kutu,
       yer = V((a + b) / 2, 1.5, (c + e) / 2),
-      pm = (this.pm ??= new THREE.PMREMGenerator(r)),
       eski = this.sondaT,
       on = w.icOrtam
     const kok = {
@@ -397,8 +459,15 @@ export class Ev {
     ORTAK.uOdaA.value.w = 0
     U.uGokK.value = 2.6 - U.uGece.value * 1.2
     r.shadowMap.needsUpdate = true
-    this.sondaT = pm.fromScene(this.sahne, 0, 0.08, 9000, { position: yer })
-    r.setRenderTarget(null)
+    if (!this.kup) {
+      this.kup = new THREE.CubeCamera(0.08, 9000, new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }))
+      this.kup.coordinateSystem = r.coordinateSystem
+      this.kup.updateCoordinateSystem()
+    }
+    this.kup.position.copy(yer)
+    this.kup.updateMatrixWorld()
+    this.isl.kupCek(this.sahne, this.kup)
+    this.sondaT = w.pm.fromCubemap(this.kup.renderTarget.texture)
     U.uGokK.value = 1
     ORTAK.uOdaA.value.w = cam
     d.tavan.visible = kok.t
@@ -484,7 +553,8 @@ export class Ev {
     this.imza = imza
     this.ortam(icte)
     d.kok.visible = yakin
-    for (const i in d.isik) d.isik[i].visible = yakin
+    // Ev görünmezken lambalar kapanmaz, hesaba katılmaz: lamba sayısı değişseydi bütün malzemeler yeniden derlenirdi
+    ORTAK.uEvde.value = yakin ? 1 : 0
     w.ustKat.visible = p < 0.87 || false
     if (d.tavan) {
       d.tavan.visible = p < 0.83 || icte

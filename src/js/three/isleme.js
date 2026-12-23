@@ -92,6 +92,7 @@ export class Isleme {
     this.mP = m(PARLAK, { tA: T(), uPx: V2(), uEsik: { value: 1.15 } })
     this.mK = m(KUCULT, { tA: T(), uPx: V2() })
     this.mB = m(BUYUT, { tA: T(), tB: T(), uPx: V2(), uK: { value: 0.8 } })
+    this.mKopya = m('varying vec2 v; uniform sampler2D tA; void main(){ gl_FragColor=texture2D(tA,v); }', { tA: T() })
     this.mS = m(SON, {
       tDerin: der,
       uPi: pi,
@@ -122,15 +123,22 @@ export class Isleme {
     const F = THREE.HalfFloatType,
       L = THREE.LinearFilter,
       N = THREE.NearestFilter
-    this.hedef = new THREE.WebGLRenderTarget(w, h, {
-      type: F,
-      samples: this.duzey ? 4 : 2,
-      minFilter: L,
-      magFilter: L,
-      generateMipmaps: false
-    })
-    this.hedef.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
-    this.hedef.depthTexture.minFilter = this.hedef.depthTexture.magFilter = N
+    // Sahne yalnızca aynı türden bu üç hedefe çizilir; tür değişseydi kart bütün malzemeleri yeniden derlerdi
+    const cizimHedefi = (w, h) => {
+      const t = new THREE.WebGLRenderTarget(w, h, {
+        type: F,
+        samples: this.duzey ? 4 : 2,
+        minFilter: L,
+        magFilter: L,
+        generateMipmaps: false
+      })
+      t.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+      t.depthTexture.minFilter = t.depthTexture.magFilter = N
+      return t
+    }
+    this.hedef = cizimHedefi(w, h)
+    this.kucuk = cizimHedefi(4, 4) // malzemelerin ilk çizimi burada denenir, ekranda görünmez
+    this.sonda = cizimHedefi(256, 256) // oda ışığı ölçülürken bakılan yön
     this.der.value = this.hedef.depthTexture
     const y = (k, f = L, o = {}) =>
       new THREE.WebGLRenderTarget(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k)), {
@@ -147,17 +155,45 @@ export class Isleme {
     this.cik = [2, 4, 8, 16].map(k => y(k))
   }
   sil() {
-    this.hedef?.depthTexture?.dispose()
-    ;[this.hedef, this.der2, ...(this.ort || []), ...(this.zin || []), ...(this.cik || [])].forEach(t => t?.dispose())
+    for (const t of [this.hedef, this.kucuk, this.sonda]) t?.depthTexture.dispose()
+    ;[
+      this.hedef,
+      this.kucuk,
+      this.sonda,
+      this.der2,
+      ...(this.ort || []),
+      ...(this.zin || []),
+      ...(this.cik || [])
+    ].forEach(t => t?.dispose())
   }
   gec(m, t) {
     this.yuz.material = m
     this.r.setRenderTarget(t)
     this.r.render(this.sah, this.kam)
   }
+  // Bir noktadan altı yöne bakıp görüntüleri küp dokuya yazar
+  kupCek(sahne, kup) {
+    kup.children.forEach((kam, yuz) => {
+      this.r.setRenderTarget(this.sonda)
+      this.r.render(sahne, kam)
+      this.mKopya.uniforms.tA.value = this.sonda.texture
+      this.yuz.material = this.mKopya
+      this.r.setRenderTarget(kup.renderTarget, yuz)
+      this.r.render(this.sah, this.kam)
+    })
+    this.r.setRenderTarget(null)
+  }
   hazirla() {
     this.r.setRenderTarget(this.hedef)
   } // shader derlemesi de aynı hedefe göre yapılır
+  // Görüntü işlemenin kendi programlarını derler
+  derle() {
+    for (const m of [this.mZ, this.mO, this.mY, this.mP, this.mK, this.mB, this.mKopya, this.mS]) {
+      this.yuz.material = m
+      this.r.setRenderTarget(m === this.mS ? null : this.hedef)
+      this.r.compile(this.sah, this.kam)
+    }
+  }
   ciz(sahne, kam) {
     const r = this.r,
       u = this.u

@@ -16,7 +16,8 @@ import {
   tuval,
   isikliMalzeme,
   nefes,
-  araVer
+  araVer,
+  derleyipYap
 } from './lib3.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 const ZEMIN = -100,
@@ -136,9 +137,7 @@ export class Dunya {
         KOK + 'hdri/gun.hdr',
         t => {
           t.mapping = THREE.EquirectangularReflectionMapping
-          const p = new THREE.PMREMGenerator(cizici)
-          this.ortamGun = p.fromEquirectangular(t).texture
-          t.dispose()
+          const p = (this.pm = new THREE.PMREMGenerator(cizici))
           // Gece ortamı: koyu lacivert kubbe + ufukta sıcak şehir ışığı
           const s = new THREE.Scene(),
             g = new THREE.Mesh(
@@ -152,11 +151,16 @@ export class Dunya {
               })
             )
           s.add(g)
-          this.ortamGece = p.fromScene(s, 0.02).texture
-          p.dispose()
-          sahne.environment = this.ortamGun
-          sahne.environmentRotation.y = 0.261 * Math.PI * 2
-          ok()
+          derleyipYap(cizici, () => [p.fromEquirectangular(t), p.fromScene(s, 0.02)])
+            .then(([gun, gece]) => {
+              t.dispose()
+              this.ortamGun = gun.texture
+              this.ortamGece = gece.texture
+              sahne.environment = this.ortamGun
+              sahne.environmentRotation.y = 0.261 * Math.PI * 2
+              ok()
+            })
+            .catch(hata)
         },
         undefined,
         hata
