@@ -67,7 +67,7 @@
 .gk-alt .buyuk { margin-top: .5rem; min-height: 1.5em; text-shadow: 0 1px 18px #0b1422 }
 .gk-zaman { display: flex; align-items: center; gap: 1rem; min-height: 48px; margin-top: .9rem }
 .gk-zaman b { font: 400 clamp(1.8rem, 1.4rem + 1.4vw, 2.8rem)/1 var(--baslik); font-variant-numeric: tabular-nums lining-nums }
-.gk-zaman button { min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-tam); background: #f7efe1; color: #0e1a2b; font-weight: 580 }
+.gk-zaman button { min-height: 44px; padding: 0 1.1rem; border-radius: var(--r-tam); background: #f7efe1; color: #0e1a2b; font-weight: 600 }
 .gk-cetvel { position: relative; height: 92px; margin: .4rem 4rem 0 0 } /* sağda asistan düğmesine yer kalır */
 .gk-egri { position: absolute; inset: 0 0 28px; width: 100%; height: 64px; overflow: visible }
 .gk-uretim { fill: #ffc96b66; stroke: #ffd98f; stroke-width: 1.5; vector-effect: non-scaling-stroke }
@@ -93,7 +93,7 @@
 
 /* ---------- Tasarruf hesabı ---------- */
 .e-ayar { display: grid; gap: 1rem; margin-top: .4rem }
-.e-ayar label { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; font-weight: 560 }
+.e-ayar label { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; font-weight: 600 }
 .e-ayar output { font-variant-numeric: tabular-nums }
 .e-ayar input { grid-column: 1 / -1 }
 .e-not { font-size: var(--yazi-kucuk) }

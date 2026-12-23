@@ -66,7 +66,7 @@
 .u-kur { background: var(--zemin2) }
 .u-kur-bas { display: grid; gap: 1.4rem }
 .u-sekme { position: relative; display: flex; isolation: isolate; padding: 5px; border-radius: var(--r-tam); background: var(--kart); overflow-x: auto; scrollbar-width: none }
-.u-sekme button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1rem; border-radius: var(--r-tam); white-space: nowrap; font-weight: 560; transition: color .35s }
+.u-sekme button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1rem; border-radius: var(--r-tam); white-space: nowrap; font-weight: 600; transition: color .35s }
 .u-sekme button[aria-selected='true'] { color: var(--dolgu-yazi) }
 .u-sekme > i { position: absolute; left: 0; top: 5px; bottom: 5px; z-index: -1; border-radius: var(--r-tam); background: var(--dolgu); transition: transform .55s var(--yay), width .55s var(--yay) }
 @media (max-width: 479px) { .u-sekme .ik { display: none } .u-sekme button { padding: 0 .6rem } }
@@ -94,7 +94,7 @@
 .c-logo svg { width: 28px; fill: none; stroke: #e2c08e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .c-alt { position: absolute; inset: auto 0 0; display: flex; justify-content: space-around; align-items: center; height: 58px; background: var(--c2) }
 .c-alt .vur { padding: 7px; border-radius: 12px }
-.c-liste { position: absolute; inset: auto 0 0; padding: 8px 10px 14px; border-radius: 18px 18px 0 0; background: var(--c2); display: grid; gap: 2px; font-weight: 560 }
+.c-liste { position: absolute; inset: auto 0 0; padding: 8px 10px 14px; border-radius: 18px 18px 0 0; background: var(--c2); display: grid; gap: 2px; font-weight: 600 }
 .c-liste li, .u-adim .c-liste li { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 .7rem; border-radius: 10px; background: none; animation: none }
 .c-dugme { position: absolute; left: 12px; right: 12px; bottom: 18px; display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; white-space: nowrap; border-radius: var(--r-tam); background: #0e1a2b; color: #f3ead9; font-weight: 600 }
 .c-soru { position: absolute; left: 10px; right: 10px; bottom: 14px; display: grid; gap: 9px; padding: 14px; border-radius: 18px; background: var(--c1); box-shadow: 0 14px 40px -10px #0008, 0 0 0 1px var(--c2) }

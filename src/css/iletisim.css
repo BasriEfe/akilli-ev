@@ -6,7 +6,7 @@
 .i-metin .buyuk { margin-top: 1rem; max-width: 22ch }
 .i-bilgi { margin-top: 1.4rem; display: grid; gap: .9rem }
 .i-bilgi dt { color: var(--soluk); font-size: var(--yazi-kucuk) }
-.i-bilgi dd { font-weight: 560; max-width: 26ch; line-height: 1.4 }
+.i-bilgi dd { font-weight: 600; max-width: 26ch; line-height: 1.4 }
 .i-harita { height: min(118vw, 520px); margin-inline: calc(var(--kenar) * -1) }
 .i-sahne .form { z-index: 2; margin-top: -5.5rem; box-shadow: var(--golge) }
 
@@ -34,7 +34,7 @@
 .h-rota { fill: none; stroke: none }
 .h-ad { font: 400 25px var(--baslik); fill: var(--yazi) }
 .h-ad.deniz { font: italic 500 42px var(--italik); letter-spacing: .02em; fill: #fff }
-.h-ad.az { font: 560 14px var(--govde); fill: var(--soluk) }
+.h-ad.az { font: 600 14px var(--govde); fill: var(--soluk) }
 [data-tema='gece'] .h-ad.deniz { fill: #9fc0e4 }
 @media (max-width: 999px) { .h-ad.az { font-size: 19px } }
 .h-kayik { fill: #fffdf6; filter: drop-shadow(0 3px 3px #0e1a2b40) }
@@ -53,7 +53,7 @@
 
 /* ---------- Form ---------- */
 .form-dolu { position: absolute; left: var(--r2); right: var(--r2); top: 0; height: 4px; border-radius: 0 0 4px 4px; background: var(--iyi); transform: scaleX(var(--oran, 0)); transform-origin: left; transition: transform .6s var(--yay) }
-.oneri { justify-self: start; min-height: 44px; font-weight: 560; color: var(--vurgu); text-decoration: underline; text-underline-offset: 4px }
+.oneri { justify-self: start; min-height: 44px; font-weight: 600; color: var(--vurgu); text-decoration: underline; text-underline-offset: 4px }
 
 @media (min-width: 1000px) {
   .i-sahne { display: grid; align-items: center; min-height: max(100svh, 820px); background: var(--kara) }

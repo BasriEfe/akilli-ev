@@ -30,7 +30,7 @@
 /* ---------- Yazılar ---------- */
 .t-yazi { background: var(--zemin2) }
 .t-bas { align-items: end }
-.t-dene { display: grid; gap: .4rem; font-weight: 560 }
+.t-dene { display: grid; gap: .4rem; font-weight: 600 }
 .t-dene input { height: 54px; padding: 0 1.3rem; border: 0; border-radius: var(--r-tam); background: var(--kart); box-shadow: inset 0 0 0 1.5px var(--cizgi); font-weight: 400; transition: box-shadow .25s }
 .t-dene input::placeholder { color: var(--soluk); opacity: 1 }
 .t-dene input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--vurgu) }
@@ -38,7 +38,7 @@
 .t-font li { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.4rem 1.3rem; border-radius: var(--r2); background: var(--kart); overflow: hidden }
 .t-font b { font-weight: 400; font-size: clamp(6rem, 13vw, 12rem); line-height: .95; letter-spacing: -.03em }
 .t-font li:nth-child(2) b { color: var(--vurgu) }
-.t-font div { display: grid; justify-items: end; text-align: right; font: 560 var(--yazi-govde)/1.3 var(--govde) }
+.t-font div { display: grid; justify-items: end; text-align: right; font: 600 var(--yazi-govde)/1.3 var(--govde) }
 .t-font small { font-weight: 400; font-size: var(--yazi-kucuk); color: var(--soluk) }
 @media (min-width: 1000px) { .t-font { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--oluk) } .t-font li { flex-direction: column; align-items: start } .t-font b { padding-bottom: .14em } .t-font div { justify-items: start; text-align: left } }
 .t-olcu { margin-top: clamp(1.4rem, 3vw, 2.5rem) }
@@ -63,7 +63,7 @@
 .t-kutu { background: var(--kart); border-radius: var(--r2); padding: clamp(1.3rem, 2.6vw, 2.2rem) }
 .t-kutu h3 { margin-bottom: 1.4rem }
 .t-kutu h3 small { font: 400 var(--yazi-kucuk)/1 var(--govde); color: var(--soluk); letter-spacing: 0; margin-left: .5rem }
-.t-kutu h4 { margin: 0 0 .8rem; font: 560 var(--yazi-govde)/1.3 var(--govde) }
+.t-kutu h4 { margin: 0 0 .8rem; font: 600 var(--yazi-govde)/1.3 var(--govde) }
 .t-durum { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 1rem }
 .t-durum + h4 { margin-top: 1.8rem }
 .t-durum li { display: grid; gap: .6rem; justify-items: start }

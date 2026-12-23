@@ -48,7 +48,7 @@
   position: relative; display: grid; justify-items: center; align-content: center; gap: .1rem;
   min-height: 56px; border-radius: 20px; font-size: var(--yazi-etiket); line-height: 1.2; text-decoration: none; transition: color .3s;
 }
-.sekmeler button[aria-current] { color: #0e1a2b; font-weight: 620 }
+.sekmeler button[aria-current] { color: #0e1a2b; font-weight: 600 }
 .s-iz { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 20px; background: #e2c08e; transition: transform .5s var(--yay), width .3s, height .3s }
 .s-alt { display: none }
 .rozet {
@@ -64,7 +64,7 @@
 .ekr .yuvarlak, .alt-sayfa .yuvarlak { background: var(--kart); position: relative; flex: none }
 .e-dugme .rozet { top: -3px; right: -3px }
 .baslik-satir { display: flex; justify-content: space-between; align-items: center; gap: 1rem }
-.baslik-satir button { display: inline-flex; align-items: center; gap: .15rem; min-height: 44px; margin: -.55rem -.3rem -.55rem 0; padding: 0 .3rem; color: var(--vurgu); font-weight: 560; font-size: var(--yazi-kucuk) }
+.baslik-satir button { display: inline-flex; align-items: center; gap: .15rem; min-height: 44px; margin: -.55rem -.3rem -.55rem 0; padding: 0 .3rem; color: var(--vurgu); font-weight: 600; font-size: var(--yazi-kucuk) }
 .kutu { background: var(--kart); border-radius: var(--yr); padding: .9rem 1rem; display: grid; gap: .1rem; align-content: start; text-align: left; min-width: 0 }
 .kutu .ik { color: var(--vurgu) }
 .kutu b { font: 400 1.35rem/1.15 var(--baslik); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
@@ -77,17 +77,17 @@ button.kutu:active { transform: scale(.97) }
 .uckart .kutu b { font-size: 1.15rem }
 .cip {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: 0 1rem;
-  border-radius: var(--r-tam); background: var(--kart); font-weight: 540; font-size: var(--yazi-kucuk); text-decoration: none; white-space: nowrap; transition: background-color .3s, color .3s;
+  border-radius: var(--r-tam); background: var(--kart); font-weight: 500; font-size: var(--yazi-kucuk); text-decoration: none; white-space: nowrap; transition: background-color .3s, color .3s;
 }
 .cip[aria-pressed='true'] { background: var(--dolgu); color: var(--dolgu-yazi) }
 .cipler { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--bos) * -1); padding-inline: var(--bos) }
 .parcali { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); background: var(--kart); border-radius: var(--r-tam); padding: 4px }
-.parcali button { min-height: 44px; border-radius: var(--r-tam); padding: 0 .2rem; font-weight: 540; font-size: var(--yazi-kucuk); transition: background-color .3s, color .3s }
+.parcali button { min-height: 44px; border-radius: var(--r-tam); padding: 0 .2rem; font-weight: 500; font-size: var(--yazi-kucuk); transition: background-color .3s, color .3s }
 .parcali button:is([aria-pressed='true'], [aria-selected='true']) { background: var(--dolgu); color: var(--dolgu-yazi) }
 .liste { display: grid }
 .liste li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .8rem; align-items: center; min-height: 66px; border-top: 1px solid var(--cizgi) }
 .liste li:first-child { border: 0 }
-.liste li > button:not(.anahtar) { text-align: left; min-height: 56px; font-weight: 540; line-height: 1.25 }
+.liste li > button:not(.anahtar) { text-align: left; min-height: 56px; font-weight: 500; line-height: 1.25 }
 .liste small { display: block; color: var(--soluk); font-weight: 400; font-size: var(--yazi-kucuk) }
 .liste > li > .ik { color: var(--vurgu); justify-self: center }
 /* Cihaz görselleri: aynı zemin, aynı köşe */
@@ -96,14 +96,14 @@ button.kutu:active { transform: scale(.97) }
   background: radial-gradient(circle at 50% 42%, #cdb48c, #dcc8a6 75%);
 }
 [data-tema='gece'] :is(.liste, .calisanlar, .encok, .bakimlar) img { background: radial-gradient(circle at 50% 42%, #5a6d8c, #34486a 75%) }
-.satir { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 1rem; min-height: 60px; border-top: 1px solid var(--cizgi); text-align: left; font-weight: 540; line-height: 1.3; text-decoration: none }
+.satir { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 1rem; min-height: 60px; border-top: 1px solid var(--cizgi); text-align: left; font-weight: 500; line-height: 1.3; text-decoration: none }
 .satir > span { display: flex; gap: .9rem; align-items: center }
 .satir small { display: block; color: var(--soluk); font-weight: 400; font-size: var(--yazi-kucuk) }
 .satir .ik { color: var(--vurgu) }
 .bos { color: var(--soluk); padding: .6rem 0 }
 .ekr .e-kart { border-radius: var(--yr); padding: 1rem }
 .ekr .g-kap text { font-size: 12px }
-.kur-serit { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; width: 100%; min-height: 56px; padding: 0 1.1rem; border-radius: var(--yr); background: #c79a5e2e; box-shadow: inset 0 0 0 1px #c79a5e70; font-weight: 560; text-align: left; line-height: 1.25 }
+.kur-serit { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; width: 100%; min-height: 56px; padding: 0 1.1rem; border-radius: var(--yr); background: #c79a5e2e; box-shadow: inset 0 0 0 1px #c79a5e70; font-weight: 600; text-align: left; line-height: 1.25 }
 .kur-serit .ik { color: var(--vurgu) }
 .kurulu .kur-serit { display: none }
 
@@ -125,7 +125,7 @@ button.kutu:active { transform: scale(.97) }
   display: grid; justify-items: start; align-content: space-between; gap: .3rem; min-height: 104px; padding: .75rem .7rem; border-radius: var(--yr);
   background: var(--kart); text-align: left; line-height: 1.15; transition: background-color .4s, color .4s, transform .3s var(--yay);
 }
-.sahne-d b { font-weight: 580; font-size: var(--yazi-kucuk); align-self: end }
+.sahne-d b { font-weight: 600; font-size: var(--yazi-kucuk); align-self: end }
 .sahne-d small { color: var(--soluk); font-size: var(--yazi-etiket); line-height: 1.2 }
 .sahne-d .ik { color: var(--vurgu) }
 .sahne-d:active { transform: scale(.95) }
@@ -158,13 +158,13 @@ button.kutu:active { transform: scale(.97) }
 .surgu { --d: 0%; position: relative; height: 62px; border-radius: var(--yr); overflow: hidden; background: var(--kart); display: flex; align-items: center; justify-content: space-between; padding: 0 1.1rem; isolation: isolate }
 .surgu::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #e9cd9c, #e2c08e); transform-origin: 0 50%; transform: scaleX(calc(var(--d) / 100%)); clip-path: inset(0) }
 @supports not (transform: scaleX(calc(50% / 100%))) { .surgu::before { transform: none; width: var(--d) } }
-.surgu label { display: flex; gap: .7rem; align-items: center; font-weight: 580; pointer-events: none }
+.surgu label { display: flex; gap: .7rem; align-items: center; font-weight: 600; pointer-events: none }
 .surgu output { font-variant-numeric: tabular-nums; pointer-events: none }
 .surgu.var, .surgu.var .ik { color: #0e1a2b }
 .surgu:not(.var) .ik { color: var(--vurgu) }
 .surgu input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
 .surgu:focus-within { outline: 2px solid var(--vurgu); outline-offset: 2px }
-.derece { display: grid; grid-template-columns: auto 1fr auto 3.4rem auto; align-items: center; gap: .6rem; min-height: 62px; padding: 0 .55rem 0 1.1rem; border-radius: var(--yr); background: var(--kart); font-weight: 580 }
+.derece { display: grid; grid-template-columns: auto 1fr auto 3.4rem auto; align-items: center; gap: .6rem; min-height: 62px; padding: 0 .55rem 0 1.1rem; border-radius: var(--yr); background: var(--kart); font-weight: 600 }
 .derece > .ik { color: var(--vurgu) }
 .derece .yuvarlak { background: var(--zemin2) }
 .derece output { text-align: center; font: 400 1.35rem/1 var(--baslik); font-variant-numeric: tabular-nums }
@@ -204,7 +204,7 @@ button.kutu:active { transform: scale(.97) }
 .parcali.dortlu { background: none; border-radius: 0; padding: 0; border-bottom: 1px solid var(--cizgi) }
 .dortlu button { position: relative; border-radius: 0; color: var(--soluk); font-size: var(--yazi-govde) }
 .dortlu button::after { content: ''; position: absolute; inset: auto 12% -1px; height: 3px; border-radius: 3px; background: var(--bronz); transform: scaleX(0); transition: transform .4s var(--yay) }
-.dortlu button[aria-selected='true'] { background: none; color: var(--yazi); font-weight: 620 }
+.dortlu button[aria-selected='true'] { background: none; color: var(--yazi); font-weight: 600 }
 .dortlu button[aria-selected='true']::after { transform: none }
 .t-govde { display: grid; gap: 1.3rem; animation: sekme .4s var(--yay) }
 .simdi-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem }
@@ -218,7 +218,7 @@ button.kutu:active { transform: scale(.97) }
 .calisanlar { display: grid; gap: .5rem }
 .calisanlar li:not(.bos) { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .55rem .6rem .55rem .55rem; border-radius: var(--yr); background: var(--kart); overflow: hidden }
 .calisanlar button:not(.yuvarlak) { text-align: left; min-height: 48px; line-height: 1.25 }
-.calisanlar b { font-weight: 560; display: block }
+.calisanlar b { font-weight: 600; display: block }
 .calisanlar small { color: var(--soluk); font-size: var(--yazi-kucuk) }
 .ekr .calisanlar .yuvarlak { background: var(--zemin2) }
 .calisanlar li > i { display: none }
@@ -259,7 +259,7 @@ button.kutu:active { transform: scale(.97) }
 .encok { display: grid; gap: .5rem; list-style: none }
 .encok li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .8rem; align-items: center }
 .encok button { text-align: left; min-height: 48px; display: grid; align-content: center; gap: .4rem; line-height: 1.2 }
-.encok b { font-weight: 560 }
+.encok b { font-weight: 600 }
 .encok i { height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--yazi) 10%, transparent); overflow: hidden }
 .encok u { display: block; height: 100%; border-radius: 9px; background: var(--g1); transition: width .6s var(--yay) }
 .encok li > span { font-variant-numeric: tabular-nums; font-size: var(--yazi-kucuk) }
@@ -268,7 +268,7 @@ button.kutu:active { transform: scale(.97) }
 /* Bakım */
 .bakimlar { display: grid; gap: .5rem }
 .bakimlar li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .8rem; align-items: center; min-height: 64px }
-.bakimlar b { font-weight: 560; line-height: 1.25; display: block }
+.bakimlar b { font-weight: 600; line-height: 1.25; display: block }
 .bakimlar small { color: var(--soluk); font-size: var(--yazi-kucuk); line-height: 1.3; display: block }
 .bakimlar i { display: block; height: 6px; margin-top: .4rem; border-radius: 9px; background: linear-gradient(var(--g3), var(--g3)) 0 0 / var(--d) 100% no-repeat, color-mix(in srgb, var(--yazi) 10%, transparent) }
 .bakimlar .az i { background: linear-gradient(#a53a22, #a53a22) 0 0 / var(--d) 100% no-repeat, color-mix(in srgb, var(--yazi) 10%, transparent) }
@@ -282,11 +282,11 @@ button.kutu:active { transform: scale(.97) }
 .kurallar li:first-child { border: 0 }
 .kurallar li > div { grid-column: 2 }
 .kurallar li > .anahtar { grid-column: 4 }
-.kurallar b { font-weight: 580 }
+.kurallar b { font-weight: 600 }
 .kurallar small { color: var(--soluk); font-size: var(--yazi-etiket) }
 .kurallar .yeni { animation: yeni .7s var(--yay) }
 .kural-form { gap: .9rem !important }
-.kural-form label { display: grid; gap: .35rem; font-weight: 540; font-size: var(--yazi-kucuk) }
+.kural-form label { display: grid; gap: .35rem; font-weight: 500; font-size: var(--yazi-kucuk) }
 .kural-form select, .kural-form input { width: 100%; min-height: 48px; padding: 0 .9rem; border: 1px solid color-mix(in srgb, var(--yazi) 45%, transparent); border-radius: 14px; background: var(--zemin); font-weight: 400; font-size: var(--yazi-govde) }
 .kural-form .parcali { background: var(--zemin) }
 .kural-form .dugme .ik { color: currentColor }
@@ -304,7 +304,7 @@ button.kutu:active { transform: scale(.97) }
 .kilit ul { align-self: end; display: grid; gap: .5rem; margin-bottom: 1.2rem }
 .kilit li { display: flex; gap: .8rem; align-items: center; padding: .8rem 1rem; border-radius: 20px; background: #0e1a2bc4; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: var(--yazi-govde); line-height: 1.3 }
 .kilit li .ik { color: #e2c08e }
-.kilit-ac { justify-self: center; display: grid; justify-items: center; align-content: end; gap: .6rem; min-height: 64px; padding: 0 1.5rem; font-weight: 560 }
+.kilit-ac { justify-self: center; display: grid; justify-items: center; align-content: end; gap: .6rem; min-height: 64px; padding: 0 1.5rem; font-weight: 600 }
 .kilit-ac::after { content: ''; width: 132px; height: 5px; border-radius: 9px; background: #fff; animation: yuksel 2.2s var(--yumusak) infinite }
 @keyframes yuksel { 50% { transform: translateY(-7px) } }
 
