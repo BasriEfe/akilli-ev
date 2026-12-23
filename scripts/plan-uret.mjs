@@ -10,7 +10,7 @@ const { t, s, hata } = await ac({ w: W, h: H })
 // Giriş canlandırması ve otomasyonlar kapalı: çekim sırasında evin durumu kendi kendine değişmesin
 await s.addInitScript(() => { sessionStorage.setItem('ozd-giris', '1'); localStorage.setItem('ozd-kural', '["yagmur","film","gece","kapi","cikis","nem"]') })
 await s.goto('http://localhost:5173/'); await s.waitForFunction('window.ev?.icHazir', null, { timeout: 90000 })
-await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(canvas),#deneyim>*:not(#sahne){display:none!important}' })
+await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(.ev-kap),#deneyim>*:not(#sahne){display:none!important}' })
 const bekle = n => s.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i > n ? r() : requestAnimationFrame(f)); f() }), n)
 await s.evaluate(async () => {
   window.k = await import('/src/js/core/store.js'); window.C = (await import('/src/js/core/devices.js')).CIHAZLAR; window.O = (await import('/src/js/core/devices.js')).ODALAR
