@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Eskiz</title>
+    <!-- Ana sayfanın eskizi: sahnenin kurşun kalem çizimi (sitenin kendi açılışından), üstünde elle çizilmiş gibi yerleşim -->
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        background: #f6eedf;
+        color: #262932;
+        font-family: Noteworthy, 'Bradley Hand', cursive;
+      }
+      .kalem,
+      .izgara,
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 1440px;
+        height: 900px;
+      }
+      .kalem {
+        mix-blend-mode: multiply;
+      }
+      .izgara {
+        background: repeating-linear-gradient(90deg, #6d86ad2e 0 86px, #0000 86px 110px) 72px 0 / 1296px 100% no-repeat;
+      }
+      p {
+        position: absolute;
+        white-space: nowrap;
+      }
+      .dev {
+        font-weight: 300;
+        font-size: 124px;
+        line-height: 1;
+      }
+      .not {
+        font-weight: 300;
+        font-size: 27px;
+        line-height: 1;
+        color: #a5472a;
+      }
+      .mavi {
+        color: #3d5f9c;
+      }
+      svg {
+        fill: none;
+        stroke: #2c2f38;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .n {
+        stroke: #a5472a;
+        stroke-width: 2.2;
+      }
+      .i {
+        stroke-width: 1.3;
+        stroke: #555963;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="izgara"></div>
+    <img class="kalem" src="./img/eskiz-kalem.webp" alt="" />
+    <svg viewBox="0 0 1440 900">
+      <filter id="el" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="2" seed="7" />
+        <feDisplacementMap in="SourceGraphic" scale="7" />
+      </filter>
+      <g filter="url(#el)">
+        <!-- Üst menü -->
+        <path d="M24 14H1420M1414 6V82M1421 76H22M30 83V9" />
+        <path d="M50 45l17-15 17 15M55 41v22h24V41M63 63V51h8v12" />
+        <path
+          d="M318 43h52M434 43h48M542 43h44M644 43h42M742 43h46M842 43h50M1046 43h16M1080 43h34M1140 33h52v20h-52zM1230 26h176v36h-176z" />
+        <!-- Başlığın oturduğu çizgiler -->
+        <path class="i" d="M66 342H602M66 452H602M868 342H1062M868 452H1062" />
+        <!-- Butonlar -->
+        <path d="M536 760h190v48H536zM742 760h158v48H742z" />
+        <path class="i" d="M574 786h116M780 786h86" />
+        <path d="M664 838h22v34h-22zM675 848v8" />
+        <!-- Notlar -->
+        <path class="n" d="M646 368L548 214H446M804 520l92 104h196M905 782h72" />
+      </g>
+    </svg>
+    <p class="dev" style="left: 74px; top: 326px">Geleceğin</p>
+    <p class="dev" style="left: 876px; top: 326px">Evi</p>
+    <p class="not" style="left: 346px; top: 196px">27. kat</p>
+    <p class="not" style="left: 906px; top: 588px">kaydırınca kule yaklaşır</p>
+    <p class="not" style="left: 990px; top: 766px">3D gezi buradan</p>
+    <p class="not mavi" style="left: 76px; top: 104px">12 kolon: 86 + 24, kenar 72</p>
+  </body>
+</html>
