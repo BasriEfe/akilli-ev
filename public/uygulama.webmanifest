@@ -29,16 +29,20 @@
   ],
   "shortcuts": [
     {
-      "name": "Odalar",
-      "url": "./app.html#/odalar"
+      "name": "Takip",
+      "url": "./app.html#/takip/akis"
     },
     {
-      "name": "Güvenlik",
-      "url": "./app.html#/guvenlik"
+      "name": "Cihazlar",
+      "url": "./app.html#/cihazlar"
+    },
+    {
+      "name": "Kameralar",
+      "url": "./app.html#/takip/guvenlik"
     },
     {
       "name": "Enerji",
-      "url": "./app.html#/enerji"
+      "url": "./app.html#/takip/enerji"
     }
   ]
 }
