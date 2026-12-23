@@ -3,7 +3,7 @@
 /* ---------- Ev telefona girer ---------- */
 .tel-sahne {
   position: absolute; inset: 0; z-index: 0; visibility: hidden; overflow: hidden;
-  display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: .9rem;
+  display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); align-content: start; gap: .9rem;
   padding: calc(max(.7rem, env(safe-area-inset-top)) + 4.6rem) var(--kenar) 0;
   background: radial-gradient(120% 70% at 50% 110%, var(--zemin2), var(--zemin) 70%);
 }
@@ -171,4 +171,8 @@
   .dalis-uzay { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; padding: 2.5rem var(--kenar) 0 }
   .dalis-uzay li { position: static; width: auto }
   .d-cihaz { display: none }
+  .d-son, .d-son img { width: 100%; height: auto }
+  .d-son img { aspect-ratio: 4 / 3 }
+  .d-son span { display: grid }
+  .d-son a::after { display: none }
 }

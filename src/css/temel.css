@@ -52,6 +52,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; touch-action:
 [hidden] { display: none !important }
 .ik { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none }
 .ik .dolu { fill: currentColor }
+/* Gündüz ve gece için ayrı görsel: görünmeyen hiç inmez */
+:root:not([data-tema='gece']) .tema-gece, [data-tema='gece'] .tema-gun { display: none }
 .gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .atla { position: fixed; left: 1rem; top: -5rem; z-index: 200; background: var(--dolgu); color: var(--dolgu-yazi); padding: .8rem 1.2rem; border-radius: 99px; transition: top .2s }
 .atla:focus { top: 1rem }

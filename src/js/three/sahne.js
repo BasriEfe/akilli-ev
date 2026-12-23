@@ -118,7 +118,7 @@ export class Ev {
     this.kirli = true
   }
   poz(dt) {
-    const k = this.kam; const hd = this.icHazir ? this.p : Math.min(this.p, SINIR); this.ph += (hd - this.ph) * (dt ? 1 - Math.exp(-4.2 * dt) : 1); if (Math.abs(hd - this.ph) < .0003) this.ph = hd
+    const k = this.kam; const hd = this.icHazir ? this.p : Math.min(this.p, SINIR); this.ph += (hd - this.ph) * (dt && !this.sakin ? 1 - Math.exp(-4.2 * dt) : 1); if (Math.abs(hd - this.ph) < .0003) this.ph = hd
     this.qh += (this.q - this.qh) * (dt ? 1 - Math.exp(-7 * dt) : 1); if (Math.abs(this.q - this.qh) < .0006) this.qh = this.q
     let fov, yakin = .5
     if (this.oda && !this.gecisK) {

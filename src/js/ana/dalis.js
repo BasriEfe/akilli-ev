@@ -12,7 +12,7 @@ const DIZI = [
   ['oda', 'calisma', -.7, -.36, 1920], ['cihaz', 'masalamba', .3, .74, 2140], ['oda', 'banyo1', .74, .28, 2400], ['cihaz', 'temizleyici', -.34, .72, 2620],
   ['oda', 'koridor', -.74, .16, 2880], ['cihaz', 'camasir', .34, -.7, 3080], ['oda', 'banyo2', .72, -.3, 3340]
 ]
-const SON = 4300, BITIS = 5560 // balkonun derinliği ve kameranın durduğu yer
+const SON = 4300, BITIS = SON + 995 // balkonun derinliği ve ekranı tam doldurduğu yer
 
 export function dalisBolumu({ azHareket }) {
   const bolum = $('#odalar'), uzay = $('#dalis-uzay'), orta = bolum.querySelector('.dalis-orta')
@@ -25,7 +25,7 @@ export function dalisBolumu({ azHareket }) {
     for (const k of kart) k.e.querySelector('a')?.addEventListener('focus', e => { if (e.target.matches(':focus-visible')) scrollTo({ top: konum(k.d) }) })
     ciz()
   }
-  const konum = d => bolum.offsetTop + (bolum.offsetHeight - innerHeight) * Math.min(1, (d + 60) / BITIS)
+  const konum = d => bolum.offsetTop + (bolum.offsetHeight - innerHeight) * Math.min(1, (d + 60) / BITIS) * .94
 
   function ciz() {
     if (azHareket) return
@@ -45,7 +45,7 @@ export function dalisBolumu({ azHareket }) {
     if (acik && Math.abs(zh - z) + Math.abs(hx - ex) * 60 + Math.abs(hy - ey) * 60 > .3) requestAnimationFrame(kare); else calisir = false
   }
   const basla = () => { if (!calisir && acik && !azHareket) { calisir = true; requestAnimationFrame(kare) } }
-  function kaydir() { const r = bolum.getBoundingClientRect(); zh = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))) * BITIS; basla() }
+  function kaydir() { const r = bolum.getBoundingClientRect(); zh = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)) / .94) * BITIS; basla() }
   new IntersectionObserver(([g]) => { acik = g.isIntersecting; basla() }, { rootMargin: '20%' }).observe(bolum)
   addEventListener('scroll', kaydir, { passive: true }); addEventListener('resize', () => { kaydir(); ciz() })
   if (matchMedia('(pointer: fine)').matches) bolum.addEventListener('pointermove', e => { hx = e.clientX / innerWidth * 2 - 1; hy = e.clientY / innerHeight * 2 - 1; basla() })

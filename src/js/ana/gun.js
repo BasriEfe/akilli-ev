@@ -15,6 +15,8 @@ export function gunBolumu({ azHareket, git, evdeGor }) {
   const kok = import.meta.env.BASE_URL
   gorsel.innerHTML = GUN.map(([k]) => `<picture data-mod="${k}"><source media="(max-aspect-ratio: 3/4)" srcset="${kok}img/gun/${k}-dik.webp"><img src="${kok}img/gun/${k}.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async"></picture>`).join('')
   const resim = [...gorsel.children]
+  // Bölüme yaklaşırken görseller önceden çözülür, kaydırma takılmaz
+  new IntersectionObserver(([g], o) => { if (!g.isIntersecting) return; o.disconnect(); gorsel.querySelectorAll('img').forEach(i => { i.loading = 'eager'; i.decode?.().catch(() => {}) }) }, { rootMargin: '250% 0px' }).observe(bolum)
   let simdi = -1
 
   function yaz(i) {

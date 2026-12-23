@@ -23,7 +23,8 @@ const durakOlc = () => { durak.kus = kok.classList.contains('webgl-yok') ? 0 : $
 const kusY = () => bolum.offsetTop + durak.kus
 // Önce yükleme ekranı boyansın, ağır 3D kurulum ondan sonra başlasın
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 250) })
-try { ev = new Ev($('#ev')) } catch (e) { console.info('WebGL yok, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; kok.classList.add('webgl-yok') }
+try { ev = new Ev($('#ev')) } catch (e) { console.info('WebGL yok, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; $('#ic-yukle').remove(); kok.classList.add('webgl-yok') }
+if (ev) ev.sakin = azHareket
 durakOlc()
 // --- Kuş bakışı oda etiketleri ve oda değiştirme düğmeleri ---
 const etiket = {}, hudOda = {}
@@ -61,10 +62,12 @@ function ac(id, kiyafet) { const d = ev.daire.cihaz[id], q = ev.ekranaYansit(d.m
 const alt = [...document.querySelectorAll('.altyazi p')].map(p => ({ p, a: p.dataset.a.split(',').map(Number) }))
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 function oku() {
-  const y = -bolum.getBoundingClientRect().top; ilerleme = durak.kus ? Math.min(1, Math.max(0, y / durak.kus)) : 1; if (ev && !odada) ev.p = ilerleme
-  const a = ss(0, .13, ilerleme); sahne.style.setProperty('--ayr', a.toFixed(4)); for (const { p, a: [x, y] } of alt) { const o = ss(x, x + .035, ilerleme) * (1 - ss(y - .03, y, ilerleme)); p.style.opacity = o; p.style.transform = `translateY(${(1 - ss(x, x + .05, ilerleme)) * 40 - ss(y - .04, y, ilerleme) * 40}px)`; p.style.filter = o > .98 ? '' : `blur(${(1 - o) * 8}px)`; p.style.visibility = o < .01 ? 'hidden' : 'visible' }
+  const y = -bolum.getBoundingClientRect().top
   // Kuş bakışında kısa bir durak vardır, ardından ev telefona girer
   const esik = innerHeight * .16, q = odada ? 0 : Math.min(1, Math.max(0, (y - durak.kus - esik) / (durak.tel - durak.kus - esik)))
+  // 3D yoksa sabit görselden doğrudan telefona geçilir
+  ilerleme = durak.kus ? Math.min(1, Math.max(0, y / durak.kus)) : Math.min(.9, q * 2); if (ev && !odada) ev.p = ilerleme
+  const a = ss(0, .13, ilerleme); sahne.style.setProperty('--ayr', a.toFixed(4)); for (const { p, a: [x, y] } of alt) { const o = ss(x, x + .035, ilerleme) * (1 - ss(y - .03, y, ilerleme)); p.style.opacity = o; p.style.transform = `translateY(${(1 - ss(x, x + .05, ilerleme)) * 40 - ss(y - .04, y, ilerleme) * 40}px)`; p.style.filter = o > .98 ? '' : `blur(${(1 - o) * 8}px)`; p.style.visibility = o < .01 ? 'hidden' : 'visible' }
   telefon.kaydir(q, Math.min(telefon.adimSayisi - 1, Math.floor((y - durak.tel) / (durak.son - durak.tel) * telefon.adimSayisi)))
   $('#ipucu').classList.toggle('yok', ilerleme > .03); $('#ic-yukle')?.classList.toggle('gor', ilerleme > .2 && q < .1); $('#acilis').classList.toggle('kapali', ilerleme > .06)
   kok.classList.toggle('kusta', ilerleme > .93 && q < .02); kok.classList.toggle('gecti', y > durak.son + innerHeight * .6); if (ilerleme > .5) telefon.yukle()

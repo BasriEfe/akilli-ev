@@ -4,6 +4,8 @@ import { mkdirSync } from 'node:fs'
 import { ac } from './cek.mjs'
 const K = 'public/img'; mkdirSync(K + '/cihaz', { recursive: true })
 const { t, s, hata } = await ac({ w: 1200, h: 900 }), ne = process.argv[2] || 'hepsi'
+// Otomasyonlar kapalı: çekim sırasında evin durumu kendi kendine değişmesin
+await s.addInitScript(() => { sessionStorage.setItem('ozd-giris', '1'); localStorage.setItem('ozd-kural', '["yagmur","film","gece","gunduz","kapi","cikis","nem"]') })
 await s.goto('http://localhost:5173/#oda=salon'); await s.waitForFunction('window.ev?.icHazir&&ev.oda&&!ev.gecisK', null, { timeout: 90000 })
 await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(.ev-kap){display:none!important}' })
 const bek = n => s.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i > n ? r() : requestAnimationFrame(f)); f() }), n)
@@ -16,7 +18,7 @@ if (ne === 'gun') {
   for (const [m, oda, gece, ad] of GUN) {
     await s.evaluate(async ([m, oda, gece]) => { const k = await import('/src/js/core/store.js'); ev.hizli = true; ev.enKalite = ev.kalite = 1; ev.uyarla = () => {}; k.sifirla(); k.genelAyarla({ gece: !!gece }); k.modUygula(m); k.genelAyarla({ gece: !!gece }); ev.dunya.ayarla({ gece: !!gece, hava: 'gunesli' }, true); await ev.odayaGir(oda) }, [m, oda, gece]); await bek(100)
     await s.evaluate(() => ev.sonda(ev.oda)); await bek(24)
-    let g = sharp(await s.screenshot()).resize(dik ? 900 : 1920); if (m === 'uyku') g = g.linear(1.5, 6); if (m === 'cikis') g = g.modulate({ saturation: 1.1 }).linear(1.06, 0)
+    let g = sharp(await s.screenshot()).resize(dik ? 900 : 1920); if (m === 'uyku') g = g.linear(1.5, 6); if (m === 'cikis') g = g.modulate({ saturation: 1.3 }).linear([1.24, 1.19, 1.11], [2, 1, 0])
     await g.webp({ quality: 76 }).toFile(`${K}/${ad || 'gun/' + m + (dik ? '-dik' : '')}.webp`)
   }
 } else if (ne !== 'cihaz') {

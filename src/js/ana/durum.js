@@ -59,7 +59,7 @@ export function durumBolumu({ azHareket }) {
 
   // Kapanış ve künye görselleri kaydırırken çerçevesinin içinde kayar
   if (!azHareket) {
-    const g = [[$('.kunye-kemer img'), 9], [$('#kapanis-gorsel'), 12]]
+    const g = [...document.querySelectorAll('.kunye-kemer img')].map(e => [e, 9]).concat([[$('#kapanis-gorsel'), 12]])
     const kay = () => { for (const [e, m] of g) { const r = e.parentElement.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) continue; const q = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2); e.style.transform = `translateY(${(q * m).toFixed(2)}%) scale(1.2)` } }
     addEventListener('scroll', kay, { passive: true }); kay()
   }
