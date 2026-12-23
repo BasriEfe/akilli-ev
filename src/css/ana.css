@@ -55,7 +55,10 @@
 .webgl-yok .deneyim {
   height: 380vh;
 }
-.webgl-yok .kaydir-ipucu {
+/* 3D açılamadığında yalnızca 3D ile çalışan düğmeler gizlenir */
+.webgl-yok .kaydir-ipucu,
+.webgl-yok #btn-gez,
+.webgl-yok #btn-tekrar {
   display: none;
 }
 .cizimde .ust,

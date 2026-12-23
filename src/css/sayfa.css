@@ -1045,6 +1045,7 @@ main {
   transition:
     background-color 0.35s,
     box-shadow 0.35s;
+  white-space: nowrap;
 }
 .katlar b {
   flex: none;

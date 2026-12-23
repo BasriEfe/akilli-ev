@@ -171,6 +171,12 @@
     color: var(--yazi);
   }
 }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .o-serit a {
+    padding-inline: 0.45rem;
+    font-size: var(--yazi-kucuk);
+  }
+}
 /* Dar ekranda şeridin sağı solar: devamı olduğu anlaşılır */
 @media (max-width: 899px) {
   .o-serit ul {
