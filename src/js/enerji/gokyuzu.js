@@ -14,7 +14,9 @@ const yumusak = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
-const kw = v => (Math.abs(v) < 1 ? `${sayi(Math.round(Math.abs(v) * 100) * 10)} W` : `${sayi(Math.abs(v), 1)} kW`)
+// Saat kayarken onluk adımlarla, şu anda ise cihazların gerçek toplamıyla yazar
+const kw = (v, adim) =>
+  Math.abs(v) < 1 ? `${sayi(Math.round((Math.abs(v) * 1000) / adim) * adim)} W` : `${sayi(Math.abs(v), 1)} kW`
 const saatYaz = s => {
   const d = Math.round(s * 60) % 1440
   return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`
@@ -172,8 +174,9 @@ export function gokyuzu({ azHareket }) {
     hat('pil', a.pil, `M${bx} ${by}H${kx + 5 + yc}q-${yc} 0 -${yc} -${yc}V${ky}`)
     hat('sebeke', a.sebeke, `M${sx} ${sy}H${kx - 5 + yc}q-${yc} 0 -${yc} -${yc}V${ky}`)
     // Yazılar
-    yaz('gunes', a.gunes > 0.02 ? kw(a.gunes) : T(['Üretim yok', 'No output']))
-    yaz('ev', kw(a.ev))
+    const adim = canli ? 1 : 10
+    yaz('gunes', a.gunes > 0.02 ? kw(a.gunes, adim) : T(['Üretim yok', 'No output']))
+    yaz('ev', kw(a.ev, adim))
     yaz('pil', T([`%${sayi(a.doluluk)}`, `${sayi(a.doluluk)}%`]))
     altYaz(
       'pil',
@@ -183,7 +186,7 @@ export function gokyuzu({ azHareket }) {
           ? ['Pil doluyor', 'Charging']
           : ['Pil', 'Battery']
     )
-    yaz('sebeke', Math.abs(a.sebeke) > 0.03 ? kw(a.sebeke) : '0 W')
+    yaz('sebeke', Math.abs(a.sebeke) > 0.03 ? kw(a.sebeke, adim) : '0 W')
     altYaz('sebeke', a.sebeke < -0.03 ? ['Şebekeye satılan', 'Sold to the grid'] : ['Şebekeden', 'From the grid'])
     $('#gk-cumle').textContent = T(cumle(a))
     $('#gk-saat').textContent = saatYaz(saat)
@@ -224,10 +227,13 @@ export function gokyuzu({ azHareket }) {
       const q = Math.min(1, (z - b) / sure),
         e = q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2
       saat = (bas + (hedef - bas) * e + 24) % 24
-      if (q === 1) saat = hedef
+      // Şu ana varınca örnek günden evin gerçek değerlerine geçilir
+      if (q === 1) {
+        saat = hedef % 24
+        canli = saat === simdiSaat()
+      }
       ciz()
       if (q < 1) kare = requestAnimationFrame(f)
-      else if (hedef === simdiSaat()) canli = true
     }
     kare = requestAnimationFrame(f)
   }
