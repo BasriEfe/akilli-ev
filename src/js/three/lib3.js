@@ -119,7 +119,7 @@ const tarif = {
   pirinc: () => duz('#c2965a', .28, 1), pirincKoyu: () => duz('#7b5a33', .4, 1), krom: () => duz('#e2dfda', .16, 1, { envMapIntensity: .8 }), celik: () => duz('#b9b4ac', .38, .85, { envMapIntensity: .7 }), siyah: () => duz('#111419', .35, .3), mat: () => duz('#1b1f26', .8), beyaz: () => duz('#f3f0ea', .35), beyazMat: () => duz('#ece7dd', .8), lacivert: () => duz('#1a2c47', .45), karamel: () => duz('#a9713d', .55), gri: () => duz('#73777c', .6), seramik: () => duz('#fbf9f4', .08),
   cam: () => camsi(duz('#4d6570', .02, 0, { transparent: true, opacity: .07, depthWrite: false })), camKoyu: () => duz('#0a0f18', .05, .4, { envMapIntensity: 1.3 }), buzlu: () => duz('#e8f1f4', .6, 0, { transparent: true, opacity: .45, depthWrite: false }),
   su: () => duz('#7fc1d4', .04, 0, { transparent: true, opacity: .55, depthWrite: false }), yaprak: () => duz('#4c6b3c', .7, 0, { side: 2 }), toprak: () => duz('#3b2a1e', 1), kan: () => duz('#b5472f', .5),
-  battaniye: () => kms('terry_cloth', '#93603c', .5, { side: 2 }), yaprakCift: () => duz('#4c7a3a', .55, 0, { side: 2 }), kagit: () => duz('#ddd2bc', .9, 0, { side: 2 }), bayrak1: () => duz('#b5472f', .9, 0, { side: 2 }), bayrak2: () => duz('#e6d6b6', .9, 0, { side: 2 }), bayrak3: () => duz('#2a466f', .9, 0, { side: 2 }), bayrak4: () => duz('#c1914f', .9, 0, { side: 2 })
+  nevresim: () => kms('rough_linen', '#f1ebdf', .7, { side: 2 }), battaniye: () => kms('terry_cloth', '#93603c', .5, { side: 2 }), yaprakCift: () => duz('#4c7a3a', .55, 0, { side: 2 }), kagit: () => duz('#ddd2bc', .9, 0, { side: 2 }), bayrak1: () => duz('#b5472f', .9, 0, { side: 2 }), bayrak2: () => duz('#e6d6b6', .9, 0, { side: 2 }), bayrak3: () => duz('#2a466f', .9, 0, { side: 2 }), bayrak4: () => duz('#c1914f', .9, 0, { side: 2 })
 }
 const bellek = {}
 export const M = new Proxy({}, { get: (_, k) => (bellek[k] ??= Object.assign(tarif[k](), { name: k })) })
@@ -145,6 +145,42 @@ export function mk(ust, geo, mat, yer = [0, 0, 0], o = {}) {
   ust.add(m); return m
 }
 export const B = (u, w, h, d, mat, yer, o = {}) => mk(u, o.r ? new RoundedBoxGeometry(w, h, d, o.seg || 2, Math.min(o.r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d), mat, yer, o)
+// Kırlent: ortası dolgun, kenarı dikişli, köşeleri sivri yastık
+export function kirlent(ust, en, boy, kalin, mat, yer = [0, 0, 0], o = {}) {
+  const n = 26, konum = [], sira = [], kenar = []
+  const yuz = yon => {
+    const bas = konum.length / 3
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const u = i / n * 2 - 1, v = j / n * 2 - 1, uc = Math.abs(u * v)
+      const dolgu = Math.pow((1 - u ** 4) * (1 - v ** 4), .5) * (1 - v * .16)
+      const kiris = Math.sin(Math.atan2(v, u) * 16 + yon) * .0045 * uc * (1 - uc) * 4 // köşelere toplanan kırışıklar
+      konum.push(en / 2 * u * (1 - .08 * (1 - v * v)), boy / 2 * v * (1 - .08 * (1 - u * u)), yon * (kalin / 2 * dolgu + kiris * dolgu))
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = bas + j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; yon > 0 ? sira.push(a, b, d, a, d, c) : sira.push(a, d, b, a, c, d) }
+  }
+  yuz(1); yuz(-1)
+  for (let i = 0; i < n * 4; i++) { const k = i / n, t = k % 1 * 2 - 1, [u, v] = [[t, -1], [1, t], [-t, 1], [-1, -t]][Math.floor(k)]; kenar.push(new THREE.Vector3(en / 2 * u * (1 - .08 * (1 - v * v)), boy / 2 * v * (1 - .08 * (1 - u * u)), 0)) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(konum, 3)); g.setIndex(sira); g.computeVertexNormals()
+  const m = mk(ust, g, mat, yer, { golge: true, ...o }), d = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kenar, true, 'catmullrom', .2), 120, .0055, 6, true); mk(m, d, o.dikis || mat, [0, 0, 0], { golge: false })
+  return m
+}
+// Yatağa serilen kumaş: üstte hafif kırışır, iki yandan pile yaparak sarkar
+export function serili(ust, { en, y, z0, z1, sark = .22, mat, kir = .007 }) {
+  const nx = 72, nz = 40, r = .07, yari = en / 2 - r, boy = yari + r * Math.PI / 2 + sark
+  const g = new THREE.PlaneGeometry(1, 1, nx, nz), p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const s = p.getX(i) * 2 * boy, z = z0 + (z1 - z0) * (.5 - p.getY(i)), m = Math.abs(s), yon = Math.sign(s)
+    const kirisik = (Math.sin(s * 5.3 + z * 3.1) + Math.sin(s * 2.2 - z * 7.4 + 1) * .8 + Math.sin(z * 15 + s * 1.7) * .35) * kir
+    let x = s, h = y + kirisik
+    if (m > yari) { // kenardan aşağı dönen kısım
+      const a = Math.min((m - yari) / r, Math.PI / 2), in2 = Math.max(0, m - yari - r * Math.PI / 2), pile = Math.sin(z * 17 + yon) * .012 + Math.sin(z * 7.3) * .012
+      x = yon * (yari + r * Math.sin(a) + pile * in2 / sark + in2 * .06); h = y - r * (1 - Math.cos(a)) - in2 * (1 + Math.sin(z * 9 + yon * 2) * .05) + kirisik * (1 - a / 1.6)
+    }
+    p.setXYZ(i, x, h, z)
+  }
+  g.computeVertexNormals(); const m = mk(ust, g, mat, [0, 0, 0], { golge: true }); m.material.side = 2
+  return m
+}
 export const S = (u, r1, r2, h, mat, yer, o = {}) => mk(u, new THREE.CylinderGeometry(r1, r2, h, o.seg || 28, 1, !!o.acik), mat, yer, o)
 export const K = (u, r, mat, yer, o = {}) => mk(u, new THREE.SphereGeometry(r, o.seg || 20, o.seg2 || 14, 0, Math.PI * 2, 0, o.yari ? Math.PI / 2 : Math.PI), mat, yer, o)
 export const H = (u, r, t, mat, yer, o = {}) => mk(u, new THREE.TorusGeometry(r, t, o.s2 || 10, o.seg || 40, o.yay || Math.PI * 2), mat, yer, o)
