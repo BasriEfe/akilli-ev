@@ -67,7 +67,7 @@ const cevrimdisi = () => ({
 // Arama motorları ve paylaşım: başlık ile açıklama sayfadan okunur, canonical, Open Graph, JSON-LD ve site haritası üretilir
 const ADRES = 'https://basriefe.github.io/akilli-ev/',
   adresi = ad => ADRES + (ad === 'index' ? '' : ad + '.html')
-const arama = () => ({
+export const arama = () => ({
   name: 'arama',
   transformIndexHtml: {
     order: 'pre',
@@ -80,7 +80,7 @@ const arama = () => ({
           ? html.replace('<head>', `<head>\n<base href="${new URL(ADRES).pathname}">`)
           : html
       const baslik = al(/<title[^>]*>([^<]+)/),
-        aciklama = al(/name="description" content="([^"]+)/),
+        aciklama = al(/name="description"\s+content="([^"]+)/),
         url = adresi(ad),
         gorsel = `${ADRES}img/og/${ad}.jpg`
       const ev = {
@@ -137,12 +137,14 @@ const arama = () => ({
           ]
         })
       // Sayfadaki sık sorulan sorular arama motorlarına da soru-cevap olarak verilir
-      const sorular = [...html.matchAll(/<details name="sss"><summary[^>]*>([^<]+)<\/summary><p[^>]*>([^<]+)<\/p>/g)]
+      const sorular = [
+        ...html.matchAll(/<details name="sss">\s*<summary[^>]*>([^<]+)<\/summary>\s*<p[^>]*>([^<]+)<\/p>/g)
+      ].map(([, soru, cevap]) => [soru, cevap].map(y => y.trim().replace(/\s+/g, ' ')))
       if (sorular.length)
         grafik.push({
           '@type': 'FAQPage',
           '@id': url + '#sorular',
-          mainEntity: sorular.map(([, soru, cevap]) => ({
+          mainEntity: sorular.map(([soru, cevap]) => ({
             '@type': 'Question',
             name: soru,
             acceptedAnswer: { '@type': 'Answer', text: cevap }
