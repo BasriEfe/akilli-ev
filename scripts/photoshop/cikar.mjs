@@ -41,11 +41,11 @@ html.yk .yk-ust:not(.yk-duz) { border-radius: 0 !important; clip-path: none !imp
 html.yk-cam .yk-sec * { visibility: hidden !important } html .yk-yok.yk-yok, html.yk .yk-sec .yk-yok.yk-yok, html.yk .yk-sec .yk-yok.yk-yok * { visibility: hidden !important }
 .imlec, .bildirimler { display: none !important }`
 
-export async function ac2({ w, h, tarih = '2026-12-22T10:30:00', gece = false, az = false, dpr = 2, depo = {} }) {
+export async function ac2({ w, h, tarih = '2026-12-29T10:30:00', gece = false, az = false, dpr = 2, depo = {} }) {
   const p = await ac({ w, h, dpr, dokun: w < 800, reducedMotion: az ? 'reduce' : 'no-preference' })
   await p.s.addInitScript(
     ([g, d, tarih]) => {
-      // Site her seferinde aynı saatte açılır: 22 Aralık 2026, 10.30
+      // Site her seferinde aynı saatte açılır: 29 Aralık 2026, 10:30
       const G = Date,
         bas = new G(tarih).getTime()
       window.Date = class extends G {

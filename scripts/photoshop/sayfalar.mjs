@@ -45,7 +45,7 @@ const CIHAZ = `e => {
 
 // Akıllı nesnelerin dosya adları: düğmede üstündeki yazı, cihaz kartında cihazın kimliği
 const DUGME = { anahtar: `e => 'buton ' + e.innerText` }
-const CIHAZ_DOSYA = `e => 'cihaz ' + e.dataset.id`
+const CIHAZ_DOSYA = `e => 'cihaz ' + e.dataset.id.replace(/-?(banyo)?1$/, ' ebeveyn').replace(/-?(banyo)?2$/, ' genel')`
 const ANAHTAR = {
   anahtar: `e => 'anahtar ' + (e.matches('[aria-checked=true],[aria-pressed=true]') ? 'acik' : 'kapali')`,
   ic: [
@@ -64,12 +64,25 @@ const HOVER = [
   ['zemin', 'kutu', '.', { renkten: '::before' }]
 ]
 const TELEFON = {
+  tasan: 6,
   ic: [
     ['kamera', 'kutu', '.tel-ada'],
     ['ekran', 'resim', '.tel-ekran'],
-    ['cerceve', 'resim', '.', { haric: '.tel-ekran, .tel-ada' }]
+    [
+      'cerceve',
+      'resim',
+      '.',
+      {
+        haric: '.tel-ekran, .tel-ada',
+        duz: true,
+        tasan: 6,
+        css: 'html.yk .tel.yk-sec { box-shadow: 0 0 0 2px #8f7a60, inset 0 0 0 3px #0a0908 !important }'
+      }
+    ]
   ]
 }
+// Uygulama sayfasında telefonun arkasındaki kemer
+const KEMER = ad => [ad, 'gecis', '^.u-tel', { sahte: '::before' }]
 // Sayfanın üstünde yüzen sesli asistan düğmesi, ilk bölümün grubunda durur
 const ASISTAN = [
   'asistan',
@@ -104,7 +117,7 @@ export const MENU = {
       }
     ],
     ['linkler', 'yazi', 'nav.menu a'],
-    ['secili', 'kutu', 'nav.menu a[aria-current]', { sahte: '::after' }],
+    ['secili', 'kutu', 'nav.menu a[aria-current]', { sahte: '::after', istege: true }],
     ['ses', 'ikon', '#btn-ses'],
     [
       'dil',
@@ -283,12 +296,21 @@ const ANA = {
           }
         ],
         [
-          'cihaz',
-          'resim',
-          '.d-cihaz img',
+          'cihazlar',
+          'grup',
+          '.',
           {
-            tasan: 40,
-            her: `e => (${CIHAZ})(e).replace('isik', 'avize').replace('asistan', 'sesli asistan')`
+            ic: [
+              [
+                'cihaz',
+                'resim',
+                '.d-cihaz img',
+                {
+                  tasan: 40,
+                  her: `e => (${CIHAZ})(e).replace('isik', 'avize').replace('asistan', 'sesli asistan')`
+                }
+              ]
+            ]
           }
         ],
         // Sitedeki geçiş 410vh boyundadır; ekrana düşen parçası kaydırılmış daire geçişle aynı görünür
@@ -606,9 +628,11 @@ const UYGULAMA = {
       ad: 'header',
       sec: '.u-sahne',
       y: 0,
+      sabit: true,
       boy: 900,
       katmanlar: [
         ['telefon', 'nesne', '#tel', TELEFON],
+        KEMER('kemer'),
         ['baslik', 'yazi', 'h1'],
         ['aciklama', 'yazi', '.u-metin > p'],
         ['buton indir', 'nesne', '.u-metin .dugme:not(.cizgili)', DUGME],
@@ -627,9 +651,14 @@ const UYGULAMA = {
           y: ORTA(`#ozellik > li:nth-child(${n})`),
           bekle: 1300,
           sabit: true,
-          katmanlar: [['telefon ' + ['takip', 'enerji', 'kural'][i], 'nesne', '^#tel', TELEFON]]
+          katmanlar: [
+            ['telefon ' + ['takip', 'enerji', 'kural'][i], 'nesne', '^#tel', TELEFON],
+            KEMER('kemer ' + ['takip', 'enerji', 'kural'][i])
+          ]
         })),
         {
+          // Bütün anlatımlar okunduğu andaki yerinde durur
+          once: `document.head.append(Object.assign(document.createElement('style'), { textContent: '#ozellik > li > div { transform: none !important; opacity: 1 !important; transition: none !important }' }))`,
           katmanlar: [
             [
               'ozellik',
@@ -703,7 +732,7 @@ export const YAZILAR = [
     }
   ],
   ['adlar', 'yazi', '#olcu li > span'],
-  ['olculer', 'yazi', '#olcu li > small'],
+  ['olculer', 'yazi', '#olcu li small'],
   ['ornekler', 'yazi', '#olcu .t-ornek'],
   ['cizgi', 'cizgi', '#olcu li']
 ]
@@ -764,6 +793,13 @@ export const IKONLAR = [
   ['ikonlar', 'ikon', '#ikonlar li svg'],
   ['baslik', 'yazi', '.t-kutu:has(#ikonlar) h3'],
   ['kart', 'kutu', '.t-kutu:has(#ikonlar)']
+]
+// Tasarım sayfasındaki her iş: yazısı ve görselleriyle bir grup
+const IS = (ad, no, ic) => [
+  ad,
+  'grup',
+  `.surec-adim:nth-of-type(${no})`,
+  { ic: [['yazi', 'yazi', ':scope > div:first-child'], ...ic] }
 ]
 const TASARIM = {
   ad: 'tasarim',
@@ -827,35 +863,36 @@ const TASARIM = {
       sec: '#dosyalar',
       katmanlar: [
         ['baslik', 'yazi', 'h2'],
-        [
-          'dosya',
-          'yazi',
-          '.surec-adim > div:first-child',
-          { her: `(e, i) => ['moodboard', 'wireframe', 'web', 'mobil', 'doku', 'maket'][i] + ' yazi'` }
-        ],
-        [
-          'secim',
-          'nesne',
-          '#comp-sec',
-          {
-            ic: [
-              ['yazi', 'yazi'],
-              ['secili', 'kutu', '[aria-pressed="true"]'],
-              ['cerceve', 'kutu', '[aria-pressed="false"]', { her: `(e, i) => ['hover', 'slider', 'izgara'][i]` }]
-            ]
-          }
-        ],
-        ['pafta', 'resim', '.pafta img', { her: `(e, i) => ['moodboard', 'wireframe'][i]` }],
-        ['web', 'resim', '#comp', { duz: true }],
-        ['mobil', 'resim', '.ekranlar', { tasan: 50 }],
-        [
-          'doku',
-          'resim',
-          '.dokular > figure',
-          { her: `(e, i) => ['lacivert mermer', 'krem mermer', 'traverten', 'siva'][i]` }
-        ],
-        ['maket', 'resim', '.maketler img', { her: `(e, i) => 'maket ' + ['laptop', 'telefon'][i]` }],
-        ['isaretler', 'resim', '.katmanlar', { css: '.katmanlar li { color: transparent !important }' }],
+        IS('moodboard', 1, [['gorsel', 'resim', '.pafta img']]),
+        IS('wireframe', 2, [['gorsel', 'resim', '.pafta img']]),
+        IS('web', 3, [
+          ['isaretler', 'resim', '.katmanlar', { css: '.katmanlar li { color: transparent !important }' }],
+          [
+            'secim',
+            'nesne',
+            '#comp-sec',
+            {
+              ic: [
+                ['yazi', 'yazi'],
+                ['secili', 'kutu', '[aria-pressed="true"]'],
+                ['cerceve', 'kutu', '[aria-pressed="false"]', { her: `(e, i) => ['hover', 'slider', 'izgara'][i]` }]
+              ]
+            }
+          ],
+          ['gorsel', 'resim', '#comp', { duz: true }]
+        ]),
+        IS('mobil', 4, [
+          ['ekran', 'resim', '.ekranlar img', { her: `(e, i) => ['anasayfa', 'menu', 'oda', 'ev ekrani'][i]` }]
+        ]),
+        IS('dokular', 5, [
+          [
+            'doku',
+            'resim',
+            '.dokular > figure',
+            { her: `(e, i) => ['lacivert mermer', 'krem mermer', 'traverten', 'siva'][i]` }
+          ]
+        ]),
+        IS('maket', 6, [['maket', 'resim', '.maketler img', { her: `(e, i) => ['laptop', 'telefon'][i]` }]]),
         ['zemin', 'zemin']
       ]
     }
@@ -876,12 +913,143 @@ const ILETISIM = {
         ['baslik', 'yazi', 'h1'],
         ['aciklama', 'yazi', '.i-metin > p'],
         ['bilgiler', 'yazi', '.i-bilgi'],
-        ['alan', 'nesne', '#form .alan', ALAN],
-        ['buton', 'nesne', '#form .dugme', DUGME],
-        ['sayac', 'yazi', '#sayac'],
-        ['not', 'yazi', '.form-not'],
-        ['kart', 'kutu', '#form'],
+        [
+          'form',
+          'grup',
+          '.',
+          {
+            ic: [
+              ['alan', 'nesne', '#form .alan', ALAN],
+              ['buton', 'nesne', '#form .dugme', DUGME],
+              ['sayac', 'yazi', '#sayac'],
+              ['not', 'yazi', '.form-not'],
+              ['kart', 'kutu', '#form']
+            ]
+          }
+        ],
         ['harita', 'resim', '#harita'],
+        ['zemin', 'zemin', '.', { boy: 900 }]
+      ]
+    }
+  ]
+}
+
+// Kaynaklar: her bölümde başlık, açıklama ve en çok üç sütunluk liste
+const SUTUN = ['sol', 'orta', 'sag'],
+  SUTUNLA = `document.querySelectorAll('.kaynak-tur ul').forEach(u => {
+    const x = [...new Set([...u.children].map(l => Math.round(l.getBoundingClientRect().left)))].sort((a, b) => a - b)
+    for (const l of u.children) {
+      const a = l.querySelector('a'), s = document.createElement('span')
+      s.append(a.firstChild)
+      a.prepend(s)
+      l.dataset.sutun = x.indexOf(Math.round(l.getBoundingClientRect().left))
+    }
+  })`,
+  LISTE = (sutun = SUTUN, sinir = '') => [
+    ['baslik', 'yazi', 'h2'],
+    ['aciklama', 'yazi', 'p'],
+    ...sutun.flatMap((a, i) => [
+      [sutun[1] ? 'adlar ' + a : 'adlar', 'yazi', `li[data-sutun="${i}"]${sinir} span`, { istege: true }],
+      [sutun[1] ? 'lisans ' + a : 'lisans', 'yazi', `li[data-sutun="${i}"]${sinir} small`, { istege: true }]
+    ]),
+    ['cizgi', 'cizgi', `li${sinir} a`, { istege: true }],
+    ['ust cizgi', 'cizgi', '.'],
+    ['zemin', 'zemin']
+  ]
+const KAYNAKLAR = {
+  ad: 'kaynaklar',
+  dosya: 'web-icsayfa6',
+  url: 'kaynaklar.html',
+  once: SUTUNLA,
+  bolumler: [
+    {
+      ad: 'header',
+      sec: '.sayfa-ust',
+      y: 0,
+      katmanlar: [
+        ['baslik', 'yazi', 'h1'],
+        ['zemin', 'zemin']
+      ]
+    },
+    {
+      ad: `e => ['modeller', 'dokular', 'gokyuzu', 'yazi tipleri', 'kutuphaneler', 'proje'][[...document.querySelectorAll('.kaynak-tur')].indexOf(e)]`,
+      her: '.kaynak-tur',
+      katmanlar: LISTE()
+    }
+  ]
+}
+
+// 404: karanlık kat, asansör kapısı kapalı
+const KAT = [
+    'kat',
+    'nesne',
+    '#katlar a',
+    {
+      her: `e => 'kat ' + e.querySelector('span').innerText.replace('Ana Sayfa', 'anasayfa')`,
+      ic: [
+        ['yazi', 'yazi'],
+        ['daire', 'resim', 'b', { css: 'html.yk .katlar b.yk-sec { color: transparent !important }' }],
+        ['zemin', 'kutu']
+      ]
+    }
+  ],
+  ASANSOR = [
+    [
+      'gosterge',
+      'nesne',
+      '.as-gosterge',
+      {
+        ic: [
+          ['yazi', 'yazi'],
+          ['zemin', 'kutu']
+        ]
+      }
+    ],
+    [
+      'isik',
+      'nesne',
+      '.as-anahtar',
+      {
+        ic: [
+          ['yazi', 'yazi'],
+          [
+            'dugme',
+            'resim',
+            'i',
+            {
+              duz: true,
+              css: 'html.yk .as-anahtar i.yk-sec { box-shadow: inset 0 -20px 0 #cfc5b1, inset 0 0 0 1px #0003 !important }'
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      'kapi',
+      'resim',
+      '.as-kabin',
+      {
+        duz: true,
+        tasan: 9,
+        css: 'html.yk .as-kabin.yk-sec { box-shadow: 0 0 0 6px #8a6234, 0 0 0 9px #3d2a15 !important }'
+      }
+    ]
+  ]
+const HATA = {
+  ad: 'hata',
+  dosya: 'web-icsayfa7',
+  url: '404.html',
+  bolumler: [
+    {
+      ad: 'icerik',
+      sec: '#yok',
+      y: 0,
+      boy: 900,
+      katmanlar: [
+        ['baslik', 'yazi', 'h1'],
+        ['aciklama', 'yazi', '.buyuk'],
+        KAT,
+        ['asansor', 'grup', '.', { ic: ASANSOR }],
         ['zemin', 'zemin', '.', { boy: 900 }]
       ]
     }
@@ -900,8 +1068,16 @@ export const STIL = [
       q('.t-yan p').textContent = 'Akıllı Ev sitesinin ve uygulamasının renkleri, yazıları ve parçaları. Web 1440 px ve 12 kolon, telefon 390 px ve 4 kolon.'
       for (const s of ['#karsilastir', '#izgara-btn', '.t-dene']) q(s).remove()
       await new Promise(r => setTimeout(r, 600)) // sayfa ölçüleri bir kez daha yazar
-      const tel = ['47 / 48', '35 / 36', '22 / 25', '20 / 30', '17 / 28', '15 / 23']
-      document.querySelectorAll('#olcu li > small').forEach((e, i) => e.append(document.createElement('br'), 'Telefon ' + tel[i] + ' px'))
+      const tel = ['47 / 48', '35 / 36', '22 / 25', '20 / 30', '17 / 28', '15 / 23', '13 / 17']
+      // Sayfa ölçüyü ilk <small> etiketine yazar; telefon ölçüsü onun altında ayrı satırdır
+      document.querySelectorAll('#olcu li > small').forEach((e, i) => {
+        const k = document.createElement('div'), t = document.createElement('small')
+        k.style.cssText = 'display:grid;justify-items:start;white-space:nowrap;grid-column:' + getComputedStyle(e).gridColumn
+        e.replaceWith(k)
+        t.textContent = 'Telefon ' + tel[i] + ' px'
+        k.append(e, t)
+        for (const x of [e, t]) x.style.cssText = 'grid-column:1;justify-self:start'
+      })
       await new Promise(r => setTimeout(r, 300))
     })()`,
     bolumler: [
@@ -977,7 +1153,7 @@ export const MOODBOARD = [
 ]
 
 const asistanli = b => ({ ...b, katmanlar: [ASISTAN, ...b.katmanlar] })
-export const WEB = [ANA, ODALAR, ENERJI, UYGULAMA, TASARIM, ILETISIM].map(p => ({
+export const WEB = [ANA, ODALAR, ENERJI, UYGULAMA, TASARIM, ILETISIM, KAYNAKLAR, HATA].map(p => ({
   ...p,
   bolumler: [asistanli(p.bolumler[0]), ...p.bolumler.slice(1), ALT]
 }))
@@ -1232,6 +1408,38 @@ const EKRANLAR = [
         sabit: true,
         katmanlar: [
           ['baslik', 'yazi', 'h2'],
+          ['zemin', 'zemin']
+        ]
+      }
+    ]
+  },
+  {
+    ad: 'kaynaklar',
+    dosya: 'mobil-ekran10',
+    url: 'kaynaklar.html',
+    once: SUTUNLA,
+    gruplar: [
+      M_MENU,
+      { ...KAYNAKLAR.bolumler[0], sabit: true },
+      { ad: 'modeller', sec: '.kaynak-tur', sabit: true, katmanlar: LISTE(['tek'], ':nth-child(-n+9)') }
+    ]
+  },
+  {
+    ad: 'hata',
+    dosya: 'mobil-ekran11',
+    url: '404.html',
+    gruplar: [
+      M_MENU,
+      {
+        ad: 'icerik',
+        sec: '#yok',
+        y: 0,
+        sabit: true,
+        katmanlar: [
+          ['asansor', 'grup', '.', { ic: ASANSOR }],
+          ['baslik', 'yazi', 'h1'],
+          ['aciklama', 'yazi', '.buyuk'],
+          [KAT[0], KAT[1], '#katlar a:nth-child(-n+4)', KAT[3]],
           ['zemin', 'zemin']
         ]
       }

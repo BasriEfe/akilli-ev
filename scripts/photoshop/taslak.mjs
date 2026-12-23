@@ -122,7 +122,7 @@ function cevir(n, koyu, ic) {
   if (n.t === 'g') {
     // Taslakta slider'ın tek hâli vardır; onun grubu açılır, katmanları bölümün içine düz girer
     o.c = n.c
-      .flatMap(q => (q.t === 'g' && q.durum ? q.c : [q]))
+      .flatMap(q => (q.t === 'g' && q.durum ? (q.gizli ? [] : q.c) : [q]))
       .map(q => cevir(q, false, false))
       .filter(Boolean)
     delete o.durum
