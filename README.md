@@ -18,6 +18,7 @@ npm run dev
 Tarayıcıda `http://localhost:5173` açılır. Siteyi telefonda denemek için bilgisayar ve telefon aynı Wi-Fi ağındayken `npm run dev -- --host` yazın, terminalde çıkan ağ adresini telefonda açın.
 
 ```bash
+npm test          # evin hesaplarını, sahneleri, kuralları ve sayfa bağlantılarını dener
 npm run build     # dist/ klasörünü üretir
 npm run preview   # dist/ klasörünü yerelde açar
 ```
@@ -59,7 +60,8 @@ src/js/ana     ana sayfanın kaydırmalı bölümleri
 src/js/three   dış dünya, daire, eşyalar, kamera, çizim ve boya efekti, görüntü işleme
 src/js/ui      kabuk (yükleme ekranı, menü, tema), grafik, ikon, ses, asistan
 public/        modeller, dokular, HDRI, görseller
-photoshop/     PSD dosyaları (kaynak/ içinde akıllı nesnelere giren ekranlar)
+photoshop/     Photoshop tasarımının JPG çıktıları
+test/          ev hesapları ve sayfa denetimleri
 scripts/       görsel üretme, varlık küçültme ve Photoshop betikleri
 ```
 
@@ -83,15 +85,21 @@ HTML5, CSS3, JavaScript (ES modülleri), Vite, Three.js, GSAP + ScrollTrigger, L
 - Her sayfanın kendi başlığı, açıklaması, paylaşım görseli ve JSON-LD verisi vardır. `sitemap.xml`, `robots.txt` ve `llms.txt` yayındadır.
 - Bütün kontroller klavyeyle kullanılır, başlıklar sıralıdır, görsellerin açıklaması iki dildedir.
 
-## Photoshop dosyaları
+## Photoshop tasarımı
 
-| PSD | Ne gösteriyor |
+Site, Photoshop'ta hazırlanan tasarımın çalışan hâlidir. `photoshop/` klasöründe tasarımın JPG çıktıları durur, katmanlı PSD dosyaları Grafik Animasyon 1 teslimindedir.
+
+| Dosya | İçerik |
 |---|---|
-| `logo-simge`, `logo-yatay` | Adlandırılmış vektör katmanlar |
-| `web-960gs` | 960 ızgara, kurşun kalem eskiz, 5 Layer Comp (eskiz, masaüstü, tablet, mobil, masaüstü + ızgara) |
-| `doku-*` | Katman maskeleri ve akıllı nesnelerle mermer, traverten, sıva; 3D evde kullanılıyor |
-| `mockup-uygulama`, `mockup-uygulama-2` | Telefon maketleri, her ekran bir akıllı nesne |
+| `web.psd` | Sekiz sayfa, her biri 1440 piksel genişlikte ayrı Artboard, 12 kolonluk ızgara, 5 Layer Comp |
+| `mobil.psd` | On bir telefon ekranı, 390 × 844 piksel, 3 Layer Comp |
+| `stil_rehberi.psd` | Renkler, yazı ölçüleri, düğme durumları, form alanları, ikonlar |
+| `wireframe.psd` | Ana sayfa ve Odalar'ın gri tonlu taslağı |
+| `moodboard.psd` | Fotoğraf, renk, doku ve yazı tipi seçimi |
+| `mockup.psd` | Laptop ve üç telefon, ekranlar Smart Object |
+
+`scripts/photoshop/denetle.mjs` bir PSD'nin katman adlarını, grup sırasını, Artboard ölçülerini ve çözünürlüğünü denetler. `scripts/photoshop/yanyana.mjs` tasarımla siteyi aynı ölçüde çekip farkı yüzde olarak yazar.
 
 ## Yayın
 
-`main` dalına her gönderimde `.github/workflows/yayinla.yml` siteyi derleyip GitHub Pages'te yayınlar.
+`main` dalına her gönderimde `.github/workflows/yayinla.yml` önce testleri çalıştırır, geçerse siteyi derleyip GitHub Pages'te yayınlar.
