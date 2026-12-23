@@ -4,13 +4,14 @@ import sharp from 'sharp'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { ac } from './cek.mjs'
 
+let planYaz // plan.js en sonda yazılır: geliştirme sunucusu dosya değişince sayfayı yeniler
 const is = process.argv[2] || 'hepsi', K = 'public/img/plan', KAM = 'public/img/kamera', W = 1800, H = 1240
 mkdirSync(K, { recursive: true }); mkdirSync(KAM, { recursive: true })
 const { t, s, hata } = await ac({ w: W, h: H })
 // Giriş canlandırması ve otomasyonlar kapalı: çekim sırasında evin durumu kendi kendine değişmesin
 await s.addInitScript(() => { sessionStorage.setItem('ozd-giris', '1'); localStorage.setItem('ozd-kural', '["yagmur","film","gece","kapi","cikis","nem"]') })
 await s.goto('http://localhost:5173/'); await s.waitForFunction('window.ev?.icHazir', null, { timeout: 90000 })
-await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(.ev-kap),#deneyim>*:not(#sahne){display:none!important}' })
+await s.addStyleTag({ content: 'body>*:not(main),#sahne>*:not(.ev-kap),#deneyim>*:not(#sahne){display:none!important}.ev-kap{transform:none!important;clip-path:none!important}' })
 const bekle = n => s.evaluate(n => new Promise(r => { let i = 0; const f = () => (++i > n ? r() : requestAnimationFrame(f)); f() }), n)
 await s.evaluate(async () => {
   window.k = await import('/src/js/core/store.js'); window.C = (await import('/src/js/core/devices.js')).CIHAZLAR; window.O = (await import('/src/js/core/devices.js')).ODALAR
@@ -42,7 +43,7 @@ if (is !== 'kamera') {
   // Odaların plan üstündeki köşeleri (yüzde): duvar üstünden hesaplanır
   const kose = await s.evaluate(() => { const V = ev.kam.position.constructor, h = 2.95, y = (x, z) => { const q = new V(x, h, z).project(ev.kam); return [(q.x + 1) / 2 * ev.w, (1 - q.y) / 2 * ev.h] }; return Object.fromEntries(Object.entries(O).map(([o, { kutu: [a, b, c, d] }]) => [o, [y(a, c), y(b, c), y(b, d), y(a, d)]])) })
   const oran = (kes.width / kes.height).toFixed(4), yuzde = Object.entries(kose).map(([o, l]) => `  ${o}: [${l.map(([x, y]) => `[${((x - kes.left) / kes.width * 100).toFixed(2)}, ${((y - kes.top) / kes.height * 100).toFixed(2)}]`).join(', ')}]`).join(',\n')
-  writeFileSync('src/js/core/plan.js', `// scripts/plan-uret.mjs üretir: odaların plan görseli üstündeki köşeleri (yüzde olarak)\nexport const PLAN_ORAN = ${oran}\nexport const PLAN = {\n${yuzde}\n}\n`); console.log('oran', oran)
+  planYaz = `// scripts/plan-uret.mjs üretir: odaların plan görseli üstündeki köşeleri (yüzde olarak)\nexport const PLAN_ORAN = ${oran}\nexport const PLAN = {\n${yuzde}\n}\n`; console.log('oran', oran)
 }
 
 if (is !== 'plan') {
@@ -55,3 +56,4 @@ if (is !== 'plan') {
   }
 }
 console.log([...new Set(hata)].filter(h => !/woff|\.vite/.test(h)).slice(0, 5).join('\n') || 'tamam'); await t.close()
+if (planYaz) writeFileSync('src/js/core/plan.js', planYaz)
