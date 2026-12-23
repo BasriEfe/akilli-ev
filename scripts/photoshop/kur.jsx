@@ -38,6 +38,8 @@ function gecisD(g) {
   gr.putString(c2t('Nm  '), 'Ozel'); gr.putEnumerated(c2t('GrdF'), c2t('GrdF'), c2t('CstS')); gr.putDouble(c2t('Intr'), 4096); gr.putList(c2t('Clrs'), renkler); gr.putList(c2t('Trns'), saydamlik);
   // CSS açısı (0 yukarı, saat yönü) → Photoshop açısı (0 sağ, saat yönü tersi)
   f.putUnitDouble(c2t('Angl'), ACI, g.tur == 'radial' ? 0 : 90 - g.aci); f.putEnumerated(c2t('Type'), c2t('GrdT'), c2t(g.tur == 'radial' ? 'Rdl ' : 'Lnr '));
+  if (g.olcek) f.putUnitDouble(c2t('Scl '), YUZDE, g.olcek);
+  if (g.kay) { var o = new ActionDescriptor(); o.putUnitDouble(c2t('Hrzn'), YUZDE, g.kay[0]); o.putUnitDouble(c2t('Vrtc'), YUZDE, g.kay[1]); f.putObject(c2t('Ofst'), c2t('Pnt '), o); }
   f.putBoolean(c2t('Dthr'), true); f.putObject(c2t('Grad'), c2t('Grdn'), gr); return f;
 }
 function kenarD(k) {
@@ -80,6 +82,8 @@ function kutu(n, dx, dy) {
   s.putUnitDouble(s2t('topLeft'), PX, q[0][0]); s.putUnitDouble(s2t('topRight'), PX, q[1][0]); s.putUnitDouble(s2t('bottomRight'), PX, q[2][0]); s.putUnitDouble(s2t('bottomLeft'), PX, q[3][0]); sekil(dolgu, gecis, s, kenar);
 }
 function vektor(n, dx, dy) {
+  // İkonlar SVG dosyasından yerleştirilir: açık çizgiler tek şekilde birleşince bozuluyor
+  if (n.svg) { yerlestir(KAYNAK + n.svg); yerineKoy(n.x + dx, n.y + dy, n.w, n.h); return; }
   var alt = [], i, j; for (i = 0; i < n.yol.length; i++) { var a = n.yol[i], l = []; for (j = 0; j < a.n.length; j++) { var p = a.n[j]; l.push(p[2] === null && p[4] === null ? nokta(p[0] + dx, p[1] + dy) : nokta(p[0] + dx, p[1] + dy, (p[2] === null ? p[0] : p[2]) + dx, (p[3] === null ? p[1] : p[3]) + dy, (p[4] === null ? p[0] : p[4]) + dx, (p[5] === null ? p[1] : p[5]) + dy)); } alt.push({ k: a.k, n: l, o: a.o }); }
   yolAc(alt); sekil(dolguD(n.dolgu || n.cizgi), false, null, n.cizgi ? { w: n.kal, renk: n.cizgi, orta: true, yuvarlak: true, dolgusuz: !n.dolgu } : null); yolKapat();
 }
@@ -114,10 +118,15 @@ function maskele(m, dx, dy) {
   a.putClass(c2t('Path')); d.putReference(c2t('null'), a); b.putEnumerated(c2t('Path'), c2t('Path'), s2t('vectorMask')); d.putReference(c2t('At  '), b); c.putEnumerated(c2t('Path'), c2t('Ordn'), c2t('Trgt')); d.putReference(c2t('Usng'), c); executeAction(c2t('Mk  '), d, HAYIR); yolKapat();
 }
 // Aynı parça belgede ikinci kez geçiyorsa ilk katman çoğaltılır: içeriği ortaktır, biri değişince hepsi değişir
-var ILK = {}, OLCU = {};
+var ILK = {}, OLCU = {}, GOLGELI = {};
+function hedefD() { var d = new ActionDescriptor(); d.putReference(c2t('null'), aktif()); return d; }
 function nesne(n, dx, dy) {
   var o = OLCU[n.anahtar], x = Math.floor(n.x + .01) + dx, y = Math.floor(n.y + .01) + dy;
-  if (ILK[n.anahtar]) { ILK[n.anahtar].duplicate(); sec([ILK[n.anahtar].id]); app.activeDocument.activeLayer = komsu(ILK[n.anahtar]); } else { yerlestir(BILESEN + n.anahtar + '.psd'); ILK[n.anahtar] = katman(); }
+  if (ILK[n.anahtar]) {
+    ILK[n.anahtar].duplicate(); sec([ILK[n.anahtar].id]); app.activeDocument.activeLayer = komsu(ILK[n.anahtar]);
+    // Aslının saydamlığı ve gölgesi kopyaya geçmesin (kapalı düğme ile normal düğme aynı parçadır)
+    katman().opacity = 100; if (GOLGELI[n.anahtar]) executeAction(c2t('dlfx'), hedefD(), HAYIR);
+  } else { yerlestir(BILESEN + n.anahtar + '.psd'); ILK[n.anahtar] = katman(); GOLGELI[n.anahtar] = !!n.golge; }
   yerineKoy(x, y, o.w, o.h);
 }
 // Çoğaltılan katman, aslının hemen üstünde durur
@@ -127,8 +136,8 @@ function nesneleriKur(n) {
   var i; if (n.t != 's') { if (n.c) for (i = 0; i < n.c.length; i++) nesneleriKur(n.c[i]); return; }
   if (OLCU[n.anahtar]) return; var x = Math.floor(n.x + .01), y = Math.floor(n.y + .01), w = Math.ceil(n.x + n.w - .01) - x, h = Math.ceil(n.y + n.h - .01) - y, yol = BILESEN + n.anahtar + '.psd'; OLCU[n.anahtar] = { w: w, h: h }; if (new File(yol).exists) return;
   for (i = 0; i < n.c.length; i++) nesneleriKur(n.c[i]);
-  var eski = [GEN, YUK, ILK]; ILK = {}; var b = belge(w, h, n.anahtar, true), bos = b.activeLayer; for (i = 0; i < n.c.length; i++) kur(n.c[i], b, -x, -y); bosuSil(b, bos);
-  kaydetPsd(b, yol); b.close(SaveOptions.DONOTSAVECHANGES); ACIK.pop(); GEN = eski[0]; YUK = eski[1]; ILK = eski[2]; gunluk('  parca ' + n.anahtar + ' ' + w + 'x' + h);
+  var eski = [GEN, YUK, ILK, GOLGELI]; ILK = {}; GOLGELI = {}; var b = belge(w, h, n.anahtar, true), bos = b.activeLayer; for (i = 0; i < n.c.length; i++) kur(n.c[i], b, -x, -y); bosuSil(b, bos);
+  kaydetPsd(b, yol); b.close(SaveOptions.DONOTSAVECHANGES); ACIK.pop(); GEN = eski[0]; YUK = eski[1]; ILK = eski[2]; GOLGELI = eski[3]; gunluk('  parca ' + n.anahtar + ' ' + w + 'x' + h);
 }
 
 // --- Katman ağacı ---

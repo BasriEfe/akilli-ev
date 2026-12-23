@@ -317,6 +317,44 @@ export const kaydir = (d, dy) => {
   f(d)
   return d
 }
+// İkonların çizgileri SVG dosyasına yazılır; Photoshop'a akıllı nesne olarak girer
+export function svgYap(d, K) {
+  const f = n => {
+    n.c?.forEach(f)
+    if (n.t !== 'p' || !n.ikon) return
+    const N = n.yol.flatMap(a => a.n),
+      p = (n.cizgi ? n.kal / 2 : 0) + 0.5,
+      sinir = i => {
+        const v = N.flatMap(q => [q[i], q[i + 2], q[i + 4]]).filter(v => v !== null)
+        return [Math.floor(Math.min(...v) - p), Math.ceil(Math.max(...v) + p)]
+      },
+      [x0, x1] = sinir(0),
+      [y0, y1] = sinir(1),
+      s = v => +v.toFixed(2),
+      P = (q, i) => `${s(q[i] - x0)} ${s(q[i + 1] - y0)}`,
+      parca = (a, b) =>
+        a[4] === null && b[2] === null
+          ? `L${P(b, 0)}`
+          : `C${P(a, a[4] === null ? 0 : 4)} ${P(b, b[2] === null ? 0 : 2)} ${P(b, 0)}`,
+      oge = []
+    for (const a of n.yol) {
+      const L = a.n,
+        d = `M${P(L[0], 0)}${L.slice(1)
+          .map((q, i) => parca(L[i], q))
+          .join('')}${a.k ? parca(L[L.length - 1], L[0]) + 'Z' : ''}`
+      if (a.o && oge.length) oge[oge.length - 1] += d
+      else oge.push(d)
+    }
+    const g = `<svg xmlns="http://www.w3.org/2000/svg" width="${x1 - x0}" height="${y1 - y0}" viewBox="0 0 ${x1 - x0} ${y1 - y0}" fill="${n.dolgu ? '#' + n.dolgu : 'none'}" fill-rule="evenodd"${
+      n.cizgi ? ` stroke="#${n.cizgi}" stroke-width="${n.kal}" stroke-linecap="round" stroke-linejoin="round"` : ''
+    }>${oge.map(d => `<path d="${d}"/>`).join('')}</svg>`
+    n.svg = `ikon-${ozet(g)}.svg`
+    if (!existsSync(K + n.svg)) writeFileSync(K + n.svg, g)
+    Object.assign(n, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
+  }
+  f(d)
+  return d
+}
 export const say = d => (d.t === 'g' ? d.c.reduce((a, q) => a + say(q), 1) : 1)
 export const klasor = k => {
   mkdirSync(k, { recursive: true })

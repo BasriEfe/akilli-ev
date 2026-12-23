@@ -491,6 +491,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         let m = x.m.replace(/\s+/g, ' ').trim()
         if (!m) continue
         if (cs.textTransform === 'uppercase') m = m.toLocaleUpperCase('tr')
+        x.uc = x.sag
         // Sitede eş genişlikte dizilen rakamlar Photoshop'ta normal genişliktedir; yazı hizasına göre yerine oturur
         if (cs.fontVariantNumeric.includes('tabular')) {
           cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
@@ -505,6 +506,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         o.push({
           x0: x.sol - OX,
           x1: x.sag - OX,
+          x1g: x.uc - OX,
           y: x.ust + cikis(cs) * ol - OY,
           m,
           font: FONT(cs),
@@ -521,6 +523,17 @@ window.__oku = (kok, liste, ayar = {}) => {
       }
     }
     return o
+  }
+  // Satırın sağına dayanan sayılar (5,2 kW gibi) sağdan hizalanır
+  function sagda(e, S) {
+    if (S.length !== 1 || !S[0].p.some(p => p.cs.fontVariantNumeric.includes('tabular'))) return false
+    const u = e.parentElement,
+      b = u.getBoundingClientRect(),
+      c = getComputedStyle(u)
+    return (
+      Math.abs(b.right - parseFloat(c.paddingRight) - OX - S[0].sag) < 1.5 &&
+      S[0].x0 - (b.left + parseFloat(c.paddingLeft) - OX) > 8
+    )
   }
   function yazi(els, ad, ek) {
     const P = els.flatMap(parcalar)
@@ -539,6 +552,7 @@ window.__oku = (kok, liste, ayar = {}) => {
       s.y = s.p.reduce((a, b) => (b.boy > a.boy ? b : a)).y
       s.x0 = s.p[0].x0
       s.x1 = Math.max(...s.p.map(q => q.x1))
+      s.sag = Math.max(...s.p.map(q => q.x1g ?? q.x1))
     })
     const yay = f => Math.max(...S.map(f)) - Math.min(...S.map(f)),
       H = P[0].hiza,
@@ -547,11 +561,11 @@ window.__oku = (kok, liste, ayar = {}) => {
         ek.hiza ||
         (H === 'center' && yay(orta) < 4
           ? 'orta'
-          : (H === 'right' || H === 'end') && yay(s => s.x1) < 4
+          : ((H === 'right' || H === 'end') && yay(s => s.sag) < 4) || sagda(els[0], S)
             ? 'sag'
             : yay(s => s.x0) < 3
               ? 'sol'
-              : S.length > 1 && yay(s => s.x1) < 2
+              : S.length > 1 && yay(s => s.sag) < 2
                 ? 'sag'
                 : S.length > 1 && yay(orta) < 2
                   ? 'orta'
@@ -560,7 +574,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         hiza === 'orta'
           ? S.reduce((a, s) => a + orta(s), 0) / S.length
           : hiza === 'sag'
-            ? Math.max(...S.map(s => s.x1))
+            ? Math.max(...S.map(s => s.sag))
             : Math.min(...S.map(s => s.x0)),
       ust = Math.max(...P.map(p => p.op)),
       Z = arka(els[0])
@@ -598,7 +612,10 @@ window.__oku = (kok, liste, ayar = {}) => {
       }
       if (hiza === 'sol' && s.x0 - X > 1.2) ara(s.x0 - X, s.p[0])
       s.p.forEach((p, j) => {
-        if (j && p.x0 - s.p[j - 1].x1 > 0.6) ara(p.x0 - s.p[j - 1].x1, s.p[j - 1].boy < p.boy ? s.p[j - 1] : p)
+        const o = s.p[j - 1],
+          yakin = o && p.x0 - (o.x1g ?? o.x1) < p.boy,
+          g = o ? p.x0 - (yakin ? (o.x1g ?? o.x1) : o.x1) : 0
+        if (g > 0.6) ara(g, o.boy < p.boy ? o : p)
         ekle(p.m, p, sat, p.iz, s.y)
       })
     })
@@ -701,8 +718,12 @@ window.__oku = (kok, liste, ayar = {}) => {
     const L = els
       .map(e => {
         const { cs, k, op } = yuz(e, ek.sahte),
-          g = cs.backgroundImage.includes('gradient') && ayir(cs.backgroundImage).map(gecis).find(Boolean)
-        return { k, q: kose(cs, k), g, ...gorunum(cs, op), opak: op * 100 }
+          g = cs.backgroundImage.includes('gradient') && ayir(cs.backgroundImage).map(gecis).find(Boolean),
+          v = gorunum(cs, op)
+        // Yarı saydam kenar çizgisi dolgunun üstündeki rengine çevrilir (Photoshop şekil çizgisinde saydamlık yok)
+        if (v.renk && v.kenar?.op < 99.6)
+          v.kenar = { ...v.kenar, renk: kar(v.kenar.renk, v.renk, Math.min(1, v.kenar.op / v.op)), op: 100 }
+        return { k, q: kose(cs, k), g, ...v, opak: op * 100 }
       })
       .filter(x => x.k.w > 0.5 && x.k.h > 0.5)
     if (!L.length) return null
@@ -739,8 +760,8 @@ window.__oku = (kok, liste, ayar = {}) => {
         ...i.k,
         q: i.q,
         renk: i.renk,
-        op: i.renk ? i.op : 100,
-        ...(i.kenar ? { kenar: i.kenar } : {}),
+        op: i.renk ? i.op : (i.kenar?.op ?? 100),
+        ...(i.kenar ? { kenar: { ...i.kenar, op: 100 } } : {}),
         ...(i.golge?.length && i.renk ? { golge: i.golge } : {})
       }
     }
@@ -829,7 +850,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         if (v) v.yol.push(...yol)
         else L.push({ ...n, yol })
       }
-    return L.map((n, i) => ({ t: 'p', ad: i ? `${ad} ${i + 1}` : ad, ...n }))
+    return L.map((n, i) => ({ t: 'p', ad: i ? `${ad} ${i + 1}` : ad, ikon: true, ...n }))
   }
   // Görüntü olarak alınacak öğe: köşesi yuvarlaksa katmana vektör maske konur
   function resim(e, ad, ek, cam) {
@@ -839,7 +860,10 @@ window.__oku = (kok, liste, ayar = {}) => {
     e.setAttribute(cam ? 'data-cam' : 'data-yk', yk)
     ;(ek.haric ? bul(e, ek.haric) : []).forEach(x => x.setAttribute('data-haric', yk))
     const on = getComputedStyle(e, '::before'),
-      cs2 = cam && on.content !== 'none' && parseFloat(on.borderTopLeftRadius) > parseFloat(cs.borderTopLeftRadius) ? on : cs
+      cs2 =
+        cam && on.content !== 'none' && parseFloat(on.borderTopLeftRadius) > parseFloat(cs.borderTopLeftRadius)
+          ? on
+          : cs
     let q = kose(cs2, tam(k)),
       m = tam(k)
     for (let x = e.parentElement; x && x !== kok.parentElement && q.every(v => !v[0]); x = x.parentElement) {
@@ -922,7 +946,8 @@ window.__oku = (kok, liste, ayar = {}) => {
           ...k,
           q: ek.ekran ? HEPSI0 : kose(cs, k),
           op: op * 100,
-          ...g
+          ...g,
+          ...ek.ayar
         }))
       if (!n.length) n = null
       else if (!ek.sahte && renk(cs.backgroundColor))
@@ -944,6 +969,27 @@ window.__oku = (kok, liste, ayar = {}) => {
         n.h = Math.min(innerHeight, n.y + n.h) - Math.max(0, n.y)
         n.y = Math.max(0, n.y)
       }
+    } else if (tur === 'solma') {
+      // Sağa doğru zemin rengine karışan şerit
+      const k = tam(kutu(els[0])),
+        x = Math.round(k.x + k.w * ek.bas),
+        z = arka(els[0])
+      n = {
+        t: 'd',
+        ad,
+        x,
+        y: k.y,
+        w: k.x + k.w - x,
+        h: k.h,
+        q: HEPSI0,
+        op: 100,
+        tur: 'linear',
+        aci: 90,
+        d: [
+          { hex: z, op: 0, yer: 0 },
+          { hex: z, op: 100, yer: 100 }
+        ]
+      }
     } else if (tur === 'nesne') {
       const T = ek.tasan || 0,
         k0 = tam(kutu(els[0])),
@@ -955,7 +1001,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         anahtar: (ek.anahtar ? adYap(ek.anahtar, els[0]) : ad) + `-${k.w}x${k.h}`,
         ...k,
         op: saydam(els[0]) * 100,
-        ...(g?.length ? { golge: g } : {})
+        ...(g?.length && !ek.golgesiz ? { golge: g } : {})
       }
       DOLU ||= n.op < 98
       n.c = katmanlar(

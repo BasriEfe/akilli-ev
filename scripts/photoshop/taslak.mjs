@@ -1,6 +1,7 @@
 // Wireframe: aynı yerleşimin gri tonlu hâli. Görseller çarpılı gri kutu, açıklamalar gri çizgi, butonlar düz kutu olur.
 // node scripts/photoshop/taslak.mjs <uret.mjs çıktısı>
 import { readFileSync, writeFileSync } from 'node:fs'
+import { svgYap } from './cikar.mjs'
 const C = process.argv[2] + '/',
   GRI = {
     yazi: '2B2B2B',
@@ -68,6 +69,7 @@ function gorsel(n) {
     dolgu: GRI.gorsel,
     cizgi: GRI.cizgi,
     kal: 1.5,
+    ikon: true,
     op: 100
   }
 }
@@ -251,7 +253,7 @@ for (const [dosya, ad, kalan] of SAYFA) {
     sol += d.w + ARA
     alt = d.h + ARA
   } else Object.assign(d, { x: sol - ARA - 1440 + telefon++ * (d.w + 135), y: alt })
-  writeFileSync(C + 'taslak-' + dosya + '.json', JSON.stringify(d))
+  writeFileSync(C + 'taslak-' + dosya + '.json', JSON.stringify(svgYap(d, C + 'kaynak/')))
   console.log(
     ad,
     d.w + 'x' + d.h,

@@ -99,6 +99,14 @@ export const ALT = {
 // y: bölümün okunduğu kaydırma konumu
 const P = (q, o) =>
   `(() => { const e = document.querySelector('${q}'); return e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * ${o} })()`
+// Oda menüsünde ilk oda seçili görünsün: Salon'a inip başa döner
+const SALON = `(async () => {
+  const git = y => scrollTo({ top: y, behavior: 'instant' })
+  git(document.querySelector('#salon').getBoundingClientRect().top + scrollY - 200)
+  await new Promise(r => setTimeout(r, 900))
+  git(0)
+  document.querySelector('#serit ul').scrollLeft = 0
+})()`
 const ORTA = q =>
   `(() => { const b = document.querySelector('${q}').getBoundingClientRect(); return b.top + scrollY + b.height / 2 - innerHeight / 2 })()`
 const slayt = (no, sira, ek) => ({
@@ -116,6 +124,9 @@ const slayt = (no, sira, ek) => ({
         ic: [
           ['Saat', 'yazi', '.gun-saat'],
           ['Aciklama', 'yazi', '.gun-yazi'],
+          ['Saatler', 'yazi', '.gun-serit span, .gun-serit small'],
+          ['Secili Ikon', 'ikon', '.gun-serit [aria-current]'],
+          ['Ikonlar', 'ikon', '.gun-serit button:not([aria-current])', { tekrenk: true }],
           ['Ilerleme', 'kutu', '.gun-serit', { sahte: '::before' }],
           ['Golge', 'gecis', '.gun-gorseller', { sahte: '::after' }],
           ['Gorsel', 'resim', '.gun-gorseller picture img', { duz: true }]
@@ -202,8 +213,6 @@ const ANA = {
           katmanlar: [
             ['Baslik', 'yazi', '#gun-baslik'],
             ['Buton Bu Sahneyi Uygula', 'nesne', '#gun-uygula'],
-            ['Saatler', 'yazi', '.gun-serit span, .gun-serit small'],
-            ['Ikonlar', 'ikon', '.gun-serit', { tekrenk: true }],
             ['Cizgi', 'cizgi', '.gun-serit']
           ]
         },
@@ -228,6 +237,7 @@ const ANA = {
           '.d-oda a',
           {
             her: `e => e.querySelector('b')?.innerText || 'Balkon'`,
+            golgesiz: true,
             ic: [
               ['Yazi', 'yazi', 'b, small', { istege: true }],
               ['Gorsel', 'resim', '.', { haric: 'b, small', duz: true }]
@@ -243,7 +253,23 @@ const ANA = {
             her: `e => ({ kahve: 'Kahve Makinesi', robot: 'Robot Supurge', 'isik-salon': 'Avize', asistan: 'Sesli Asistan', masalamba: 'Masa Lambasi', temizleyici: 'Hava Temizleyici', camasir: 'Camasir Makinesi' })[e.src.split('/').pop().split('.')[0]]`
           }
         ],
-        ['Zemin', 'gecis', '^.dalis', { ekran: true }]
+        // Sitedeki geçiş 410vh boyundadır; ekrana düşen parçası kaydırılmış daire geçişle aynı görünür
+        [
+          'Zemin',
+          'gecis',
+          '^.dalis',
+          {
+            ekran: true,
+            ayar: {
+              olcek: 138.9,
+              kay: [0, 30],
+              d: [
+                { hex: '1C2F4B', op: 100, yer: 0 },
+                { hex: '0B1422', op: 100, yer: 100 }
+              ]
+            }
+          }
+        ]
       ]
     },
     {
@@ -358,6 +384,8 @@ const ODALAR = {
     {
       ad: 'Oda Menusu',
       sec: '#serit',
+      once: SALON,
+      bekle: 900,
       katmanlar: [
         ['Odalar', 'yazi', 'li a'],
         ['Secili Cizgi', 'kutu', 'ul > i'],
@@ -413,6 +441,7 @@ const ENERJI = {
   ad: 'Enerji',
   dosya: 'web-icsayfa2',
   url: 'enerji.html',
+  bekle: `document.querySelector('#gk-simdi').hidden`,
   bolumler: [
     {
       ad: 'Giris',
@@ -424,12 +453,16 @@ const ENERJI = {
         ['Baslik', 'yazi', 'h1'],
         ['Aciklama', 'yazi', '#gk-cumle'],
         ['Saat', 'yazi', '#gk-saat'],
-        ['Buton Simdiye Don', 'nesne', '#gk-simdi', { ic: YAZI_ZEMIN }],
         ['Etiket', 'nesne', '.gk-etiket li', { her: `(e, i) => 'Etiket ' + ['Ev', 'Gunes', 'Pil', 'Sebeke'][i]` }],
         ['Saat Cetveli', 'resim', '.gk-cetvel', { tasan: 14 }],
         ['Enerji Hatti', 'resim', '.gk-akis'],
         ['Golge', 'gecis', '.', { sahte: '::after', istege: true }],
-        ['Gorsel', 'resim', '.', { haric: '.gk-etiket, .gk-alt, .gk-akis', duz: true }]
+        [
+          'Gorsel',
+          'resim',
+          '.',
+          { haric: '.gk-etiket, .gk-alt, .gk-akis', duz: true, css: '.gokyuzu::after { content: none !important }' }
+        ]
       ]
     },
     {
@@ -752,7 +785,24 @@ const TASARIM = {
       katmanlar: [
         ['Baslik', 'yazi', 'h2'],
         ['Dosya', 'yazi', '.surec-adim > div:first-child', { her: `e => e.querySelector('h3').innerText` }],
-        ['Gorsel', 'resim', '.surec-adim > :nth-child(2)', { her: `(e, i) => 'Gorsel ' + (i + 1)`, duz: true }],
+        [
+          'Durum Secimi',
+          'nesne',
+          '#comp-sec',
+          {
+            ic: [
+              ['Yazi', 'yazi'],
+              ['Secili Zemin', 'kutu', '[aria-pressed="true"]'],
+              ['Cerceve', 'kutu', '[aria-pressed="false"]', { her: `(e, i) => 'Cerceve ' + (i + 1)` }]
+            ]
+          }
+        ],
+        ['Pafta', 'resim', '.pafta img', { her: `(e, i) => ['Moodboard Gorseli', 'Wireframe Gorseli'][i]` }],
+        ['Web Gorseli', 'resim', '#comp', { duz: true }],
+        ['Telefonlar', 'resim', '.ekranlar', { tasan: 50 }],
+        ['Doku', 'resim', '.dokular > figure', { her: `(e, i) => 'Doku ' + (i + 1)` }],
+        ['Maket', 'resim', '.maketler img', { her: `(e, i) => 'Maket ' + (i + 1)` }],
+        ['Isaretler', 'resim', '.katmanlar', { css: '.katmanlar li { color: transparent !important }' }],
         ['Zemin', 'zemin']
       ]
     }
@@ -779,11 +829,99 @@ const ILETISIM = {
         ['Not', 'yazi', '.form-not'],
         ['Kart', 'kutu', '#form'],
         ['Harita', 'resim', '#harita'],
-        ['Zemin', 'zemin']
+        ['Zemin', 'zemin', '.', { boy: 900 }]
       ]
     }
   ]
 }
+
+// Stil rehberi: Tasarım sayfasındaki renk, yazı ve bileşen bölümleri kendi başlığıyla tek yüzeyde
+export const STIL = [
+  {
+    ad: 'Stil Rehberi',
+    dosya: 'stil_rehberi',
+    url: 'hakkimizda.html',
+    once: `(async () => {
+      const q = s => document.querySelector(s)
+      q('.t-ust h1').innerHTML = 'Stil <em>Rehberi</em>'
+      q('.t-yan p').textContent = 'Akıllı Ev sitesinin ve uygulamasının renkleri, yazıları ve parçaları. Web 1440 px ve 12 kolon, telefon 390 px ve 4 kolon.'
+      for (const s of ['#karsilastir', '#izgara-btn', '.t-dene']) q(s).remove()
+      await new Promise(r => setTimeout(r, 600)) // sayfa ölçüleri bir kez daha yazar
+      const tel = ['47 / 48', '35 / 36', '22 / 25', '20 / 30', '17 / 28', '15 / 23']
+      document.querySelectorAll('#olcu li > small').forEach((e, i) => e.append(document.createElement('br'), 'Telefon ' + tel[i] + ' px'))
+      await new Promise(r => setTimeout(r, 300))
+    })()`,
+    bolumler: [
+      {
+        ad: 'Giris',
+        sec: '.t-ust',
+        y: 0,
+        katmanlar: [
+          ['Baslik', 'yazi', 'h1'],
+          ['Aciklama', 'yazi', '.t-yan p'],
+          ['Zemin', 'zemin']
+        ]
+      },
+      ...TASARIM.bolumler
+        .slice(1, 4)
+        .map(b => ({ ...b, katmanlar: b.katmanlar.filter(k => !k[0].startsWith('Deneme')) }))
+    ]
+  }
+]
+
+// Moodboard: panodaki yazılar, renkler, dokular ve görseller dört grup
+const RESIM = (sinif, ad) => [ad, 'resim', '.' + sinif]
+export const MOODBOARD = [
+  {
+    ad: 'Moodboard',
+    dosya: 'moodboard',
+    url: 'scripts/photoshop/panolar/moodboard.html',
+    gruplar: [
+      {
+        ad: 'Yazilar',
+        sec: '.pano',
+        katmanlar: [
+          ['Baslik', 'yazi', 'h1'],
+          ['Yazi Tipi', 'yazi', '.font', { her: `(e, i) => ['Marcellus', 'Cormorant', 'Figtree'][i]` }],
+          ['Yazi Tipi Adlari', 'yazi', '.fad span'],
+          ['His', 'yazi', '.his'],
+          ['Fotograf Dili', 'yazi', '.foto']
+        ]
+      },
+      {
+        ad: 'Renkler',
+        sec: '.pano',
+        katmanlar: [
+          ['Renk Adlari', 'yazi', '.renk p'],
+          ['Renk', 'kutu', '.renk i', { her: `(e, i) => ['Lacivert', 'Bronz', 'Acik Bronz', 'Tarcin', 'Fildisi'][i]` }]
+        ]
+      },
+      {
+        ad: 'Dokular',
+        sec: '.pano',
+        katmanlar: [
+          RESIM('mermer', 'Lacivert Mermer'),
+          RESIM('traverten', 'Traverten'),
+          RESIM('ceviz', 'Ceviz'),
+          RESIM('krem', 'Krem Mermer')
+        ]
+      },
+      {
+        ad: 'Gorseller',
+        sec: '.pano',
+        katmanlar: [
+          RESIM('deniz', 'Gokdelen'),
+          RESIM('salon', 'Salon'),
+          RESIM('gece', 'Aksam'),
+          RESIM('mutfak', 'Mutfak'),
+          RESIM('banyo', 'Banyo'),
+          RESIM('balkon', 'Balkon'),
+          ['Zemin', 'zemin']
+        ]
+      }
+    ]
+  }
+]
 
 export const WEB = [ANA, ODALAR, ENERJI, UYGULAMA, TASARIM, ILETISIM].map(p => ({
   ...p,
@@ -839,6 +977,7 @@ const M_ODA_MENU = {
   sabit: true,
   once: `document.querySelector('#serit ul').scrollLeft = 0`,
   katmanlar: [
+    ['Solma', 'solma', 'ul', { bas: 0.84 }],
     ['Odalar', 'yazi', 'li:nth-child(-n+4) a'],
     ['Secili Cizgi', 'kutu', 'ul > i', { istege: true }],
     ['Cizgiler', 'cizgi', '.'],
@@ -890,7 +1029,7 @@ export const MOBIL = [
     gruplar: [
       M_MENU,
       { ...ODALAR.bolumler[0], sabit: true },
-      M_ODA_MENU,
+      { ...M_ODA_MENU, once: SALON, bekle: 900 },
       {
         ad: 'Salon',
         sec: '#salon',
@@ -921,7 +1060,7 @@ export const MOBIL = [
           [
             'Cihaz',
             'nesne',
-            'li.cihaz:nth-child(-n+2)',
+            'li.cihaz:nth-child(-n+3)',
             {
               her: `e => e.querySelector('h3').innerText`,
               ic: [
@@ -938,7 +1077,13 @@ export const MOBIL = [
       }
     ]
   },
-  { ad: 'Enerji', dosya: 'mobil-ekran6', url: 'enerji.html', gruplar: [M_MENU, ENERJI.bolumler[0]] },
+  {
+    ad: 'Enerji',
+    dosya: 'mobil-ekran6',
+    url: 'enerji.html',
+    bekle: ENERJI.bekle,
+    gruplar: [M_MENU, ENERJI.bolumler[0]]
+  },
   {
     ad: 'Iletisim',
     dosya: 'mobil-ekran7',
@@ -983,6 +1128,7 @@ export const MOBIL = [
         katmanlar: [
           ['Baslik', 'yazi', '.baslik-satir h3'],
           ['Link Tumu', 'yazi', '.baslik-satir button'],
+          ['Ok', 'ikon', '.baslik-satir button'],
           ['Sahne', 'nesne', '.sahne-d', { her: `e => e.querySelector('b').innerText` }]
         ]
       },
