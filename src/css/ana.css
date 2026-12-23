@@ -95,6 +95,10 @@
   fill: transparent;
   filter: none;
 }
+/* Ad ilk girişte soldaki yazıda durur */
+.beyaz-giris .y-ad {
+  display: none;
+}
 .beyaz-giris .y-oran {
   color: #3a3d46;
 }
@@ -346,9 +350,10 @@ html[lang='en'] .dev-2 {
   background: #0e1a2bb3;
 }
 /* Çizim sürerken sol altta duran küçük künye: ne çizildiğini söyler, boya gelince çekilir */
+/* Yükleme ekranında da çizim sırasında da aynı yerde durur, bu yüzden ilk boyamada görünür */
 .cizim-kunye {
-  position: absolute;
-  z-index: 5;
+  position: fixed;
+  z-index: 151;
   left: var(--kenar);
   bottom: max(1.4rem, env(safe-area-inset-bottom));
   max-width: calc(100% - var(--kenar) * 2 - 10rem);
@@ -371,7 +376,7 @@ html[lang='en'] .dev-2 {
   font-size: var(--yazi-kucuk);
   line-height: 1.4;
 }
-.cizimde.cizildi:not(.boyaniyor) .cizim-kunye {
+:is(.beyaz-giris:not(.sahnede), .cizimde):not(.boyaniyor) .cizim-kunye {
   opacity: 1;
   visibility: visible;
 }
