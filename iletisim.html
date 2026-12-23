@@ -3,26 +3,32 @@
 <head>
 <!-- @kafa -->
 <title data-en="Contact | Smart Home">İletişim | Akıllı Ev</title>
-<meta name="description" content="Akıllı Ev iletişim formu: cihazlar, uygulama ve proje hakkındaki sorular için." data-en-content="Smart Home contact form for questions about the devices, the app and the project.">
+<meta name="description" content="Akıllı Ev iletişim formu ve evin Konyaaltı'ndaki yeri: cihazlar, uygulama ve proje hakkındaki sorular için." data-en-content="Smart Home contact form and the house on Konyaaltı beach, for questions about the devices, the app and the project.">
 <meta property="og:image" content="/img/kule-gun.webp">
 <script type="module" src="/src/pages/iletisim.js"></script>
 </head>
 <body class="iletisim-sayfa">
 <!-- @ust -->
 <main id="icerik">
-  <section class="sayfa-ust" style="padding-bottom:var(--ara)"><div class="sar iletisim-ic">
-    <div><h1 data-b><span data-en="Contact">İletişim</span></h1>
-      <p class="buyuk soluk" style="margin-top:1.4rem" data-b data-en="Use the form for questions about the devices, the app or the project.">Cihazlar, uygulama ve proje hakkındaki sorularını formdan iletebilirsin.</p>
-      <dl class="iletisim-bilgi" data-g><div><dt data-en="Where">Nerede</dt><dd data-en="Konyaaltı, Antalya">Konyaaltı, Antalya</dd></div><div><dt data-en="Course">Ders</dt><dd data-en="Web Design Basics, Graphic Animation 1">Web Tasarımının Temelleri, Grafik Animasyon 1</dd></div></dl></div>
-    <form class="form" id="form" novalidate>
-      <div class="alan"><label for="ad" data-en="Your name">Adın</label><input id="ad" name="ad" autocomplete="name" required aria-describedby="ad-h"><p class="hata" id="ad-h"></p></div>
-      <div class="alan"><label for="eposta" data-en="Email">E-posta</label><input id="eposta" name="eposta" type="email" inputmode="email" autocomplete="email" required aria-describedby="eposta-h"><p class="hata" id="eposta-h"></p></div>
-      <div class="alan"><label for="konu" data-en="Topic">Konu</label><select id="konu" name="konu"><option data-en="The house">Ev</option><option data-en="A device">Bir cihaz</option><option data-en="The app">Uygulama</option><option data-en="The project">Proje</option></select></div>
-      <div class="alan"><label for="mesaj" data-en="Message">Mesaj</label><textarea id="mesaj" name="mesaj" maxlength="600" required aria-describedby="mesaj-h"></textarea><p class="hata" id="mesaj-h"></p></div>
-      <div class="form-alt"><button class="dugme" type="submit"><span data-en="Send message">Mesajı gönder</span><i data-ikon="ok"></i></button><small id="sayac">0 / 600</small></div>
-      <div class="basari" id="basari" hidden></div>
-    </form>
-  </div></section>
+  <section class="i-sahne">
+    <div class="sar izgara i-ic">
+      <div class="i-metin" style="--b:1;--u:5">
+        <h1 data-b><span data-en="Contact">İletişim</span></h1>
+        <p class="buyuk" data-b data-en="Ask about the devices, the app or the project.">Cihazları, uygulamayı ve projeyi buradan sorabilirsin.</p>
+        <dl class="i-bilgi"><div><dt data-en="Where">Nerede</dt><dd>Konyaaltı, Antalya</dd></div><div><dt data-en="Course">Ders</dt><dd data-en="Web Design Basics, Graphic Animation 1">Web Tasarımının Temelleri, Grafik Animasyon 1</dd></div></dl>
+      </div>
+      <div class="i-harita"><!-- @harita --></div>
+      <form class="form" id="form" novalidate style="--b:8;--u:5">
+        <i class="form-dolu" id="dolu" aria-hidden="true"></i>
+        <div class="alan"><label for="ad" data-en="Your name">Adın</label><input id="ad" name="ad" autocomplete="name" required aria-describedby="ad-h"><p class="hata" id="ad-h"></p></div>
+        <div class="alan"><label for="eposta" data-en="Email">E-posta</label><input id="eposta" name="eposta" type="email" inputmode="email" autocomplete="email" required aria-describedby="eposta-h"><p class="hata" id="eposta-h"></p><button type="button" class="oneri" id="oneri" hidden></button></div>
+        <div class="alan"><label for="konu" data-en="Topic">Konu</label><select id="konu" name="konu"><option data-en="The house">Ev</option><option data-en="A device">Bir cihaz</option><option data-en="The app">Uygulama</option><option data-en="The project">Proje</option></select></div>
+        <div class="alan"><label for="mesaj" data-en="Message">Mesaj</label><textarea id="mesaj" name="mesaj" maxlength="600" required aria-describedby="mesaj-h"></textarea><p class="hata" id="mesaj-h"></p></div>
+        <div class="form-alt"><button class="dugme" type="submit"><span data-en="Send message">Mesajı gönder</span><i data-ikon="ok"></i></button><small id="sayac">0 / 600</small></div>
+        <div class="basari" id="basari" hidden></div>
+      </form>
+    </div>
+  </section>
 </main>
 <!-- @alt -->
 </body>
