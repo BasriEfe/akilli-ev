@@ -21,17 +21,42 @@ const kes = async (s, y, h) => {
   return { g: await s.screenshot({ clip: { x: 0, y: ust, width: W, height: boy } }), boy }
 }
 
-// Uzun sayfa: sabit sahneler tek kare, ötekiler ekran ekran çekilir
+// Üst menü ve asistan düğmesi yalnız sayfanın başında görünür
+const gizle = (s, v) =>
+  s.evaluate(v => {
+    let c = document.getElementById('yy')
+    if (!c) document.head.append((c = Object.assign(document.createElement('style'), { id: 'yy' })))
+    c.textContent = v ? '#ust, #btn-asistan { visibility: hidden !important }' : ''
+  }, v)
+
+// Sayfa tek seferde tam boy çekilir. Uygulama sayfasında kaydırırken yapışan telefon, durduğu yerlerde ayrıca çekilir
+async function tamBoy(s, p) {
+  const Q = p.bolumler.flatMap(b => b.parcalar || []),
+    ek = []
+  for (const q of Q) if (q.once) await s.evaluate(q.once)
+  await git(s, 0, 700)
+  const tam = await s.screenshot({ fullPage: true })
+  await gizle(s, true)
+  for (const q of Q.filter(q => q.sabit)) {
+    await git(s, q.y, q.bekle)
+    const k = await s.evaluate(() => {
+      const r = document.querySelector('.u-tel').getBoundingClientRect()
+      return { x: Math.round(r.left), y: Math.round(scrollY), w: Math.round(r.width) }
+    })
+    ek.push({
+      input: await s.screenshot({ clip: { x: k.x, y: 0, width: k.w, height: H } }),
+      left: k.x,
+      top: k.y
+    })
+  }
+  return ek.length ? sharp(tam).composite(ek).png().toBuffer() : tam
+}
+
+// Ana sayfa: sabitlenen sahneler tek kare, ötekiler ekran ekran çekilir
 async function uzun(s, p) {
   const parcalar = []
   let y = 0,
     once = null
-  const gizle = v =>
-    s.evaluate(v => {
-      let c = document.getElementById('yy')
-      if (!c) document.head.append((c = Object.assign(document.createElement('style'), { id: 'yy' })))
-      c.textContent = v ? '#ust, #btn-asistan { visibility: hidden !important }' : ''
-    }, v)
   for (const b of p.bolumler)
     for (let i = 0, n = b.her ? await s.evaluate(q => document.querySelectorAll(q).length, b.her) : 1; i < n; i++) {
       const yer = (b.parcalar || [b])[0],
@@ -47,7 +72,7 @@ async function uzun(s, p) {
       let r = await olc()
       const g = { ust: r.ust, h: b.boy || Math.round(r.h), sabit: !!b.boy }
       if (g.sabit) {
-        await gizle(y > 0)
+        await gizle(s, y > 0)
         const k = await kes(s, r.t, g.h)
         parcalar.push({ input: k.g, left: 0, top: y })
         y += g.h
@@ -58,7 +83,7 @@ async function uzun(s, p) {
         const son = Math.round(g.ust) + g.h
         while (a < son) {
           await git(s, a - (y > 0 ? 120 : 0), 350)
-          await gizle(y > 0)
+          await gizle(s, y > 0)
           const t = a - (await s.evaluate(() => scrollY))
           if (H - Math.round(t) < 1) break // sayfanın sonu (yarım piksel farkı)
           const k = await kes(s, t, Math.min(son - a, y > 0 ? 640 : H))
@@ -100,7 +125,7 @@ await Promise.all(
         await gezdir(s)
         if (p.bekle) await s.waitForFunction(p.bekle, null, { timeout: 20000 })
         await s.waitForTimeout(400)
-        const site = await (tur === 'web' ? uzun(s, p) : tek(s, p)),
+        const site = await (tur !== 'web' ? tek : p.ad === 'anasayfa' ? uzun : tamBoy)(s, p),
           psd = sharp(`${D}/${p.dosya}.jpg`),
           m = await psd.metadata(),
           n = await sharp(site).metadata(),
