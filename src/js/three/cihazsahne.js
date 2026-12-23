@@ -1,5 +1,5 @@
 // Cihaz ekranı: seçilen eşya sahneden kopup ekranın önüne gelir, döndürülebilir ve durumuna göre canlanır
-import { THREE, birlestir } from './lib3.js'
+import { THREE, birlestir, derleyipYap, programlarHazir, kartBitsin } from './lib3.js'
 import { YAPI } from './esyalar.js'
 import { CIHAZ } from '../core/devices.js'
 import { durum, genel } from '../core/store.js'
@@ -57,9 +57,13 @@ export class CihazSahne {
     r.shadowMap.type = THREE.PCFShadowMap
     this.s = new THREE.Scene()
     this.k = new THREE.PerspectiveCamera(30, 1, 0.01, 60)
-    const p = new THREE.PMREMGenerator(r)
-    this.s.environment = p.fromScene(new RoomEnvironment(), 0.04).texture
-    p.dispose()
+    const p = new THREE.PMREMGenerator(r),
+      oda = new RoomEnvironment()
+    this.ortam = derleyipYap(r, () => [p.fromScene(oda, 0.04)]).then(([h]) => {
+      this.s.environment = h.texture
+      oda.dispose()
+      p.dispose()
+    })
     const a = (this.ana = new THREE.DirectionalLight('#fff0da', 2.6))
     a.castShadow = true
     a.shadow.mapSize.setScalar(1024)
@@ -154,8 +158,8 @@ export class CihazSahne {
       y = YAPI[c.yapi](c, true)
     this.c = y
     const g = y.g
-    await y.y
-    if (this.id !== id) return
+    await Promise.all([y.y, this.ortam])
+    if (this.c !== y) return // bu sırada kapandı ya da başka cihaz açıldı
     birlestir(g)
     for (let i = 0; i < 90; i++) y.tik(durum[id], i * 0.033, 0.033, durum)
     const k = new THREE.Box3()
@@ -211,6 +215,13 @@ export class CihazSahne {
     this.ana.position.set(R * 2.2, R * 4, R * 3)
     this.ana.shadow.normalBias = R * 0.012
     this.boyut()
+    // Malzemeler arkada derlenir, ilk kare kartta bitince cihaz uçmaya başlar: ekran açılırken sayfa donmaz
+    this.isl.derle()
+    this.isl.hazirla()
+    this.r.compile(this.s, this.k)
+    this.r.setRenderTarget(null)
+    await programlarHazir(this.r)
+    if (this.c !== y) return
     const r = this.kap.getBoundingClientRect()
     this.uc = {
       k: 0,
@@ -218,9 +229,12 @@ export class CihazSahne {
       y: kaynak ? 1 - ((kaynak.y - r.top) / r.height) * 2 : -0.4,
       s: kaynak ? Math.max(0.08, Math.min(0.8, kaynak.boy / r.height)) : 0.3
     }
-    gsap.to(this.uc, { k: 1, duration: 1.25, ease: 'power3.out' })
     this.son = 0
     this.t = 0
+    this.kare(performance.now())
+    await kartBitsin(this.r)
+    if (this.c !== y) return
+    gsap.to(this.uc, { k: 1, duration: 1.25, ease: 'power3.out' })
     this.r.setAnimationLoop(z => this.kare(z))
   }
   kare(z) {
