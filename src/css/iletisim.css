@@ -169,6 +169,10 @@
   .h-ad.az {
     font-size: 19px;
   }
+  /* Form haritanın alt kenarına bindiği için denizin adı burada yarım görünür */
+  .h-ad.deniz {
+    display: none;
+  }
 }
 .h-kayik {
   fill: #fffdf6;
