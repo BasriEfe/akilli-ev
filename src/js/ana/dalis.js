@@ -26,6 +26,7 @@ const DIZI = [
 const SON = 4300,
   BITIS = SON + 995 // balkonun derinliği ve ekranı tam doldurduğu yer
 
+// Bölümü kurar ve kaydırmaya bağlar
 export function dalisBolumu({ azHareket }) {
   const bolum = $('#odalar'),
     uzay = $('#dalis-uzay'),
@@ -42,6 +43,7 @@ export function dalisBolumu({ azHareket }) {
 
   const oda = (o, sinif = '') =>
     `<li class="d-oda ${sinif}"><a href="./odalar.html#${o}"><img src="${G}${sinif ? 'balkon-genis' : 'oda-' + o}.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"><span><b>${T(ODALAR[o].ad)}</b><small>${ODALAR[o].m2} m², ${CIHAZLAR.filter(c => c.oda === o).length} ${T(['cihaz', 'devices'])}</small></span></a></li>`
+  // Kartları dizer, her birine derinliğini verir
   function kur() {
     uzay.innerHTML =
       DIZI.map(([t, ad]) =>
@@ -65,6 +67,7 @@ export function dalisBolumu({ azHareket }) {
   }
   const konum = d => bolum.offsetTop + (bolum.offsetHeight - innerHeight) * Math.min(1, (d + 60) / BITIS) * 0.94
 
+  // Kameranın derinliğine göre her kartın yerini, boyunu ve saydamlığını hesaplar
   function ciz() {
     if (azHareket) return
     const W = innerWidth,

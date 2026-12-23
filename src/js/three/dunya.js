@@ -82,6 +82,7 @@ const grl = (x, y) => {
     v = g * g * (3 - 2 * g)
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
 }
+// Dağ sırtı: üst üste binen gürültüyle sivri tepeler verir
 const sirt = (x, y) => {
   let s = 0,
     a = 0.5,

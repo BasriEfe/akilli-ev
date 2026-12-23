@@ -85,6 +85,7 @@ const OLCU = [
 ]
 const ORNEK = ['Kahve hazır', 'Coffee is ready']
 let kendi = ''
+// Yazı tipleri ve ölçüleri. Değerler ekrandaki gerçek yazıdan okunur
 const yaziYaz = () => {
   $('#font').innerHTML = FONT.map(
     ([ad, is, aile, stil]) =>
@@ -124,6 +125,7 @@ const DURUM = [
   ['d-odak', ['Odakta', 'Focus']],
   ['kapali', ['Kapalı', 'Disabled']]
 ]
+// Düğmelerin dört durumu
 const dugmeYaz = () => {
   $('#dugmeler').innerHTML = [
     ['', ['Ana düğme', 'Primary']],
@@ -135,6 +137,7 @@ const dugmeYaz = () => {
     )
     .join('')
 }
+// Anahtar, sürgü, onay kutusu ve seçimler
 const kumandaYaz = () => {
   $('#kumanda').innerHTML = `
     <div class="t-satir"><span>${T(['Anahtar', 'Switch'])}</span><button type="button" class="anahtar" role="switch" aria-checked="true" aria-label="${T(['Salon ışığı', 'Living room light'])}"><i></i></button><button type="button" class="anahtar" role="switch" aria-checked="false" aria-label="${T(['Mutfak ışığı', 'Kitchen light'])}"><i></i></button></div>
@@ -161,6 +164,7 @@ $('#kumanda').addEventListener('click', e => {
 $('#kumanda').addEventListener('input', e => {
   if (e.target.type === 'range') e.target.style.setProperty('--d', e.target.value + '%')
 })
+// Form alanları ve hata durumu
 const formYaz = () => {
   $('#t-form').innerHTML = `
     <div class="alan"><label for="t-1">${T(['Adın', 'Your name'])}</label><input id="t-1" placeholder="${T(['Boş alan', 'Empty field'])}" autocomplete="off"></div>
@@ -241,6 +245,7 @@ const katmanYaz = () => {
   $('#katmanlar').innerHTML = KATMAN.map(x => `<li>${T(x)}</li>`).join('')
 }
 
+// Dil ya da ekran değişince bütün bölümleri yeniden yazar
 const hepsi = () => {
   izgaraYaz()
   renkYaz()

@@ -21,6 +21,7 @@ const acikMi = id => {
   return 'on' in s ? !!s.on : 'kilitli' in s ? s.kilitli : 'acik' in s ? s.acik === true || s.acik > 0 : false
 }
 export const acilir = id => 'on' in durum[id] || typeof durum[id].acik === 'number'
+// İşaretli yerleri son duruma göre yazar
 export function guncelle(kok = document) {
   kok.querySelectorAll('[data-oz]').forEach(e => {
     const m = ozet(e.dataset.oz)
@@ -38,6 +39,7 @@ export function guncelle(kok = document) {
     e.textContent = sayi(e.dataset.watt === '*' ? toplamGuc() : odaGucu(e.dataset.watt)) + ' W'
   })
 }
+// İşaretli düğmeleri cihazlara bağlar
 export function bagla(kok = document) {
   kok.addEventListener('click', e => {
     const t = e.target.closest('[data-tog]')

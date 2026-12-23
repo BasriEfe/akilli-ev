@@ -51,6 +51,7 @@ const YAZIM = {
   'yaho.com': 'yahoo.com',
   'icloud.co': 'icloud.com'
 }
+// Yaygın yazım hatasını yakalar: gmial.com yerine gmail.com önerir
 const onerSor = () => {
   const [ad, alan] = f.elements.eposta.value.trim().toLowerCase().split('@'),
     d = YAZIM[alan],
@@ -82,6 +83,7 @@ dilDegisince(() => {
   for (const a of hatali) bak(a)
   if (!$('#basari').hidden) yaz()
 })
+// Teşekkür ekranını gönderenin adıyla doldurur
 const yaz = () => {
   const ad = f.elements.ad.value.trim().split(' ')[0],
     b = $('#basari')

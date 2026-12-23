@@ -89,6 +89,7 @@ const ozYaz = () => {
 // Ekranın ortasına gelen özellik parlar, telefon o ekrana geçer
 let goz,
   simdi = ''
+// Ekranın ortasına gelen özelliği telefonda açar
 function izle() {
   goz?.disconnect()
   goz = new IntersectionObserver(
@@ -192,6 +193,7 @@ const NOT = {
   ]
 }
 let secili = platform()
+// Seçilen cihaza göre kurulum adımlarını yazar
 function kurYaz(odak) {
   $('#kur-sekme').innerHTML =
     Object.entries(CIHAZ)

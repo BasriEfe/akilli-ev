@@ -123,6 +123,7 @@ function kumas(u, w, h, mat, yer) {
 
 // Kıvrık yaprak: ortasından hafif katlı, ucu aşağı sarkar. Çiçek taç yaprağı da aynı biçimden çıkar
 let yaprakG
+// Saksıya yaprak ekler
 const yaprakKoy = (g, yer, yon, egim, boy, en, mal = MALZEME.yaprakCift) => {
   yaprakG ??= (() => {
     const q = new THREE.PlaneGeometry(1, 1, 4, 7),
@@ -3443,6 +3444,7 @@ export const YAPI = {
     }
   }
 }
+// Çamaşır ve kurutma makinesinin ortak gövdesi: su verilirse çamaşır, verilmezse kurutma
 function makine(renk, su) {
   const g = new THREE.Group()
   kutuKoy(g, 0.6, 0.85, 0.58, MALZEME.beyaz, [0, 0.425, 0], { r: 0.02 })

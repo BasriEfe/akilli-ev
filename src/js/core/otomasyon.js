@@ -129,6 +129,7 @@ export const KOSUL = {
   saat: { ad: ['Saat gelince', 'At a set time'], ikon: 'saat', saatli: true }
 }
 let ozel = oku('ozd-kural-ozel', '[]')
+// Kullanıcının seçtiği koşul ve sonucu çalışabilir bir kurala çevirir
 const cevir = k => {
   const q = KOSUL[k.kosul],
     c = CIHAZ[k.hedef],
@@ -152,6 +153,7 @@ export const KURALLAR = [
 export const HEDEFLER = CIHAZLAR.filter(
   c => ('on' in c.durum && !['sensor', 'guvenlik', 'asistan', 'enerji'].includes(c.tur)) || c.tur === 'perde'
 )
+// Yeni kuralı listeye ekler ve kaydeder
 export function kuralEkle(k) {
   k = { ...k, id: 'o' + Date.now() }
   ozel.push(k)
@@ -182,6 +184,7 @@ export function kuralSec(id, v) {
   if (!v) kapali.push(id)
   depo.yaz('ozd-kural', JSON.stringify(kapali))
 }
+// Kuralı uygular, günlüğe yazar ve geri al düğmeli bildirim çıkarır
 export function calistir(k) {
   // Kuralı bir sahne tetiklediyse ikisi birlikte geri alınır, ayrıca bildirim çıkmaz
   const sahne = sonSahne && !sonSahne.bitti && Date.now() - sonSahne.z < 2500 ? sonSahne : null
@@ -200,6 +203,7 @@ export function calistir(k) {
 // Koşul yanlıştan doğruya geçtiği anda kural çalışır. Sahnenin kendi ışık düzenini bozmamak için
 // sahneden hemen sonra gün ve gece kuralları atlanır
 const once = Object.fromEntries(KURALLAR.map(k => [k.id, !!k.bak()]))
+// Koşulu yeni gerçekleşen kuralları bulup çalıştırır
 function tara() {
   for (const k of [...KURALLAR]) {
     const v = !!k.bak()

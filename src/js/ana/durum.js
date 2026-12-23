@@ -11,6 +11,7 @@ import { akisKur } from '../ui/akis.js'
 const $ = s => document.querySelector(s)
 const PERDE = CIHAZLAR.filter(c => c.tur === 'perde' && c.id !== 'tente').map(c => c.id)
 
+// Evin o anki hâlini, enerji akışını ve künyeyi yazar
 export function durumBolumu({ azHareket }) {
   const canli = $('#canli')
   let akis,
@@ -39,6 +40,7 @@ export function durumBolumu({ azHareket }) {
     }
     e.kare = requestAnimationFrame(g)
   }
+  // Değerleri evin son durumuna göre yeniler
   function yaz() {
     if (!canli.children.length)
       canli.innerHTML = deger()
@@ -93,6 +95,7 @@ export function durumBolumu({ azHareket }) {
       l = CIHAZLAR.filter(c => isikMi(c) && durum[c.id].on === kapat).map(c => [c.id, { on: !kapat }])
     sirayla(l, 90)
   })
+  // Ev hakkındaki bilgi listesi
   function kunye() {
     const m2 = Object.values(ODALAR).reduce((t, o) => t + o.m2, 0)
     const L = [

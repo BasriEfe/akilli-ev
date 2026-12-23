@@ -100,6 +100,7 @@ const yerAd = (oda, tr, en) => {
   return [`${t} ${tr}`, `${e} ${en}`]
 }
 const GUNDUZ_ACIK = ['salon', 'mutfak', 'koridor'] // gündüz yalnızca bu odaların ışığı açıktır, hava kararınca diğerleri de yanar
+// Bir odanın lambası
 const isik = (oda, yer, bri = 70, tip = 'halka') =>
   D(
     'isik-' + oda,
@@ -128,6 +129,7 @@ const isik = (oda, yer, bri = 70, tip = 'halka') =>
     ],
     { tip }
   )
+// Bir odanın kliması
 const klima = (id, oda, yer, don, isi) =>
   D(
     id,
@@ -156,6 +158,7 @@ const klima = (id, oda, yer, don, isi) =>
       zaman
     ]
   )
+// Bir odanın perdesi
 const perde = (id, oda, yer, gen) =>
   D(
     id,
@@ -190,6 +193,7 @@ const perde = (id, oda, yer, gen) =>
     ],
     { gen }
   )
+// Bir odanın hava temizleyicisi
 const temizleyici = (id, oda, yer) =>
   D(
     id,
@@ -217,6 +221,7 @@ const temizleyici = (id, oda, yer) =>
       zaman
     ]
   )
+// Islak hacimlerdeki su sensörü
 const sizinti = (id, oda, yer) =>
   D(id, oda, 'sensor', 'sizinti', yerAd(oda, 'Su Sensörü', 'Leak Sensor'), yer, 0, 1, { on: true, vana: true }, [
     bilgi(['Durum', 'Status'], s =>
@@ -229,6 +234,7 @@ const sizinti = (id, oda, yer) =>
       ['Test alarmı çalıştı, vana kapandı.', 'Test alarm fired, valve closed.']
     )
   ])
+// Akıllı ayna
 const ayna = (id, oda, yer, don) =>
   D(
     id,
@@ -255,6 +261,7 @@ const ayna = (id, oda, yer, don) =>
       tog('bugu', ['Buğu önleme', 'Anti-fog'])
     ]
   )
+// Akıllı klozet
 const klozet = (id, oda, yer, don) =>
   D(
     id,
@@ -273,6 +280,7 @@ const klozet = (id, oda, yer, don) =>
       act('_sifon', ['Sifonu çek', 'Flush'], ['Eko sifon: 3 litre su kullanıldı.', 'Eco flush: 3 litres used.'])
     ]
   )
+// Isıtmalı havluluk
 const havluluk = (id, oda, yer, don) =>
   D(
     id,

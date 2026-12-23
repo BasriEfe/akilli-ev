@@ -92,6 +92,7 @@ function ornekler() {
   }).filter(k => k.z < Date.now())
 }
 
+// Kayıtları tarayıcıdan okur ve örnek akışla birleştirir
 function oku() {
   let l = []
   try {
@@ -146,6 +147,7 @@ const IKON = {
   asistan: 'mikrofon'
 }
 const kucukEn = s => s[0] + s.slice(1).toLowerCase()
+// Bir değişikliği günlükte görünecek cümleye çevirir
 function cumle(id, once, yama) {
   const c = CIHAZ[id],
     [tr, en] = [c.ad[0], kucukEn(c.ad[1])],

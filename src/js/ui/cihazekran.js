@@ -7,6 +7,7 @@ import { azHareket } from './kabuk.js'
 let cs, temiz, onceki, acikId, geri
 const k = () => document.getElementById('cihaz-ekran')
 export const ekranAcik = () => !!acikId
+// Cihazın 3D ekranını ve kontrol panelini açar
 export async function cihazAc(id, { kaynak, kapaninca, kiyafet } = {}) {
   const e = k()
   if (!acikId) onceki = document.activeElement
@@ -34,6 +35,7 @@ export async function cihazAc(id, { kaynak, kapaninca, kiyafet } = {}) {
   h.set('cihaz', id)
   history.replaceState(null, '', '#' + h)
 }
+// Cihaz ekranını kapatır, odağı geldiği yere verir
 export function cihazKapat() {
   if (!acikId) return
   const id = acikId
@@ -55,6 +57,7 @@ export function cihazKapat() {
   h.delete('cihaz')
   history.replaceState(null, '', h.size ? '#' + h : location.pathname)
 }
+// Kapatma düğmesini ve klavye kısayollarını kurar
 export function cihazEkranKur() {
   const e = k()
   document.getElementById('ce-kapat').onclick = cihazKapat

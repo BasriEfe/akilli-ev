@@ -11,6 +11,7 @@ import { satir } from './parca.js'
 const surgu = (k, i, ad) =>
   `<div class="surgu" data-surgu="${k}"><label for="s-${k}">${ikon(i, 24)}<span>${T(ad)}</span></label><output></output><input id="s-${k}" type="range" min="0" max="100" step="1"></div>`
 
+// Alttan açılan oda ve cihaz sayfası
 export function altSayfa(kok, { kapat, komsu }) {
   const e = document.createElement('section')
   e.className = 'alt-sayfa'
@@ -26,6 +27,7 @@ export function altSayfa(kok, { kapat, komsu }) {
   })
   const perdeId = () => (oda === 'balkon' ? 'tente' : 'perde-' + oda)
 
+  // Sayfanın içeriğini yazar
   function ciz() {
     const v = var_(),
       l = CIHAZLAR.filter(c => c.oda === oda && c.id !== 'isik-' + oda && c.id !== perdeId())
@@ -66,6 +68,7 @@ export function altSayfa(kok, { kapat, komsu }) {
     durum[k].on || guce(k, true)
     ayarla(k, { isi: y, mod })
   }
+  // Açıkken değişen değerleri yeniler
   function guncelle() {
     if (!oda) return
     const v = var_(),
@@ -100,6 +103,7 @@ export function altSayfa(kok, { kapat, komsu }) {
       e.querySelector('[data-tutan]').textContent = tutan()
     }
   }
+  // Sayfayı açar
   function ac(o) {
     const ilk = !oda
     oda = o

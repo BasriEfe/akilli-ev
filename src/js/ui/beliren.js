@@ -1,5 +1,6 @@
 // Kaydırınca beliren yazılar: metin kelimelere bölünür, alttan bulanık gelip netleşir
 const az = matchMedia('(prefers-reduced-motion: reduce)').matches
+// Yazıyı kelimelere böler
 const bol = e => {
   let k = 0
   const gez = n => {
@@ -38,6 +39,7 @@ const goz = new IntersectionObserver(
   { rootMargin: '0px 0px -9% 0px', threshold: 0.05 }
 )
 const kayan = new Set()
+// data-b ile işaretli yazıları ekrana girince gösterir
 export function belirenler(kok = document) {
   kok.querySelectorAll('[data-b]').forEach(e => {
     const eski = e.classList.contains('b-gor')

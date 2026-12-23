@@ -44,6 +44,7 @@ function cumle(a) {
     : ['Ev şebekeden besleniyor.', 'The house runs on the grid.']
 }
 
+// Enerji sayfasının girişi: saat cetveli, güneşin yolu ve enerji akışı
 export function gokyuzu({ azHareket }) {
   const kok = document.querySelector('#gokyuzu'),
     $ = s => kok.querySelector(s),
@@ -64,6 +65,7 @@ export function gokyuzu({ azHareket }) {
   // --- Kareler: önce o anki ışık iner, ötekiler sayfa açıldıktan sonra ---
   const katlar = [$('.gk-arka'), $('.gk-on')]
   const yol = i => `${B}img/zaman/${i}${dik.matches ? '-dik' : ''}.webp`
+  // Günün altı ışık hâlinin görsellerini sırayla indirir
   function kareler() {
     katlar.forEach(k => {
       k.innerHTML = ISIK.map(() => '<img alt="" decoding="async">').join('')
@@ -121,6 +123,7 @@ export function gokyuzu({ azHareket }) {
       `<path class="gk-uretim" d="M0 60L${nokta(s => uretim(s)).join('L')}L1000 60z"/><path class="gk-yuk" d="M${nokta(yuk).join('L')}"/>`
   }
 
+  // Seçili saate göre gökyüzünü, güneşi ve etiketleri yerleştirir
   function ciz() {
     const a = canli ? akis() : an(saat),
       k = karanlik(saat),

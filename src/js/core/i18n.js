@@ -23,6 +23,7 @@ export const dilDegisince = f => {
   return () => dinleyen.delete(f)
 }
 const OZ = ['placeholder', 'aria-label', 'alt', 'content', 'title']
+// HTML'deki data-en yazılarını seçili dile göre yerleştirir. Türkçesi ilk değişimde saklanır
 export function dilUygula(kok = document) {
   const en = dil === 'en'
   kok.querySelectorAll('[data-en]').forEach(e => {

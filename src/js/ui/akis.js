@@ -29,6 +29,7 @@ const yon = (k, v) =>
           : DUGUM[k].ad
 const kw = v => (Math.abs(v) < 1 ? `${sayi(Math.abs(v) * 1000)} W` : `${sayi(Math.abs(v), 1)} kW`)
 
+// Güneş, pil, ev ve şebeke arasındaki akış şeması
 export function akisKur(kok) {
   kok.innerHTML = `<div class="akis"><svg viewBox="0 0 360 272" aria-hidden="true">${Object.entries(DUGUM)
     .map(

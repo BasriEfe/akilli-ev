@@ -2,6 +2,7 @@
 import { depo } from '../core/i18n.js'
 let c, ana, deniz
 export let acik = depo.oku('ozd-ses', '0') === '1'
+// Ses motorunu ilk dokunuşta açar, tarayıcılar daha önce izin vermez
 function baslat() {
   if (c) return c.resume()
   c = new AudioContext()
@@ -30,6 +31,7 @@ function baslat() {
   s.connect(f).connect(deniz).connect(ana)
   s.start()
 }
+// Kısa bir ses üretir. Ses dosyası kullanılmaz
 const ton = (f, t = 0, sure = 0.12, tip = 'sine', g = 0.16, f2) => {
   const o = c.createOscillator(),
     k = c.createGain(),

@@ -5,6 +5,7 @@ import { depo } from './i18n.js'
 const ANAHTAR = 'ozd-ev-3'
 const kanal = 'BroadcastChannel' in window ? new BroadcastChannel('ozd-ev') : null
 const varsayilan = () => Object.fromEntries(ESYALAR.map(c => [c.id, { ...structuredClone(c.durum) }]))
+// Kayıtlı durumu tarayıcıdan okur
 function yukle() {
   const v = varsayilan()
   try {
@@ -29,6 +30,7 @@ export const dinle = f => {
 }
 const haber = (tur, id, ek) => dinleyen.forEach(f => f(tur, id, ek))
 let bekle
+// Değişen durumu kısa bir gecikmeyle tarayıcıya yazar
 const kaydet = () => {
   clearTimeout(bekle)
   bekle = setTimeout(() => {
@@ -39,6 +41,7 @@ const kaydet = () => {
     )
   }, 250)
 }
+// Bir cihazın ayarını değiştirir ve dinleyenlere haber verir
 export function ayarla(id, yama, yay = true, sessiz = false) {
   if (!durum[id]) return
   const once = { ...durum[id] }
@@ -59,6 +62,7 @@ const sakla = (id, yama) => {
     if (k[0] !== '_' && k !== 'acildi' && JSON.stringify(durum[id][k]) !== JSON.stringify(yama[k]))
       (toplu[id] ??= {})[k] ??= structuredClone(durum[id][k])
 }
+// İçindeki bütün değişiklikler tek seferde geri alınabilsin diye eski hâllerini toplar
 export function birlikte(is, ekle) {
   const kayit = ekle || { once: {}, genel: { mod: genel.mod, modZ: genel.modZ, gece: genel.gece }, z: Date.now() }
   toplu = kayit.once
@@ -282,6 +286,7 @@ export const MODLAR = {
     })
   }
 }
+// Bir sahnenin bütün cihaz ayarlarını birlikte uygular
 export function modUygula(ad) {
   const m = MODLAR[ad],
     y = m.yap()

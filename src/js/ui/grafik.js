@@ -13,6 +13,7 @@ const tablo = (baslik, et, s, b, on) =>
 export function yigin(kok, { tip = 'alan', veri, birim, ondalik = 0, baslik, her = 1 }) {
   let son = '',
     secili = -1
+  // Grafiği SVG olarak çizer
   function ciz() {
     const { et, seri } = veri(),
       acik = kok.querySelector('details')?.open,
@@ -163,6 +164,7 @@ export function canli(kok, { deger, birim = 'W' }) {
     if (gor) requestAnimationFrame(kare)
   }).observe(kok)
   let st = getComputedStyle(kok)
+  // Canlı güç çizgisinin bir karesi: her saniye sona yeni bir değer eklenir
   function kare(t) {
     if (!gor || document.hidden) {
       setTimeout(() => gor && requestAnimationFrame(kare), 400)

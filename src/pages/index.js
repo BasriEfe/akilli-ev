@@ -69,6 +69,7 @@ for (const o in ODALAR) {
   $('#hud-oda').append(c)
   hudOda[o] = c
 }
+// Oda gezisindeki düğmeleri ve adı yazar
 const odaYaz = () => {
   for (const o in ODALAR) {
     etiket[o].innerHTML = `${ikon(odaIkon(o), 20)}<span>${T(ODALAR[o].kisa || ODALAR[o].ad)}</span>`
@@ -87,6 +88,7 @@ function vurgula(o) {
 }
 // --- Odaya giriş / çıkış ---
 let odada = null
+// Kamerayı odaya indirir
 async function odaAc(o, aninda) {
   if (!ev?.icHazir || ev.gecisK) return
   vurgula(null)
@@ -119,6 +121,7 @@ async function odaAc(o, aninda) {
   clearTimeout(odaAc.z)
   odaAc.z = setTimeout(() => $('#oda-baslik').classList.remove('gor'), 2400)
 }
+// Kuş bakışına döner
 async function kus() {
   if (!odada || ev.gecisK) return
   jiroKapat()
@@ -168,6 +171,7 @@ addEventListener('ozd-oda', e => {
 })
 // --- Cihaz noktaları: klavyeyle de gezilebilir ---
 let nokta = []
+// Odadaki cihazların üstüne dokunulacak noktaları koyar
 function noktalariKur(bos) {
   const k = $('#noktalar')
   k.innerHTML = ''
@@ -185,6 +189,7 @@ function noktalariKur(bos) {
     nokta.push({ b, d, v: d.merkez.clone(), id: c.id })
   }
 }
+// Cihaza yaklaşır ve ekranını açar
 function ac(id, kiyafet) {
   const d = ev.daire.cihaz[id],
     q = ev.ekranaYansit(d.merkez),
@@ -206,6 +211,7 @@ const ss = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
+// Kaydırma konumunu okur: kuleye yaklaşma, eve giriş ve telefona geçiş hep buradan yönetilir
 function oku() {
   const y = -bolum.getBoundingClientRect().top
   // Kuş bakışında kısa bir durak vardır, ardından ev telefona girer
@@ -409,6 +415,7 @@ odaYaz()
 cihazEkranKur()
 // --- Açılış ---
 $('#btn-atla').onclick = () => cizim?.atla()
+// Açılış: beyaz sayfada kurşun kalem çizimi, sonra gerçek görüntü
 async function girisOyna() {
   $('#btn-atla').hidden = false
   kok.classList.add('cizimde')

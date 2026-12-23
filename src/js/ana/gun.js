@@ -20,6 +20,7 @@ const yumusak = (a, b, x) => {
   return t * t * (3 - 2 * t)
 }
 
+// Bölümü kurar: her sahne bir saat, kaydırdıkça sıradaki sahneye geçilir
 export function gunBolumu({ azHareket, git, evdeGor }) {
   const bolum = $('#sahneler'),
     gorsel = $('#gun-gorsel'),
@@ -46,6 +47,7 @@ export function gunBolumu({ azHareket, git, evdeGor }) {
   ).observe(bolum)
   let simdi = -1
 
+  // Seçili sahnenin saatini ve açıklamasını yazar
   function yaz(i) {
     if (i === simdi) return
     simdi = i
@@ -66,6 +68,7 @@ export function gunBolumu({ azHareket, git, evdeGor }) {
       ? T(['Bu sahne açık', 'This scene is on'])
       : T(['Bu sahneyi uygula', 'Apply this scene'])
   }
+  // Görselleri ve saat şeridini oluşturur
   function kur() {
     serit.innerHTML = GUN.map(([k, d]) => {
       const ad = T(MODLAR[k].ad),

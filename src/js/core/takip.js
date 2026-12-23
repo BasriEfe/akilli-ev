@@ -88,6 +88,7 @@ const YAPIYOR = {
   ]
 }
 YAPIYOR['klima-yatak'] = YAPIYOR['klima-salon']
+// Şu an çalışan cihazlar ve ne yaptıkları
 export function calisanlar() {
   const l = []
   for (const c of CIHAZLAR) {
@@ -109,6 +110,7 @@ export const sureYaz = sn =>
   sn < 90
     ? [`${Math.ceil(sn)} sn kaldı`, `${Math.ceil(sn)} s left`]
     : [`${Math.ceil(sn / 60)} dk kaldı`, `${Math.ceil(sn / 60)} min left`]
+// Cihazın ne zamandır açık olduğu
 export function acikSure(id) {
   const t = durum[id].acildi
   if (!t || !durum[id].on) return null
@@ -190,6 +192,7 @@ const TUR = {
   asistan: ['sabit', 0.6]
 }
 let pay
+// Cihazların günlük tüketimdeki payı
 function paylar() {
   if (pay) return pay
   const ham = {}
@@ -239,6 +242,7 @@ export const piller = () =>
   Object.entries(PIL)
     .map(([id, y]) => ({ id, yuzde: yenilenen[id] ? 100 : y }))
     .sort((a, b) => a.yuzde - b.yuzde)
+// Değişmesi yaklaşan filtreler, en yakını başta
 export const filtreler = () =>
   Object.entries(FILTRE)
     .map(([id, [ad, kalan, omur]]) => ({

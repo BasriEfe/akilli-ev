@@ -332,11 +332,13 @@ const KISIM = {
   }
 }
 
+// Takip sekmesi: Akış, Güvenlik, Enerji ve Bakım bölümleri
 export function takipEkrani(e, p = 'akis') {
   e.innerHTML = `<header class="e-bas"><h2 tabindex="-1">${T(['Takip', 'Monitor'])}</h2><p data-canli></p></header>
     <div class="parcali dortlu" role="tablist" aria-label="${T(['Takip bölümleri', 'Monitor sections'])}">${BOLUM.map(([k, a]) => `<button type="button" role="tab" id="t-${k}" aria-controls="t-govde" data-git="takip/${k}">${T(a)}</button>`).join('')}</div>
     <div class="t-govde" id="t-govde" role="tabpanel"></div>`
   let kisim
+  // Seçilen bölümü açar
   function param(q = 'akis') {
     kisim?.temizle?.()
     const eski = e.querySelector('.t-govde'),

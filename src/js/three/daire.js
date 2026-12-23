@@ -174,6 +174,7 @@ function sutun(u, x, z, r = 0.16, h = YUK) {
   kutuKoy(g, r * 2.9, 0.1, r * 2.9, MALZEME.mermerMat, [0, h - 0.05, 0])
   return g
 }
+// Çerçeveli tablo
 const tablo = (u, yer, don, w, h, ciz) => {
   const g = grupKoy(u, yer, don)
   kutuKoy(g, w + 0.07, h + 0.07, 0.03, MALZEME.pirincKoyu, [0, 0, 0.015])
@@ -187,6 +188,7 @@ const tablo = (u, yer, don, w, h, ciz) => {
     { uv: 1 }
   )
 }
+// Kemer desenli resim
 const kemerResim = (z, r) => (c, w, h) => {
   c.fillStyle = z
   c.fillRect(0, 0, w, h)

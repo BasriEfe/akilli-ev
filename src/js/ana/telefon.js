@@ -9,6 +9,7 @@ const yumusak = (a, b, x) => {
   return t * t * (3 - 2 * t)
 }
 
+// Evin telefona girdiği bölümü yönetir. index.js kaydırma konumunu buraya iletir
 export function telefonSahnesi({ ev, azHareket, kaydirAdima }) {
   const sahne = $('#sahne'),
     kap = $('#ev-kap'),
@@ -96,6 +97,7 @@ export function telefonSahnesi({ ev, azHareket, kaydirAdima }) {
   }
   let duran = false
 
+  // Her kaydırmada çağrılır: q evin telefona ne kadar girdiği (0-1), a gösterilecek adım
   function kaydir(q, a) {
     oran = q
     if (q > 0 || a >= 0) yukle()
@@ -115,6 +117,7 @@ export function telefonSahnesi({ ev, azHareket, kaydirAdima }) {
     } else yaz()
     if (q >= 0.5 && a !== adim) sec(Math.max(0, a))
   }
+  // Adımı seçer ve telefondaki uygulamada o ekranı açar
   function sec(a) {
     if (a === adim) return
     const ilk = adim < 0

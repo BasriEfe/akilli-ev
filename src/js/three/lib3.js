@@ -175,6 +175,7 @@ const dokuYukle = (yol, srgb, ayna) => {
   t.anisotropy = 8
   return t
 }
+// Poly Haven doku setini (renk, kabartma, pürüz) malzemeye çevirir
 const ph = (ad, o = {}, ts = 2) => {
   const m = new THREE.MeshStandardMaterial({
     map: doku(`textures/${ad}_diff.webp`, 1),
@@ -291,6 +292,7 @@ function metreUV(g, ts, o) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   return g
 }
+// Geometriyi malzemesiyle sahneye ekler
 export function parcaKoy(ust, geo, mat, yer = [0, 0, 0], o = {}) {
   const m = new THREE.Mesh(geo, mat)
   m.position.set(...yer)
@@ -468,6 +470,7 @@ export const hareketliGrup = (ust, yer, don) => {
   g.userData.dyn = true
   return g
 }
+// Altı düz, üstü yarım daire kemer şekli
 export function kemerSekli(w, h, kalin = 0) {
   // Alttan açık kemer yolu
   const r = w / 2,
@@ -559,6 +562,7 @@ export const modelYukle = ad =>
     })
     return g.scene
   }))
+// Hazır modeli kopyalayıp yerine koyar
 export async function model(ust, ad, yer = [0, 0, 0], don = 0, olcek = 1, sec) {
   const s = await modelYukle(ad)
   let k = s.clone()

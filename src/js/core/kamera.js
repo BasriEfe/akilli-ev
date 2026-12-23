@@ -13,6 +13,7 @@ function kare(yer) {
   return kareler[ad]
 }
 
+// Görüntünün üstündeki saat ve kamera adı
 function yazi(c, metin, x, y, boy, hiza) {
   c.font = `600 ${boy}px "Figtree Variable", sans-serif`
   c.textAlign = hiza

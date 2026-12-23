@@ -27,6 +27,7 @@ const MOD = {
   misafir: /misafir|guest/,
   tatil: /tatil|vacation|holiday/
 }
+// Yazılan ya da söylenen cümleden ne istendiğini bulur ve uygular
 export function komut(metin) {
   const m = sade(metin),
     ac = /\bac|yak|baslat|calistir|\bon\b|open|start|turn on|doldur|hazirla|make/.test(m),
@@ -166,6 +167,7 @@ export const ONERI = [
 // Konuşma tanıma destekleniyorsa mikrofonu kullanır
 const Tani = window.SpeechRecognition || window.webkitSpeechRecognition
 export const mikVar = !!Tani
+// Mikrofondan dinler. Tarayıcı ses tanımayı desteklemiyorsa boş döner
 export function dinle({ yaz, bitti }) {
   if (!Tani) return null
   const r = new Tani()
@@ -185,6 +187,7 @@ export function dinle({ yaz, bitti }) {
   }
   return r
 }
+// Yanıtı tarayıcının sesiyle okur
 export const seslendir = m => {
   try {
     const s = new SpeechSynthesisUtterance(T(m))

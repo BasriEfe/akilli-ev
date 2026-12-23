@@ -51,6 +51,7 @@ const CIP = () => [
   ['yildiz', ['Yıldızlı', 'Starred']],
   ...Object.entries(TURLER)
 ]
+// Arama ve süzgece uyan cihazlar
 function bul() {
   const acik = suzgec.cip === 'acik' ? new Set(acikCihazlar().map(c => c.id)) : null,
     kelime = duz(suzgec.ara).split(/\s+/).filter(Boolean)
@@ -62,6 +63,7 @@ function bul() {
   })
 }
 
+// Cihazlar sekmesi
 export function cihazlarEkrani(e, cip) {
   if (cip) suzgec.cip = cip
   e.innerHTML = `
@@ -75,6 +77,7 @@ export function cihazlarEkrani(e, cip) {
     ara = e.querySelector('#u-ara')
   ara.value = suzgec.ara
   let son = ''
+  // Cihazları odalarına göre dizer
   function liste() {
     const l = bul(),
       anahtar = l.map(c => c.id).join()
@@ -154,6 +157,7 @@ export function cihazEkrani(e, id, { sonYaz }) {
     yildizSec(id)
     yildizYaz()
   }
+  // Açık ve kapalı durumları yeniler
   function guncelle() {
     const s = acikSure(id),
       p = e.querySelector('.c-sure'),

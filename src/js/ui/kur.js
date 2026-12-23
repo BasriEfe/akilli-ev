@@ -5,6 +5,7 @@ const ua = navigator.userAgent
 const ios = /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)
 // Ziyaretçinin cihazı: kurulum adımları buna göre açılır
 export const platform = () => (ios ? 'ios' : /Android/.test(ua) ? 'android' : 'bilgisayar')
+// Uygulamayı ana ekrana ekler. Tarayıcı kendi penceresini açamıyorsa adımları gösterir
 export function kurulum() {
   if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => {})
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone)

@@ -13,6 +13,7 @@ export const izgaraAcik = () => {
   }
 }
 
+// 12 kolonlu ızgarayı sayfanın üstüne serer ya da kaldırır
 export function izgaraGoster(ac) {
   try {
     ac ? sessionStorage.setItem(ANAHTAR, '1') : sessionStorage.removeItem(ANAHTAR)

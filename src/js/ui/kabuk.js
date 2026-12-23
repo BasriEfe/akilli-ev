@@ -14,6 +14,7 @@ export const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const lenis = azHareket
   ? null
   : new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: true, allowNestedScroll: true })
+// Ekranın altında kısa bildirim gösterir, istenirse düğmesiyle
 export function bildir(mesaj, dugme) {
   const e = document.createElement('div')
   e.className = 'bildirim'
@@ -170,6 +171,7 @@ function gecisler() {
 }
 // --- Gece ve gündüz: araya gün batımı girer ---
 let sonGece = genel.gece
+// Gündüz ve gece temasını sayfaya uygular
 function temaUygula(canli) {
   kokEl.dataset.tema = genel.gece ? 'gece' : 'gunduz'
   $('#btn-tema').setAttribute('aria-checked', genel.gece)
@@ -227,6 +229,7 @@ export function imlecYazi(m) {
   if (m) c.firstElementChild.textContent = m
   c.classList.toggle('yazili', !!m)
 }
+// Defne düğmesini ve sohbet panelini kurar
 function asistanKur() {
   const b = $('#btn-asistan'),
     p = $('#asistan')
@@ -300,6 +303,7 @@ function asistanKur() {
     }
   })
 }
+// Her sayfanın ortak parçalarını başlatır: menü, dil, tema, ses, sayfa geçişi
 export function kabuk({ yukle } = {}) {
   try {
     if (sessionStorage.getItem('ozd-izgara')) import('./izgara.js').then(m => m.izgaraGoster(true))

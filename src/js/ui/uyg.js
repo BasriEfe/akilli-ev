@@ -59,6 +59,7 @@ let yol = coz(tam || location.hash.startsWith('#/') ? location.hash.slice(2) : '
 const yigin = [] // telefon çerçevesinde geri dönüş yolu (tam sayfada tarayıcının geçmişi kullanılır)
 let derinlik = 0
 
+// Adresteki yolu değiştirir ve o ekranı açar
 function git(adres, { yerine = false } = {}) {
   const yeni = coz(adres)
   if (yeni.join('/') === yol.join('/')) return
@@ -112,6 +113,7 @@ function cerceve() {
   goster('')
 }
 
+// Yola göre doğru ekranı kurar
 function goster(yon) {
   const [a, p] = yol
   // Aynı ekranın alt sayfası (oda, takip bölümü): ekran yerinde kalır, yalnızca içeriği değişir

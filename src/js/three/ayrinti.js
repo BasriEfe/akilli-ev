@@ -35,6 +35,7 @@ const cizgi = (c, W, H, ic, kal, renk) => {
   c.lineWidth = kal
   c.strokeRect(ic, ic, W - 2 * ic, H - 2 * ic)
 }
+// Balık pulu deseni
 const pul = (c, W, H, r, renkler) => {
   for (let y = -r, i = 0; y < H + r * 2; y += r * 0.5, i++)
     for (let x = (i % 2) * r - r; x < W + r * 2; x += r * 2)
@@ -245,6 +246,7 @@ const DESEN = {
   }
 }
 const bellek = {}
+// Halının iplik dokusu
 function dokuma(tip, w, d) {
   return (bellek[tip + w + d] ??= (() => {
     const s = Math.min(mobil ? 190 : 300, (mobil ? 1024 : 2048) / w),
@@ -270,6 +272,7 @@ function dokuma(tip, w, d) {
     return m
   })())
 }
+// Desenli halı ve püskülleri
 export function hali(u, x, z, w, d, tip, yuvarlak) {
   const g = yuvarlak ? new THREE.CylinderGeometry(w / 2, w / 2 + 0.012, 0.022, 72) : new THREE.BoxGeometry(w, 0.022, d),
     p = g.attributes.position,
@@ -341,6 +344,7 @@ function ortu(u, nok, x0, x1, mat, kat = 0.008) {
   u.add(ip)
   return parcaKoy(u, g, mat, [0, 0, 0], { golge: true })
 }
+// Bir çift terlik
 const terlik = (u, x, z, don, m) => {
   for (const s of [-1, 1]) {
     const g = grupKoy(u, [x, 0, z], don)
@@ -361,6 +365,7 @@ const mum = (u, x, y, z, h, r = 0.035) => {
   const a = kureKoy(u, 0.011, isikliMalzeme('#ffb45e', 5), [x, y + h + 0.016, z], { golge: false, seg: 8, seg2: 8 })
   a.scale.y = 1.7
 }
+// Etiketli şişe
 const sise = (u, x, y, z, h, m) => {
   tornaKoy(
     u,

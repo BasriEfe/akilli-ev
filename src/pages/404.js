@@ -14,6 +14,7 @@ let kat = 404,
   sayac,
   bekle
 const bekleme = s => new Promise(r => (bekle = setTimeout(r, s)))
+// Asansör göstergesindeki kat numarasını hedefe kadar sayar
 const say = hedef => {
   clearInterval(sayac)
   if (azHareket) return (g.textContent = kat = hedef)
@@ -24,6 +25,7 @@ const say = hedef => {
     if (kat === hedef) clearInterval(sayac)
   }, 45)
 }
+// Kapıları kapatır, kata çıkar ve sayfayı açar
 async function git(a) {
   clearTimeout(bekle)
   k.classList.remove('acik')
@@ -35,6 +37,7 @@ async function git(a) {
   k.classList.add('acik')
   if (y.classList.contains('aydinlik')) cal('ac')
 }
+// Asansörün ışığını açar ya da kapatır
 const isik = v => {
   y.classList.toggle('aydinlik', v)
   dugme.setAttribute('aria-checked', v)

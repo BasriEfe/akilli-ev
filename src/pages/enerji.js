@@ -40,6 +40,7 @@ const yilCiz = yigin($('#yil'), {
   baslik: ['Aylara göre elektrik kaynağı', 'Electricity source by month'],
   veri: () => ({ et: AYLAR, seri: KAYNAK.map(([k, ad, renk]) => ({ ad, renk, v: y[k] })) })
 })
+// Panel ve pil sürgülerine göre yıllık tasarrufu yazar
 function yilMetin() {
   const p = +$('#panel').value,
     k = +$('#kapasite').value
@@ -93,6 +94,7 @@ const HAVA = [
 ]
 const dl = l => l.map(([d, v]) => `<div><dt>${T(d)}</dt><dd>${v}</dd></div>`).join(''),
   yuzde = n => T([`%${sayi(n)}`, `${sayi(n)}%`])
+// Hava düğmelerini ve günlük tüketim özetini yazar
 function metin() {
   $('#hava').innerHTML = HAVA.map(
     ([k, a, i]) =>
@@ -164,6 +166,7 @@ new IntersectionObserver(
   },
   { threshold: 0.2 }
 ).observe(kap)
+// Sahne seçince ışığı değişen 3D evi kurar
 async function evKur() {
   const n = $('#ev-not')
   try {

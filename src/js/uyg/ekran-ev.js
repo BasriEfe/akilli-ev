@@ -59,6 +59,7 @@ const html = tam => `
     ${tam ? `<div class="ev-son"><div class="baslik-satir"><h3>${T(['Son olanlar', 'Latest'])}</h3><button type="button" data-git="takip/akis">${T(['Tümü', 'All'])}${ikon('sag', 18)}</button></div><ul class="akis-liste" data-son></ul></div>` : ''}
   </div>`
 
+// Ev sekmesi: durum cümlesi, plan ve sahneler
 export function evEkrani(e, oda, { git, geri, kok, tam, sonYaz }) {
   e.innerHTML = html(tam)
   const plan = e.querySelector('.plan'),
@@ -93,6 +94,7 @@ export function evEkrani(e, oda, { git, geri, kok, tam, sonYaz }) {
   })
 
   let sonMod = genel.modZ
+  // Değerleri yeniler, ekranı baştan kurmaz
   function guncelle() {
     const c = evCumlesi(),
       l = calisanlar(),

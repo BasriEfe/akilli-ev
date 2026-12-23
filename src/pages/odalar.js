@@ -29,6 +29,7 @@ const kart = c => `<li class="cihaz" data-id="${c.id}" data-kart>
   <div><h3><a href="./index.html#oda=${c.oda}&cihaz=${c.id}" data-imlec="3D'de aç|Open in 3D">${T(c.ad)}</a></h3><p data-oz="${c.id}"></p></div>
   ${acilir(c.id) ? `<button type="button" class="anahtar" role="switch" data-tog="${c.id}" aria-label="${T(c.ad)}"><i></i></button>` : ''}</li>`
 
+// Bir odanın bölümü: görsel, ışık düğmesi ve cihaz kartları
 function odaBolumu([o, v]) {
   const l = CIHAZLAR.filter(c => c.oda === o),
     isik = CIHAZ['isik-' + o],
@@ -45,6 +46,7 @@ function odaBolumu([o, v]) {
     </div>
     <ul class="cihazlar">${l.map(kart).join('')}</ul></div></section>`
 }
+// Bütün odaları yazar
 function ciz() {
   $('#tur').innerHTML = [['', ['Bütün türler', 'All types']], ...Object.entries(TURLER)]
     .map(([k, a]) => `<option value="${k}"${tur === k ? ' selected' : ''}>${T(a)}</option>`)
@@ -157,6 +159,7 @@ document.addEventListener('click', e => {
 
 // --- Şerit: ekrandaki oda işaretlenir, çizgi ona kayar ---
 let goz
+// Plandan seçilen odaya kaydırır
 function sec(o) {
   const a = $(`#serit [data-git="${o}"]`),
     iz = $('#serit i'),
