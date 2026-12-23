@@ -7,8 +7,6 @@ import { ODALAR, CIHAZLAR, CIHAZ } from '../js/core/devices.js'
 import { ikon, odaIkon } from '../js/ui/ikon.js'
 import { cihazAc, cihazKapat, cihazEkranKur, ekranAcik } from '../js/ui/cihazekran.js'
 import { cal } from '../js/ui/ses.js'
-import { Ev } from '../js/three/sahne.js'
-import { Cizim } from '../js/three/cizim.js'
 import { telefonSahnesi } from '../js/ana/telefon.js'
 import { gunBolumu } from '../js/ana/gun.js'
 import { dalisBolumu } from '../js/ana/dalis.js'
@@ -21,8 +19,9 @@ const bolum = $('#deneyim'), sahne = $('#sahne')
 const durak = { kus: 0, tel: 0, son: 0 }
 const durakOlc = () => { durak.kus = kok.classList.contains('webgl-yok') ? 0 : $('#is-kus').offsetTop; durak.tel = $('#is-tel').offsetTop - ($('#is-kus').offsetTop - durak.kus); durak.son = bolum.offsetHeight - innerHeight }
 const kusY = () => bolum.offsetTop + durak.kus
-// Önce yükleme ekranı boyansın, ağır 3D kurulum ondan sonra başlasın
+// Önce yükleme ekranı boyansın, 3D motoru ondan sonra insin ve kurulsun
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 250) })
+const [{ Ev }, { Cizim }] = await Promise.all([import('../js/three/sahne.js'), import('../js/three/cizim.js')])
 try { ev = new Ev($('#ev')) } catch (e) { console.info('WebGL yok, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; $('#ic-yukle').remove(); kok.classList.add('webgl-yok') }
 if (ev) ev.sakin = azHareket
 durakOlc()

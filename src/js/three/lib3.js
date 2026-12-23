@@ -9,6 +9,14 @@ export { THREE, mergeGeometries }
 export const KOK = import.meta.env.BASE_URL
 export const mobil = matchMedia('(pointer:coarse)').matches || innerWidth < 800
 
+// --- Uzun işleri bölmek ---
+// nefes: sırayı tarayıcıya bırakır, ekran çizilir ve dokunuşlar işlenir. araVer: bunu yalnızca 8 ms dolduysa yapar
+const kanal = new MessageChannel(), bekleyen = []
+let sonNefes = 0
+kanal.port1.onmessage = () => { sonNefes = performance.now(); bekleyen.shift()() }
+export const nefes = () => new Promise(devam => { bekleyen.push(devam); kanal.port2.postMessage(0) })
+export const araVer = () => (performance.now() - sonNefes > 8 ? nefes() : undefined)
+
 // --- Yükleme takibi (preloader gerçek yüzdeyi buradan okur) ---
 export const yonetici = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(yonetici)
@@ -87,7 +95,10 @@ C.opaque_fragment = `
 ` + C.opaque_fragment
 
 // --- Dokular ---
-const doku = (yol, srgb, ayna) => {
+// Aynı dosyayı kullanan malzemeler tek dokuyu paylaşır: ekran kartına bir kez gider
+const dokular = {}
+const doku = (yol, srgb, ayna) => (dokular[yol + !!srgb + !!ayna] ??= dokuYukle(yol, srgb, ayna))
+const dokuYukle = (yol, srgb, ayna) => {
   const t = tl.load(KOK + yol); t.wrapS = t.wrapT = ayna ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }

@@ -1,5 +1,4 @@
 // Cihaz ekranı arayüzü: solda 3D eşya, sağda kontroller (telefonda alt sayfa)
-import { CihazSahne } from '../three/cihazsahne.js'
 import { panelKur } from './panel.js'
 import { durum, ayarla } from '../core/store.js'
 import { CIHAZ } from '../core/devices.js'
@@ -12,6 +11,8 @@ export async function cihazAc(id, { kaynak, kapaninca, kiyafet } = {}) {
   const e = k(); if (!acikId) onceki = document.activeElement; if (kapaninca) geri = kapaninca; acikId = id; e.hidden = false; e.offsetWidth; e.classList.add('var'); document.documentElement.classList.add('cihazda'); cal('ac')
   if (id === 'dolap') ayarla('dolap', { acik: true, secili: kiyafet ?? -1 })
   temiz?.(); const ic = document.getElementById('ce-ic'); temiz = panelKur(ic, id); document.getElementById('ce-panel').scrollTop = 0; ic.querySelector('h2')?.focus({ preventScroll: true })
+  // 3D kütüphanesi yalnızca ilk cihaz açılınca iner
+  const { CihazSahne } = await import('../three/cihazsahne.js'); if (acikId !== id) return
   cs ??= new CihazSahne(document.getElementById('ce-sahne')); cs.tikla = i => id === 'dolap' && ayarla('dolap', { secili: i === null || durum.dolap.secili === i ? -1 : i }); await cs.ac(id, azHareket ? null : kaynak)
   const h = new URLSearchParams(location.hash.slice(1)); h.set('oda', CIHAZ[id].oda); h.set('cihaz', id); history.replaceState(null, '', '#' + h)
 }

@@ -1,12 +1,11 @@
 // Daire: duvarlar, kemerler, zeminler, mobilyalar, cihazlar ve oda ışıkları
-import { modelYukle, THREE, M, G, DG, B, S, K, H, L, X, D2, Boru, mk, model, birlestir, ISIKLAR, tuval, isikli, yaklas, mobil, kemerSekli } from './lib3.js'
+import { modelYukle, THREE, M, G, DG, B, S, K, H, L, X, D2, Boru, mk, model, birlestir, ISIKLAR, tuval, isikli, yaklas, mobil, kemerSekli, nefes, araVer } from './lib3.js'
 import { YAPI } from './esyalar.js'
 import { hali, ayrinti } from './ayrinti.js'
 import { ESYALAR, CIHAZ, ODALAR } from '../core/devices.js'
 import { durum, genel } from '../core/store.js'
 const MODELLER = ['ClassicNightstand_01', 'Ottoman_01', 'bar_chair_round_01', 'brass_vase_01', 'brass_vase_03', 'carrot_cake', 'carved_wooden_elephant', 'ceramic_vase_01', 'ceramic_vase_02', 'ceramic_vase_03', 'croissant', 'dining_chair_02', 'food_apple_01', 'food_avocado_01', 'horse_head', 'lemon', 'marble_bust_01', 'mid_century_lounge_chair', 'modern_arm_chair_01', 'modern_ceiling_lamp_01', 'modern_coffee_table_02', 'modern_wooden_cabinet', 'ornate_mirror_01', 'outdoor_table_chair_set_01', 'planter_box_01', 'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'rubber_duck_toy', 'side_table_01', 'tea_set_01', 'throw_pillows_01', 'wicker_basket_01', 'wooden_bowl_01']
 const P = Math.PI, SAG = P / 2, SOL = -P / 2, YUK = 3
-const nefes = () => new Promise(r => setTimeout(r, 0))
 // Duvar: yerden başlayan kemerli geçişler ve denizlikli kemerli pencereler
 function duvar(u, x0, z0, x1, z1, mat, { t = .16, gecis = [], pencere = [], cerceve = true } = {}) {
   const W = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0), g = G(u, [x0, 0, z0], a), s = new THREE.Shape(); s.moveTo(0, 0)
@@ -32,32 +31,42 @@ export class Daire {
     for (const o in ODALAR) { const k = ODALAR[o].kutu; this.isik[o].position.set((k[0] + k[1]) / 2, o === 'balkon' ? 2.2 : 2.35, (k[2] + k[3]) / 2) }
     this.isik.salon.position.set(-8.4, 2.3, -2.2); this.isik.tv.position.set(-11, 1.6, -2.2); this.isik.somine.position.set(-11.2, .6, -2.2); this.isik.basucu.position.set(.6, 1.15, -5.8); this.isik.gecelamba.position.set(.6, .9, 5.5); this.isik.masalamba.position.set(-4.85, 1.1, 4.85); this.isik.makyaj.position.set(7.1, 1.2, -.25); this.isik.lobi.position.set(9.5, 2.5, 2.2)
   }
-  mimari() {
+  async mimari() {
     const u = this.mim = G(this.kok), zem = (x0, x1, z0, z1, m) => B(u, x1 - x0, .04, z1 - z0, m, [(x0 + x1) / 2, -.02, (z0 + z1) / 2], { golge: false })
     zem(-12, -4, -5.5, 1, M.mermer); zem(-4, 0, -5.5, 1, M.mermer); zem(-12, 8, 1, 3, M.mermer); zem(0, 8, -8, 1, M.parke); zem(0, 8, 3, 8, M.parke); zem(-12, -4, 3, 8, M.parke); zem(8, 12, -8, -1.5, M.lacivertMermer); zem(-4, 0, 3, 8, M.mermerMat); zem(-12, 0, -8, -5.5, M.traverten); zem(8, 12, -1.5, 4.4, M.mermer); zem(8, 12, 4.4, 8, M.mermerMat)
     // Koridorda lacivert mermer bordür ve madalyon
     for (const z of [1.28, 2.72]) B(u, 19.6, .004, .1, M.lacivertMermer, [-2, .002, z], { golge: false }); for (const x of [-10, -6, -2, 2, 6]) { const q = B(u, .5, .004, .5, M.lacivertMermer, [x, .003, 2], { golge: false, don: [0, P / 4, 0] }) }
     for (const [w, x, z, d] of [[7.4, -8, -2.25, 0], [5.9, -8, -2.25, 1]]) for (const s of [-1, 1]) d ? B(u, .06, .004, 5.9, M.pirinc, [x + s * 3.7, .002, z], { golge: false }) : B(u, 7.4, .004, .06, M.pirinc, [x, .002, z + s * 2.95], { golge: false })
     const si = M.siva, tr = M.traverten, pn = p => [p, 3.1, 2.75, .32]
+    await araVer()
     // Dış duvarlar
     duvar(u, -12, 8, -4, 8, tr, { t: .3, pencere: [pn(2), pn(6)] }); duvar(u, -4, 8, 0, 8, tr, { t: .3, pencere: [[2, 1.5, 2.6, 1.3]] }); duvar(u, 0, 8, 8, 8, tr, { t: .3, pencere: [pn(2), pn(6)] }); duvar(u, 8, 8, 12, 8, tr, { t: .3 })
+    await araVer()
     duvar(u, 0, -8, 8, -8, tr, { t: .3, pencere: [pn(2), pn(6)] }); duvar(u, 8, -8, 12, -8, tr, { t: .3, pencere: [pn(2)] }); duvar(u, 12, -8, 12, -1.5, tr, { t: .3, pencere: [[2, 2.6, 2.7, .9]] }); duvar(u, 12, -1.5, 12, 8, tr, { t: .3 }); duvar(u, -12, -5.5, -12, 8, tr, { t: .3 })
+    await araVer()
     duvar(u, -12, -5.5, -4, -5.5, tr, { gecis: [[2, 3.1, 2.75], [6, 3.1, 2.75]], cerceve: true }); duvar(u, -4, -5.5, 0, -5.5, tr, { pencere: [[2, 2.4, 2.7, 1]] })
     // Salon-balkon arası cam kapılar (bir kanat açık)
     for (const [x, w] of [[-10.75, 1.5], [-9.2, 1.45], [-6.75, 1.5]]) { B(u, w, 2.2, .012, M.cam, [x, 1.1, -5.5]); for (const s of [-1, 1]) B(u, .03, 2.2, .04, M.pirincKoyu, [x + s * w / 2, 1.1, -5.5]) }
+    await araVer()
     // İç duvarlar
     duvar(u, -12, 1, -4, 1, si, { gecis: [[2, 2.5, 2.7], [6, 2.5, 2.7]] }); duvar(u, -4, 1, 0, 1, si, { gecis: [[1.7, 1.7, 2.6]] }); duvar(u, 0, 1, 8, 1, si, { gecis: [[4, 1.15, 2.4]] }); duvar(u, -4, -5.5, -4, 1, si, { gecis: [[3.3, 2.4, 2.65]] })
+    await araVer()
     duvar(u, 0, -8, 0, 1, M.sivaKahve); duvar(u, 8, -8, 8, 1, si, { gecis: [[1.7, 1, 2.35]] }); duvar(u, 8, -1.5, 12, -1.5, M.traverten); duvar(u, 8, 1, 8, 3, si); duvar(u, 8, 3, 8, 8, si)
+    await araVer()
     duvar(u, -12, 3, -4, 3, si, { gecis: [[6, 1.5, 2.5]] }); duvar(u, -4, 3, 0, 3, si, { gecis: [[2, 1, 2.35]] }); duvar(u, 0, 3, 8, 3, si, { gecis: [[4, 1.15, 2.4]] }); duvar(u, -4, 3, -4, 8, M.sivaKoyu); duvar(u, 0, 3, 0, 8, M.sivaAcik)
+    await araVer()
     // Kat holü: iki asansör kabini, merdiven ve giriş kapısının önü
     { for (const z of [.35, 2.45]) { const g = G(u, [11, 0, z + .95]); for (const [w, h, d, x, y, zz] of [[1.8, 2.96, .1, 0, 1.48, -.95], [1.8, 2.96, .1, 0, 1.48, .95], [.1, 2.96, 2, .85, 1.48, 0]]) B(g, w, h, d, M.mat, [x, y, zz]); B(g, 1.6, .03, 1.74, M.lacivertMermer, [0, .02, 0]); for (const s of [-1, 1]) { B(g, 1.5, 2.3, .02, M.ceviz, [0, 1.2, s * .86]); B(g, 1.4, .03, .04, M.pirinc, [0, .95, s * .83], { r: .012 }); B(g, .05, 2.3, .83, M.pirinc, [-.8, 1.17, s * .46]); B(g, .14, 2.5, .07, M.pirinc, [-.86, 1.25, s * .92]) } B(g, .02, 2.1, 1.5, M.krom, [.78, 1.2, 0]); B(g, .14, .16, 1.9, M.pirinc, [-.86, 2.42, 0]); this.kabinIsik ??= isikli('#ffe0b2', 1.2); B(g, 1.3, .02, .05, this.kabinIsik, [0, .05, .8], { golge: false }); B(g, 1.3, .02, .05, this.kabinIsik, [0, .05, -.8], { golge: false }) }
       B(u, .5, .02, 3.7, M.lacivertMermer, [9.72, .003, 2.35], { golge: false }); hali(u, 8.95, 2, 1.1, 1.5, 'krem'); B(u, .42, .06, 1.5, M.ceviz, [8.42, .45, -.4], { r: .02 }); for (const z of [-.98, .18]) B(u, .34, .42, .05, M.pirinc, [8.42, .22, z]); S(u, .22, .17, .42, M.traverten, [11.3, .21, -.75], { seg: 28 }); for (let i = 0; i < 9; i++) K(u, .2 - i * .008, M.yaprak, [11.3 + Math.cos(i * 2.4) * .16, .62 + i * .075, -.75 + Math.sin(i * 2.4) * .16], { seg: 7, seg2: 5 })
       B(u, 3.7, 2.96, .14, si, [9.95, 1.48, 4.5]); B(u, 2.35, 1, .06, M.cam, [10, 1.9, 6.16]); B(u, 2.45, .045, .05, M.pirinc, [10, 2.42, 6.16], { r: .015 })
       for (let i = 0; i < 9; i++) { B(u, .29, .05, 1.42, M.mermer, [8.82 + i * .27, .165 * (i + 1) - .025, 5.38], { r: .012 }); B(u, .27, .165 * (i + 1) - .05, 1.38, M.traverten, [8.84 + i * .27, (.165 * (i + 1) - .05) / 2, 5.38]); B(u, .29, .05, 1.42, M.mermer, [10.98 - i * .27, 1.5 + .165 * (i + 1) - .025, 6.98], { r: .012 }); B(u, .27, .12, 1.38, M.traverten, [10.98 - i * .27, 1.5 + .165 * (i + 1) - .11, 6.98]) } B(u, .72, .1, 3.1, M.mermer, [11.5, 1.46, 6.17]); for (let i = 0; i < 9; i++) B(u, .2, .012, .03, M.pirinc, [8.82 + i * .27, .165 * (i + 1) + .004, 4.86], { golge: false }) }
+    await araVer()
     // Balkon arkadı, korkuluk
     for (let i = 0; i < 3; i++) { const s = new THREE.Shape(); s.moveTo(-2, 0); s.lineTo(-1.62, 0); s.lineTo(-1.62, 1.1); s.absarc(0, 1.1, 1.62, P, 0, true); s.lineTo(1.62, 0); s.lineTo(2, 0); s.lineTo(2, 3); s.lineTo(-2, 3); s.closePath(); X(u, s, .3, tr, [-10 + i * 4, 0, -8.15], { cs: 28 }); B(u, 3.2, .95, .014, M.cam, [-10 + i * 4, .5, -8]); B(u, 3.24, .04, .06, M.pirinc, [-10 + i * 4, 1, -8], { r: .015 }) }
+    await araVer()
     duvar(u, -12, -8, -12, -5.5, tr, { t: .3, pencere: [[1.25, 1.5, 2.5, 1]] })
     for (const [x, z] of [[-8, .72], [-4.35, .72], [-11.6, .72], [-8, -5.2]]) sutun(u, x, z)
+    await araVer()
     // Batı ucunda niş
     const n = G(u, [-11.84, 0, 2], SAG), ns = new THREE.Shape(); ns.moveTo(-.55, .0); ns.lineTo(-.55, 1.9); ns.absarc(0, 1.9, .55, P, 0, true); ns.lineTo(.55, 0); ns.closePath(); X(n, ns, .02, M.sivaKoyu, [0, 0, 0], { cs: 28 }); const nl = isikli('#ffd29a', 1.4); Boru(n, [[-.55, 0, .03], [-.55, 1.9, .03], [-.39, 2.29, .03], [0, 2.45, .03], [.39, 2.29, .03], [.55, 1.9, .03], [.55, 0, .03]], .012, nl, { seg: 80, s2: 6 })
     birlestir(u)
@@ -92,19 +101,21 @@ export class Daire {
     for (const c of ESYALAR.filter(c => c.oda === o)) {
       const y = YAPI[c.yapi](c), g = G(u, c.yer, c.don); g.add(y.g); this.cihaz[c.id] = { c, g, ...y }
       if (y.askilar) y.askilar.forEach(a => a.a.traverse(n => { n.userData.kiyafet = a.a.userData.kiyafet }))
+      await araVer()
     }
-    await Promise.all(this.mobilya[o](u).filter(p => p?.then)); await Promise.all(ESYALAR.filter(c => c.oda === o && this.cihaz[c.id].y).map(c => this.cihaz[c.id].y))
+    await nefes(); await Promise.all(this.mobilya[o](u).filter(p => p?.then)); await Promise.all(ESYALAR.filter(c => c.oda === o && this.cihaz[c.id].y).map(c => this.cihaz[c.id].y))
+    await nefes()
     { const isin = new THREE.Raycaster(); isin.far = 2.2; u.updateMatrixWorld(true); ayrinti(o, u, (x, z) => { isin.set(new THREE.Vector3(x, 2.2, z), new THREE.Vector3(0, -1, 0)); const v = isin.intersectObject(u, true).find(v => v.point.y < 1.4); return v && v.point.y > .1 ? v.point.y : 0 }) }
     // Temas gölgesi niteliğinde sabit parçaları birleştir; cihazlar kendi içinde birleşir
-    for (const c of ESYALAR.filter(c => c.oda === o)) { const d = this.cihaz[c.id]; birlestir(d.g); d.g.userData.dyn = true; d.g.updateWorldMatrix(true, true); const k = new THREE.Box3().setFromObject(d.g), b = k.getSize(new THREE.Vector3()), m = k.getCenter(new THREE.Vector3()), enaz = .22
+    for (const c of ESYALAR.filter(c => c.oda === o)) { await araVer(); const d = this.cihaz[c.id]; birlestir(d.g); d.g.userData.dyn = true; d.g.updateWorldMatrix(true, true); const k = new THREE.Box3().setFromObject(d.g), b = k.getSize(new THREE.Vector3()), m = k.getCenter(new THREE.Vector3()), enaz = .22
       if (c.yapi === 'perde') b.set(b.x, b.y, .2); if (c.id === 'oyuncak') { m.set(c.yer[0], .25, c.yer[2]); b.set(.9, .6, .6) } if (c.yapi === 'robot') { b.y = .3 } if (c.yapi === 'dus') b.x = 1.2
       const v = new THREE.Mesh(new THREE.BoxGeometry(Math.max(b.x, enaz), Math.max(b.y, enaz), Math.max(b.z, enaz)), gorunmez); v.position.copy(m); v.userData.cihaz = c.id; v.userData.oda = o; if (CIHAZ[c.id]) { this.kok.add(v); v.layers.set(1); this.vurucu.push(v) } d.kutu = k; d.merkez = m; d.boyut = b }
-    birlestir(u); this.odaKok ??= {}; this.odaKok[o] = u; this.hazirOda.add(o); this.golgeKirli = true
+    await nefes(); birlestir(u); this.odaKok ??= {}; this.odaKok[o] = u; this.hazirOda.add(o); this.golgeKirli = true
   }
   // Modeller önceden iner, odalar sonra kurulur
   async indir(ilerle) { const l = [...MODELLER]; let n = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (l.length) { await modelYukle(l.shift()).catch(() => {}); ilerle?.(++n / MODELLER.length) } })) }
   // Sırayla kurar ki ana iş parçacığı uzun süre kilitlenmesin
-  kur(ilerle) { return (this.sozu ??= (async () => { this.mimari(); await nefes(); const l = Object.keys(ODALAR); for (const o of l) { await this.odaKur(o); ilerle?.(this.hazirOda.size / l.length); await nefes() } this.kok.visible = true })()) }
+  kur(ilerle) { return (this.sozu ??= (async () => { await this.mimari(); await nefes(); const l = Object.keys(ODALAR); for (const o of l) { await this.odaKur(o); ilerle?.(this.hazirOda.size / l.length); await nefes() } })()) }
   guncelle(dt, t, gor) {
     let kirli = false
     for (const id in this.cihaz) { const d = this.cihaz[id]; if (gor && !gor(d.c.oda)) continue; if (d.tik(durum[id], t, dt, durum) === true) kirli = true }

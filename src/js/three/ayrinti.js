@@ -1,5 +1,5 @@
 // Evi yaşanır gösteren küçük parçalar: dokuma halılar, atılmış bir battaniye, terlikler, kitaplar
-import { THREE, M, G, B, S, K, H, L, D2, Boru, mk, tuval, isikli, ozel, rasgele } from './lib3.js'
+import { mobil, THREE, M, G, B, S, K, H, L, D2, Boru, mk, tuval, isikli, ozel, rasgele } from './lib3.js'
 const P = Math.PI
 const R = { lacivert: '#22395f', koyu: '#182b4a', acik: '#36568a', krem: '#e2d3b6', kum: '#cdb893', bronz: '#b3844c', kiremit: '#9c5133', cam: '#6f8f86' }
 
@@ -18,7 +18,7 @@ const DESEN = {
 const bellek = {}
 function dokuma(tip, w, d) {
   return (bellek[tip + w + d] ??= (() => {
-    const s = Math.min(300, 2048 / w), t = tuval(Math.round(w * s), Math.round(d * s), (c, W, H) => {
+    const s = Math.min(mobil ? 190 : 300, (mobil ? 1024 : 2048) / w), t = tuval(Math.round(w * s), Math.round(d * s), (c, W, H) => {
       DESEN[tip](c, W, H, s); const g = c.getImageData(0, 0, W, H), p = g.data, q = rasgele(5) // ilmek dokusu
       for (let i = 0, y = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const n = 1 + (q() - .5) * .2 - ((y % 4) === 0 ? .07 : 0) - ((x + (y >> 2 & 1) * 2) % 4 === 0 ? .05 : 0); p[i] *= n; p[i + 1] *= n; p[i + 2] *= n } c.putImageData(g, 0, 0) })
     t.channel = 1; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, normalMap: M.hali.normalMap, roughness: .96 }); m.normalScale.setScalar(1.3); m.userData.ts = .5; return m

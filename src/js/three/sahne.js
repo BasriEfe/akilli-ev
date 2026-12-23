@@ -1,5 +1,5 @@
 // Evin 3D motoru: dış dünya + daire + kamera. Ana sayfa, enerji ve uygulama sayfası ortak kullanır.
-import { THREE, yonetici, mobil, ORTAK } from './lib3.js'
+import { THREE, yonetici, mobil, ORTAK, nefes, araVer } from './lib3.js'
 import { Dunya, U } from './dunya.js'
 import { Daire } from './daire.js'
 import { Isleme } from './isleme.js'
@@ -13,12 +13,13 @@ const KOMSU = { salon: ['mutfak', 'balkon', 'koridor', 'calisma'], mutfak: ['sal
 const SINIR = .28 // daire hazır olana kadar kamera kulenin yanında bekler
 // Uygulamadaki plan görselini çeken kamera (scripts/plan-uret.mjs ile aynı sayılar)
 const PLAN_KAM = { aci: 15, egim: .32, uzak: 28.4 / 2 / Math.tan(7.5 * P / 180) / (1800 / 1240), oran: 1800 / 1240 }
-const nefes = () => new Promise(r => setTimeout(r))
+// Görseller ekran kartına gitmeden önce arka planda çözülür. Safari'de çevrilmiş bitmap güvenilir değil, orada tarayıcı çözer
+const bitmapVar = 'createImageBitmap' in window && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)
 export class Ev {
   constructor(tuval, { kus = false } = {}) {
     this.tuval = tuval; this.sadeceKus = kus; this.p = kus ? 1 : 0; this.ph = this.p; this.oda = null; this.gecisK = null; this.fareX = 0; this.fareY = 0; this.zaman = 0; this.calisir = false; this.yavas = false; this.sonraki = []; this.q = this.qh = 0
     const r = this.cizici = new THREE.WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: 'high-performance' }); this.isl = new Isleme(r)
-    r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false
+    r.debug.checkShaderErrors = import.meta.env.DEV; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false
     this.sahne = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(45, 1, .5, 9000)
     this.dunya = new Dunya(this.sahne, r); this.daire = new Daire(this.sahne)
     this.kalite = Math.min(devicePixelRatio, 1.5); this.enKalite = this.kalite; this.dtl = []
@@ -40,16 +41,36 @@ export class Ev {
     this.bak = new THREE.CatmullRomCurve3([V(0, -24, 0), V(0, -22, 0), V(0, -12, 0), V(0, -2, 0), V(0, 1.2, 0), V(0, 1, 0), this.kusBak.clone().lerp(V(0, 1, 0), .4), this.kusBak.clone()], false, 'centripetal')
   }
   async yukle(ilerle) { let a = 0, b = 0; const bil = () => ilerle?.(a * .3 + b * .7); await this.yukleDis(q => { a = q; bil() }); await this.yukleIc(q => { b = q; bil() }) }
-  async isit() { // dokular ekran kartına karelere bölünerek gider, ekran donmaz
-    const doku = new Set(); this.sahne.traverse(n => { for (const m of [].concat(n.material || [])) { for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) doku.add(v); for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture && u.value.image && !u.value.isRenderTargetTexture) doku.add(u.value) } })
-    let t0 = performance.now(); for (const t of doku) { if (this.gonderilen?.has(t)) continue; (this.gonderilen ??= new Set()).add(t); this.cizici.initTexture(t); if (performance.now() - t0 > 8) { await nefes(); t0 = performance.now() } }
+  // Dokular ekran kartına parça parça gider, ekran donmaz
+  async isit() {
+    const dokular = new Set(), ekle = t => { if (t?.isTexture && t.image && !t.isRenderTargetTexture && !this.gonderilen.has(t)) dokular.add(t) }
+    this.gonderilen ??= new Set()
+    this.sahne.traverse(n => { for (const m of [].concat(n.material || [])) { Object.values(m).forEach(ekle); Object.values(m.uniforms || {}).forEach(u => ekle(u.value)) } })
+    for (const t of dokular) { this.gonderilen.add(t); await this.dokuGonder(t); await araVer() }
   }
-  // Shader'ları arka planda derler; görünen kare bu sırada değişmez
-  async derle(q) { const e = [this.ph, this.p]; this.ph = this.p = q; this.gorunum(true); this.isl.hazirla(); const is = this.cizici.compileAsync(this.sahne, this.kam); this.cizici.setRenderTarget(null); [this.ph, this.p] = e; this.gorunum(true); await is; await nefes() }
+  async dokuGonder(t) {
+    const resim = t.source.data
+    if (!(resim instanceof HTMLImageElement)) return this.cizici.initTexture(t)
+    if (!bitmapVar) { await resim.decode().catch(() => {}); return this.cizici.initTexture(t) }
+    const cevir = t.flipY, bitmap = await fetch(resim.src, { cache: 'force-cache' }).then(y => y.blob()).then(b => createImageBitmap(b, { imageOrientation: cevir ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).catch(() => null)
+    if (!bitmap) return this.cizici.initTexture(t)
+    t.source.data = bitmap; t.flipY = false; this.cizici.initTexture(t); t.source.data = resim; t.flipY = cevir; bitmap.close()
+  }
+  // Shader'ları parça parça derler; görünen kare bu sırada değişmez
+  async derle(q) {
+    const parcalar = this.sahne.children.flatMap(n => (n.isGroup ? n.children : [n]))
+    while (parcalar.length) {
+      const eski = [this.ph, this.p], bas = performance.now(); this.ph = this.p = q; this.gorunum(true); this.isl.hazirla()
+      do this.cizici.compile(parcalar.shift(), this.kam, this.sahne); while (parcalar.length && performance.now() - bas < 9)
+      this.cizici.setRenderTarget(null); [this.ph, this.p] = eski; this.gorunum(true); await nefes()
+    }
+    while (this.cizici.info.programs.some(p => !p.isReady())) await new Promise(r => setTimeout(r, 12))
+  }
   // 1. aşama: kule, şehir ve deniz. Sayfa bununla açılır
   async yukleDis(ilerle) {
     let en = 0; yonetici.onProgress = (_, a, b) => { const v = a / Math.max(b, 6) * .9; if (v > en) ilerle?.(en = v) }
-    const bitti = new Promise(r => (yonetici.onLoad = r)); await Promise.all([this.dunya.hazir, bitti]); yonetici.onLoad = yonetici.onProgress = undefined
+    const bitti = new Promise(r => (yonetici.onLoad = r)); yonetici.itemStart('dunya')
+    await Promise.all([this.dunya.kur().then(() => yonetici.itemEnd('dunya')), this.dunya.ortamHazir, bitti]); yonetici.onLoad = yonetici.onProgress = undefined
     this.dunya.isikla(); this.dunya.yonle(); await this.isit(); await this.derle(0); this.ph = this.p; if (!this.sadeceKus) { this.ph = Math.min(this.ph, SINIR); this.gorunum(true); this.poz(0); this.ciz() }
     this.hazir = true; this.ekranda ??= true; this.ayar(); ilerle?.(1)
   }
@@ -57,7 +78,7 @@ export class Ev {
   async yukleIc(ilerle, bekle) {
     let en = 0; const bil = v => { if (v > en) { this.icOran = en = v; ilerle?.(v) } }
     await this.daire.indir(q => bil(q * .6)); await bekle; await this.daire.kur(v => bil(.6 + v * .3)); this.disAyir(); await this.isit(); bil(.93)
-    for (let i = 0; i < 60; i++) this.daire.guncelle(.05, i * .05)
+    for (let i = 0; i < 60; i++) { this.daire.guncelle(.05, i * .05); await araVer() }
     this.icHazir = true; for (const q of this.sadeceKus ? [1] : [.5, 1]) { await this.derle(q); bil(q === 1 ? .99 : .96) }
     this.dtl = []; this.gorunum(true); bil(1); if (!this.calisir) { this.poz(0); this.ciz() }
   }

@@ -1,5 +1,5 @@
 // Dış dünya: gökyüzü, deniz, dağlar, şehir, gökdelen, kuşlar ve gece/gündüz döngüsü
-import { THREE, ORTAK, M, KOK, yonetici, mobil, mergeGeometries, G, B, S, mk, rasgele, kemerSekli, tuval, isikli } from './lib3.js'
+import { THREE, ORTAK, M, KOK, yonetici, mobil, mergeGeometries, G, B, S, mk, rasgele, kemerSekli, tuval, isikli, nefes, araVer } from './lib3.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 const ZEMIN = -100, DENIZ = -103, KAT = 3.4
 // Tüm dünya shader'larının paylaştığı değişkenler
@@ -47,13 +47,18 @@ export class Dunya {
     this.gunes = new THREE.DirectionalLight('#fff1dc', 4.2); this.gunes.castShadow = true; this.gunes.shadow.mapSize.setScalar(mobil ? 1024 : 2048); this.gunes.shadow.bias = -.0004; this.gunes.shadow.normalBias = .04
     this.hemi = new THREE.HemisphereLight('#bcd3ec', '#8d7a60', .5); sahne.add(this.gunes, this.gunes.target, this.hemi)
     this.golgeAlani('dis')
-    this.gokyuzu(); this.deniz(); this.daglar(); this.sahil(); this.gokdelen(); this.kuslar(); this.tekneler(); this.marina(); this.uzak.push(this.kus, ...this.tekne); this.yagmur()
-    this.hazir = new Promise((ok, hata) => new HDRLoader(yonetici).load(KOK + 'hdri/gun.hdr', t => {
+    this.ortamHazir = new Promise((ok, hata) => new HDRLoader(yonetici).load(KOK + 'hdri/gun.hdr', t => {
       t.mapping = THREE.EquirectangularReflectionMapping; const p = new THREE.PMREMGenerator(cizici); this.ortamGun = p.fromEquirectangular(t).texture; t.dispose()
       // Gece ortamı: koyu lacivert kubbe + ufukta sıcak şehir ışığı
       const s = new THREE.Scene(), g = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 v;void main(){float h=normalize(v).y;vec3 c=mix(vec3(.10,.14,.26),vec3(.02,.035,.09),smoothstep(0.,.7,h))+vec3(.5,.28,.12)*exp(-abs(h)*9.);c+=vec3(6.)*smoothstep(.992,.996,dot(normalize(v),normalize(vec3(.34,.5,-.8))));gl_FragColor=vec4(c*(h<0.?.35:1.),1.);}' })); s.add(g)
       this.ortamGece = p.fromScene(s, .02).texture; p.dispose(); sahne.environment = this.ortamGun; sahne.environmentRotation.y = .261 * Math.PI * 2; ok()
     }, undefined, hata))
+  }
+  // Parçalar sırayla kurulur, aralarda sıra tarayıcıya bırakılır: açılışta ekran donmaz
+  async kur() {
+    this.gokyuzu(); await this.deniz(); await this.daglar()
+    for (const parca of ['sahil', 'gokdelen', 'kuslar', 'tekneler', 'marina', 'yagmur']) { await nefes(); this[parca]() }
+    this.uzak.push(this.kus, ...this.tekne); this.kuruldu = true
   }
   golgeAlani(tip) {
     const c = this.gunes.shadow.camera, r = tip === 'dis' ? 110 : 15; this.golgeTip = tip
@@ -71,12 +76,12 @@ export class Dunya {
     const m = new THREE.Mesh(new THREE.SphereGeometry(5200, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: gokDegisken(), vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: GOK + 'varying vec3 v;void main(){gl_FragColor=cik(gok(normalize(v)));}' }))
     m.renderOrder = -10; m.frustumCulled = false; this.kok.add(m); this.kubbe = m
   }
-  deniz() {
+  async deniz() {
     // Döşenebilir dalga normali: rastgele yönlü sinüslerin toplamı
     const n = 256, d = new Uint8Array(n * n * 4), r = rasgele(7), dl = Array.from({ length: 46 }, (_, i) => { const f = 1 + Math.floor(r() * (2 + i * .5)), a = r() * 6.28; return [Math.round(Math.cos(a) * f), Math.round(Math.sin(a) * f), r() * 6.28, 1 / (1 + f * .55)] })
     const hc = 15, np = Array.from({ length: hc * hc }, (_, i) => [(i % hc + r()) / hc * n, (Math.floor(i / hc) + r()) / hc * n])
     const orgu = (x, y) => { const ci = Math.floor(x / n * hc), cj = Math.floor(y / n * hc); let a = 1e9, b = 1e9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = np[((cj + j + hc) % hc) * hc + (ci + i + hc) % hc]; let dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y); if (dx > n / 2) dx = n - dx; if (dy > n / 2) dy = n - dy; const e = Math.hypot(dx, dy); if (e < a) { b = a; a = e } else if (e < b) b = e } return (b - a) / (n / hc) }
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, b = 0, h = 0; for (const [i, j, f, g] of dl) { const q = (i * x + j * y) / n * 6.2832 + f, c = Math.cos(q) * g; a += c * i; b += c * j; h += Math.sin(q) * g } const k = (y * n + x) * 4; d[k] = 128 + a * 5; d[k + 1] = 128 + b * 5; d[k + 2] = Math.max(0, Math.min(255, 128 + h * 44)); d[k + 3] = Math.min(255, orgu(x, y) * 255) }
+    for (let y = 0; y < n; y++) { if (y % 4 === 0) await araVer(); for (let x = 0; x < n; x++) { let a = 0, b = 0, h = 0; for (const [i, j, f, g] of dl) { const q = (i * x + j * y) / n * 6.2832 + f, c = Math.cos(q) * g; a += c * i; b += c * j; h += Math.sin(q) * g } const k = (y * n + x) * 4; d[k] = 128 + a * 5; d[k + 1] = 128 + b * 5; d[k + 2] = Math.max(0, Math.min(255, 128 + h * 44)); d[k + 3] = Math.min(255, orgu(x, y) * 255) } }
     const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; U.uDalga.value = t
     const m = new THREE.Mesh(new THREE.PlaneGeometry(11000, 9000, 1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { ...gokDegisken(), uDalga: U.uDalga },
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
@@ -104,7 +109,7 @@ export class Dunya {
         c=mix(c,sis(-V),smoothstep(900.,4700.,u)*.92); gl_FragColor=cik(c);} ` }))
     m.position.set(0, DENIZ + 2.2, -4450); this.kok.add(m)
   }
-  daglar() {
+  async daglar() {
     const nx = mobil ? 240 : 400, nz = mobil ? 150 : 250, g = new THREE.PlaneGeometry(8200, 4400, nx, nz).rotateX(-Math.PI / 2); g.translate(-1100, 0, -2500)
     const p = g.attributes.position
     // Bükülmüş sırt gürültüsü: sivri kuleler yerine uzun omuzlar ve vadiler
@@ -114,13 +119,13 @@ export class Dunya {
       for (let i = 0; i < 7; i++) { const n = 1 - Math.abs(grl((x + bx) * f + 3 + i * 17, (z + bz) * f + 7 + i * 9) * 2 - 1), q = i < 2 ? n : n * n; s += a * q * t; t = Math.min(1, .35 + q * .9); f *= 2.07; a *= .47 }
       return [ss(0, 1500, d) ** 1.15 * (.42 + .58 * ss(1900, -600, x)) * (.25 + s) * 960 + ss(0, 120, d) * 12, d]
     }; this.dagBoy = boy
-    { const ns = 256, v = new Uint8Array(ns * 4); for (let i = 0; i < ns; i++) { const a = i / ns * 2 * Math.PI - Math.PI, cx = Math.cos(a), cz = Math.sin(a); let m = 0; for (let u = 300; u < 5000; u *= 1.09) { const x = cx * u, z = cz * u; if (x < -5000 || x > 2900 || z < -4600 || z > -320) continue; const y = DENIZ + boy(x, z)[0] + 45; if (y > -57) m = Math.max(m, y / Math.hypot(u, y)) } v[i * 4] = Math.min(255, m * 1.6 * 255) } const t = new THREE.DataTexture(v, ns, 1); t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uDag.value = t }
-    for (let i = 0; i < p.count; i++) { const [y] = boy(p.getX(i), p.getZ(i)); p.setY(i, y < 0 ? -130 : DENIZ + y) }
+    { const ns = 256, v = new Uint8Array(ns * 4); for (let i = 0; i < ns; i++) { if (i % 8 === 0) await araVer(); const a = i / ns * 2 * Math.PI - Math.PI, cx = Math.cos(a), cz = Math.sin(a); let m = 0; for (let u = 300; u < 5000; u *= 1.09) { const x = cx * u, z = cz * u; if (x < -5000 || x > 2900 || z < -4600 || z > -320) continue; const y = DENIZ + boy(x, z)[0] + 45; if (y > -57) m = Math.max(m, y / Math.hypot(u, y)) } v[i * 4] = Math.min(255, m * 1.6 * 255) } const t = new THREE.DataTexture(v, ns, 1); t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uDag.value = t }
+    for (let i = 0; i < p.count; i++) { if (i % 256 === 0) await araVer(); const [y] = boy(p.getX(i), p.getZ(i)); p.setY(i, y < 0 ? -130 : DENIZ + y) }
 
     // Şehrin arkasında alçak Toros etekleri
     const g2 = new THREE.PlaneGeometry(9000, 2600, mobil ? 110 : 180, 50).rotateX(-Math.PI / 2); g2.translate(0, 0, 1900); const p2 = g2.attributes.position
-    for (let i = 0; i < p2.count; i++) { const x = p2.getX(i), z = p2.getZ(i); p2.setY(i, -104 + ss(640, 2300, z + (grl(x * .003, z * .003) - .5) * 300) * (90 + sirt(x * .0011 + 40, z * .0011 + 3) * 620)) }
-    g2.computeVertexNormals(); g.computeVertexNormals()
+    for (let i = 0; i < p2.count; i++) { if (i % 256 === 0) await araVer(); const x = p2.getX(i), z = p2.getZ(i); p2.setY(i, -104 + ss(640, 2300, z + (grl(x * .003, z * .003) - .5) * 300) * (90 + sirt(x * .0011 + 40, z * .0011 + 3) * 620)) }
+    await nefes(); g2.computeVertexNormals(); await nefes(); g.computeVertexNormals(); await nefes()
     const tas = new THREE.TextureLoader(yonetici).load(KOK + 'textures/aerial_rocks_02_diff.webp'); tas.wrapS = tas.wrapT = THREE.RepeatWrapping; tas.anisotropy = 8
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...gokDegisken(), uTas: { value: tas } },
       vertexShader: 'varying vec3 w,n;void main(){w=(modelMatrix*vec4(position,1.)).xyz;n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
@@ -321,6 +326,7 @@ export class Dunya {
   // gece: hedef 0/1; geçiş gün batımından geçer
   ayarla({ gece, hava }, aninda) { if (gece !== undefined) this.hedef.gece = gece ? 1 : 0; if (hava) { this.hedef.bulut = hava === 'gunesli' ? 0 : hava === 'bulutlu' ? .82 : 1; this.hedef.yagmur = hava === 'yagmurlu' ? 1 : 0 } if (aninda) { this.evre = this.hedef.gece; U.uBulut.value = this.hedef.bulut; this.yag = this.hedef.yagmur; this.isikla(); this.yonle() } }
   isikla() {
+    if (!this.kuruldu) return
     const e = this.evre, a = ss(0, .45, e) * (1 - ss(.6, 1, e)), g = ss(.5, 1, e), b = U.uBulut.value; U.uAksam.value = ss(0, .45, e); U.uGece.value = g
     const c = this.gunes.color.set('#fff0da').lerp(new THREE.Color('#ff9a55'), a); if (g > .5) c.set('#9db7e8')
     this.gunes.intensity = (g > .5 ? ss(.5, 1, g) * .55 : 4.2 * (1 - a * .55) * (1 - ss(0, .5, g))) * (1 - b * .78)
