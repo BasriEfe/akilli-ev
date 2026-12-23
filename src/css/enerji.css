@@ -362,15 +362,67 @@
   .gk-cetvel li:nth-child(2n) {
     visibility: hidden;
   }
+  /* Dar ekranda güneş etiketi evin üstüne geçer, böylece sütun alttaki başlığa değmez */
   .gk-etiket {
+    --boy: 54px;
+    --ara-e: 0.55rem;
     left: auto;
     right: var(--kenar);
+    gap: var(--ara-e);
+    margin-top: calc(-1.5 * var(--boy) - var(--ara-e));
+  }
+  .gk-etiket li {
+    align-content: center;
+    min-height: 0;
+    height: var(--boy);
+  }
+  .gk-etiket [data-gk='gunes'] {
+    order: -1;
+  }
+  .gk-etiket [data-gk='ev'] {
+    margin-bottom: 0;
+    translate: none;
+  }
+  .gk-etiket [data-gk='ev']::before {
+    width: calc(100vw - var(--kx) - var(--kg) - var(--kenar) - 100%);
+  }
+}
+/* Kısa ekran: etiketler ve başlık bir boy küçülür */
+@media (max-width: 899px) and (max-height: 760px) {
+  .gk-etiket {
+    --boy: 44px;
+    --ara-e: 0.35rem;
+  }
+  .gk-etiket li {
+    padding-block: 0;
+    border-radius: 13px;
+  }
+  .gk-etiket b {
+    font-size: 1.1rem;
+  }
+  .gk-alt h1 {
+    font-size: 2.1rem;
+  }
+  .gk-alt .buyuk {
+    font-size: var(--yazi-govde);
+  }
+  .gk-zaman {
+    margin-top: 0.4rem;
+  }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .gk-etiket {
+    gap: 0.4rem;
+  }
+  .gk-etiket li {
+    min-height: 46px;
+    padding-block: 0.15rem 0.2rem;
   }
   .gk-etiket [data-gk='ev'] {
     margin-bottom: 0;
   }
-  .gk-etiket [data-gk='ev']::before {
-    width: calc(100vw - var(--kx) - var(--kg) - var(--kenar) - 100%);
+  .gk-alt h1 {
+    font-size: 4rem;
   }
 }
 @media (min-width: 900px) {

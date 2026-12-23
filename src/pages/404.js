@@ -25,7 +25,7 @@ const say = hedef => {
     if (kat === hedef) clearInterval(sayac)
   }, 45)
 }
-// Kapıları kapatır, kata çıkar ve sayfayı açar
+// Kapıları kapatır, seçilen kata çıkar ve kapıyı o katın görüntüsüyle açar
 async function git(a) {
   clearTimeout(bekle)
   k.classList.remove('acik')
