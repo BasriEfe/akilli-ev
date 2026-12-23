@@ -1,5 +1,6 @@
 // PSD dosyalarını Photoshop'u açmadan okur ve ders şartlarına göre denetler:
-// katman adları, gruplar, çalışma yüzeyi ölçüleri, 72 dpi, RGB, akıllı nesneler, Layer Comps, kılavuzlar.
+// kısa ve küçük harfli adlar, gruplar ve sıraları, zeminin yeri, bağlı maskeler, çalışma yüzeyi ölçüleri,
+// 72 dpi, RGB, düzenlenebilir yazılar, akıllı nesneler, Layer Comps, kılavuzlar.
 // Kullanım: node scripts/photoshop/denetle.mjs [--agac] dosya.psd …
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -122,8 +123,11 @@ export function oku(yol) {
         if (r) K.pano = r
       } else if (['SoLd', 'PlLd', 'SoLE'].includes(an)) K.nesne = true
       else if (an === 'TySh') K.yazi = true
-      else if (['vmsk', 'vsms'].includes(an)) K.sekil = true
-      else if (an === 'vogk') K.canli = true
+      else if (['vmsk', 'vsms'].includes(an)) {
+        K.sekil = true
+        // Bayrağın ikinci biti: maske katmana bağlı değil (katman taşınınca maske yerinde kalır)
+        K.bagsiz = !!(b.readUInt32BE(bas + 4) & 2)
+      } else if (an === 'vogk') K.canli = true
       i = bas + uzun
     }
     i = ekSon
@@ -176,28 +180,65 @@ const dortgen = b => {
 }
 
 const KOTU =
-    /^(layer|katman|group|grup|shape|sekil|şekil|rectangle|dikdortgen|dikdörtgen|ellipse|artboard|calisma yuzeyi|background|arka plan|smart object)( ?\d+)?$/i,
-  KOPYA = /\b(copy|kopya|kopyas[iı])\b/i
+    /^(layer|katman|group|grup|shape|sekil|rectangle|dikdortgen|ellipse|artboard|calisma yuzeyi|background|arka plan|smart object)$/i,
+  KOPYA = /\b(copy|kopya|kopyasi)\b/i,
+  // Sayfanın üstünde yüzen parçalar bölüm sırasına girmez
+  YUZEN = ['menu', 'acik menu', 'asistan', 'izgara']
+// Grubun kapladığı dikey aralık
+export const alan = k => {
+  if (!k.c) return k.sag > k.sol ? [k.ust, k.alt] : null
+  const L = k.c
+    .filter(q => !YUZEN.includes(q.ad))
+    .map(alan)
+    .filter(Boolean)
+  return L.length ? [Math.min(...L.map(a => a[0])), Math.max(...L.map(a => a[1]))] : null
+}
 export function denetle(o, { pano, w, h } = {}) {
   const hata = [],
-    say = { katman: 0, grup: 0, yazi: 0, sekil: 0, nesne: 0 }
+    say = { katman: 0, grup: 0, yazi: 0, sekil: 0, nesne: 0, piksel: 0 }
+  const ad = (k, a) => {
+    if (!k.ad.trim()) hata.push('boş ad: ' + a)
+    if (/[^\x20-\x7e]/.test(k.ad)) hata.push('ASCII dışı harf: ' + a)
+    if (k.ad !== k.ad.toLowerCase()) hata.push('büyük harf: ' + a)
+    if (/\d$/.test(k.ad)) hata.push('numaralı ad: ' + a)
+    if (k.ad.length > 20) hata.push('uzun ad: ' + a)
+    if (KOTU.test(k.ad)) hata.push('adsız katman: ' + a)
+    if (KOPYA.test(k.ad)) hata.push('kopya adı: ' + a)
+  }
   const gez = (d, yol, derin) => {
-    for (const k of d) {
+    d.forEach((k, i) => {
       const a = yol + '/' + k.ad
+      ad(k, a)
       k.grup ? say.grup++ : say.katman++
       if (k.yazi) say.yazi++
-      if (k.sekil && !k.yazi) say.sekil++
+      if (k.sekil && !k.yazi && !k.nesne) say.sekil++
       if (k.nesne) say.nesne++
-      if (KOTU.test(k.ad)) hata.push('adsız katman: ' + a)
-      if (KOPYA.test(k.ad)) hata.push('kopya adı: ' + a)
-      if (/[^\x20-\x7e]/.test(k.ad)) hata.push('ASCII dışı harf: ' + a)
-      if (!k.ad.trim()) hata.push('boş ad: ' + a)
-      if (!derin && !k.grup) hata.push('grupsuz katman: ' + a)
+      if (!k.grup && !k.yazi && !k.nesne && !k.sekil) {
+        say.piksel++
+        hata.push('piksele çevrilmiş katman: ' + a)
+      }
+      if (k.bagsiz) hata.push('maskesi bağlı değil: ' + a)
+      if (d.findIndex(q => q.ad === k.ad) !== i) hata.push('aynı ad: ' + a)
+      if (derin === 0 && !k.pano) hata.push('çalışma yüzeyi dışında: ' + a)
+      if (derin === 1 && !k.grup && !['zemin', 'izgara'].includes(k.ad)) hata.push('grupsuz katman: ' + a)
+      if (derin > 2 && k.grup) hata.push('fazla iç içe grup: ' + a)
       if (k.grup && !k.c.length) hata.push('boş grup: ' + a)
+      if (k.ad === 'zemin' && i !== d.length - 1) hata.push('zemin en altta değil: ' + a)
       if (k.c) gez(k.c, a, derin + 1)
-    }
+    })
   }
   gez(o.katman, basename(o.yol), 0)
+  for (const c of o.comp) ad({ ad: c }, 'Layer Comps/' + c)
+  // Gruplar sayfadaki sırayla dizilir ve birbirinin alanına girmez
+  for (const p of o.katman.filter(k => k.pano)) {
+    const L = p.c
+      .filter(k => k.grup && !(YUZEN.includes(k.ad) && alan(k)?.[0] < p.pano.y + 40))
+      .map(k => [k.ad, alan(k)])
+    L.slice(1).forEach(([a, r], i) => {
+      const [b, u] = L[i]
+      if (r[1] <= u[0] + 2) hata.push(`sıra: ${p.ad}/${a}, ${b} grubunun üstünde duruyor`)
+    })
+  }
   if (o.eksik) hata.push('dosya eksik yazılmış')
   if (Math.abs((o.dpi || 0) - 72) > 0.01) hata.push('çözünürlük ' + o.dpi)
   if (o.mod !== 'RGB') hata.push('renk modu ' + o.mod)
