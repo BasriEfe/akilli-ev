@@ -1,4 +1,4 @@
-# main dalına her gönderimde siteyi derler ve GitHub Pages'te yayınlar
+# main dalına her gönderimde testler çalışır, geçerse site derlenir ve GitHub Pages'te yayınlanır
 name: Siteyi yayınla
 on:
   push:
@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
