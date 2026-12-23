@@ -29,25 +29,39 @@ const gizle = (s, v) =>
     c.textContent = v ? '#ust, #btn-asistan { visibility: hidden !important }' : ''
   }, v)
 
+// Ekran geçişi bitene kadar bekler: art arda iki kare aynı olunca o kareyi verir
+async function durgun(s, clip) {
+  let once = await s.screenshot({ clip })
+  for (let i = 0; i < 12; i++) {
+    await s.waitForTimeout(250)
+    const k = await s.screenshot({ clip })
+    if (k.equals(once)) break
+    once = k
+  }
+  return once
+}
+
 // Sayfa tek seferde tam boy çekilir. Uygulama sayfasında kaydırırken yapışan telefon, durduğu yerlerde ayrıca çekilir
 async function tamBoy(s, p) {
   const Q = p.bolumler.flatMap(b => b.parcalar || []),
     ek = []
   for (const q of Q) if (q.once) await s.evaluate(q.once)
+  // Ekrana gelince başlayan uzun animasyonlar önce bitsin
+  for (const b of p.bolumler) if (b.bekle > 2000) await git(s, b.y, b.bekle)
   await git(s, 0, 700)
+  // Tam boy çekimde pencere ölçüsü değişir, geçiş hareketleri yeniden başlamasın
+  await s.addStyleTag({ content: '*, *::before, *::after { transition: none !important }' })
   const tam = await s.screenshot({ fullPage: true })
-  await gizle(s, true)
-  for (const q of Q.filter(q => q.sabit)) {
+  const durak = Q.filter(q => q.sabit)
+  if (durak.length) durak.unshift({ y: 0, bekle: 900 }) // telefonun ilk ekranı
+  for (const q of durak) {
+    await gizle(s, q !== durak[0]) // menü yalnızca ilk karede görünür
     await git(s, q.y, q.bekle)
     const k = await s.evaluate(() => {
       const r = document.querySelector('.u-tel').getBoundingClientRect()
       return { x: Math.round(r.left), y: Math.round(scrollY), w: Math.round(r.width) }
     })
-    ek.push({
-      input: await s.screenshot({ clip: { x: k.x, y: 0, width: k.w, height: H } }),
-      left: k.x,
-      top: k.y
-    })
+    ek.push({ input: await durgun(s, { x: k.x, y: 0, width: k.w, height: H }), left: k.x, top: k.y })
   }
   return ek.length ? sharp(tam).composite(ek).png().toBuffer() : tam
 }
