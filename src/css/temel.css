@@ -989,8 +989,8 @@ select {
 /* Sesli asistan */
 .asistan-btn {
   position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
   z-index: 120;
   width: 58px;
   height: 58px;
