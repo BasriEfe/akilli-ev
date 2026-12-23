@@ -83,7 +83,7 @@ function kutu(n, dx, dy) {
 }
 function vektor(n, dx, dy) {
   // İkonlar SVG dosyasından yerleştirilir: açık çizgiler tek şekilde birleşince bozuluyor
-  if (n.svg) { yerlestir(KAYNAK + n.svg); yerineKoy(n.x + dx, n.y + dy, n.w, n.h); return; }
+  if (n.svg) { yerlestir(KAYNAK + n.svg, n.ad); yerineKoy(n.x + dx, n.y + dy, n.w, n.h); return; }
   var alt = [], i, j; for (i = 0; i < n.yol.length; i++) { var a = n.yol[i], l = []; for (j = 0; j < a.n.length; j++) { var p = a.n[j]; l.push(p[2] === null && p[4] === null ? nokta(p[0] + dx, p[1] + dy) : nokta(p[0] + dx, p[1] + dy, (p[2] === null ? p[0] : p[2]) + dx, (p[3] === null ? p[1] : p[3]) + dy, (p[4] === null ? p[0] : p[4]) + dx, (p[5] === null ? p[1] : p[5]) + dy)); } alt.push({ k: a.k, n: l, o: a.o }); }
   yolAc(alt); sekil(dolguD(n.dolgu || n.cizgi), false, null, n.cizgi ? { w: n.kal, renk: n.cizgi, orta: true, yuvarlak: true, dolgusuz: !n.dolgu } : null); yolKapat();
 }
@@ -112,7 +112,12 @@ function yerineKoy(x, y, w, h) {
   if (Math.abs(sx - 100) > .02 || Math.abs(sy - 100) > .02) { k.resize(sx, sy, AnchorPosition.TOPLEFT); q = kose(); }
   if (Math.abs(x - q[0]) > .01 || Math.abs(y - q[1]) > .01) k.translate(UnitValue(x - q[0], 'px'), UnitValue(y - q[1], 'px'));
 }
-function yerlestir(dosya) { var d = new ActionDescriptor(), f = new File(dosya); if (!f.exists) throw new Error('dosya yok ' + dosya); d.putPath(c2t('null'), f); d.putEnumerated(c2t('FTcs'), c2t('QCSt'), c2t('Qcsa')); executeAction(c2t('Plc '), d, HAYIR); }
+// Dosya, katmanın adıyla gömülür: akıllı nesne açılınca belgenin adı da "ikon.svg" gibi kısa ve sade olur
+function yerlestir(dosya, ad) {
+  var d = new ActionDescriptor(), f = new File(dosya), t = new Folder(Folder.temp + '/akilli-ev'), g; if (!f.exists) throw new Error('dosya yok ' + dosya);
+  if (!t.exists) t.create(); g = new File(t + '/' + ad.replace(/ /g, '-') + dosya.match(/\.\w+$/)[0]); if (g.exists) g.remove(); if (!f.copy(g)) throw new Error('kopyalanamadi ' + g.name); f = g;
+  d.putPath(c2t('null'), f); d.putEnumerated(c2t('FTcs'), c2t('QCSt'), c2t('Qcsa')); executeAction(c2t('Plc '), d, HAYIR); g.remove();
+}
 function maskele(m, dx, dy) {
   yolAc([{ k: true, n: kemer(m.x + dx, m.y + dy, m.w, m.h, m.q) }]); var d = new ActionDescriptor(), a = new ActionReference(), b = new ActionReference(), c = new ActionReference();
   a.putClass(c2t('Path')); d.putReference(c2t('null'), a); b.putEnumerated(c2t('Path'), c2t('Path'), s2t('vectorMask')); d.putReference(c2t('At  '), b); c.putEnumerated(c2t('Path'), c2t('Ordn'), c2t('Trgt')); d.putReference(c2t('Usng'), c); executeAction(c2t('Mk  '), d, HAYIR); yolKapat();
@@ -126,7 +131,7 @@ function nesne(n, dx, dy) {
     ILK[n.anahtar].duplicate(); sec([ILK[n.anahtar].id]); app.activeDocument.activeLayer = komsu(ILK[n.anahtar]);
     // Aslının saydamlığı ve gölgesi kopyaya geçmesin (kapalı düğme ile normal düğme aynı parçadır)
     katman().opacity = 100; if (GOLGELI[n.anahtar]) executeAction(c2t('dlfx'), hedefD(), HAYIR);
-  } else { yerlestir(BILESEN + n.anahtar + '.psd'); ILK[n.anahtar] = katman(); GOLGELI[n.anahtar] = !!n.golge; }
+  } else { yerlestir(BILESEN + n.anahtar + '.psd', n.anahtar.replace(/^taslak-/, '')); ILK[n.anahtar] = katman(); GOLGELI[n.anahtar] = !!n.golge; }
   yerineKoy(x, y, o.w, o.h);
 }
 // Çoğaltılan katman, aslının hemen üstünde durur
@@ -147,7 +152,7 @@ function isaretle(n, k) { if (n.durum) { if (!DURUM[n.durum]) DURUM[n.durum] = [
 function kur(n, ust, dx, dy) {
   var i, k; SAYI++;
   if (n.t == 'g') { k = ust.layerSets.add(); k.name = n.ad; for (i = 0; i < n.c.length; i++) kur(n.c[i], k, dx, dy); isaretle(n, k); return k; }
-  if (n.t == 'i') { yerlestir(KAYNAK + n.dosya); yerineKoy(n.x + dx, n.y + dy, n.w, n.h); if (n.maske) maskele(n.maske, dx, dy); } else if (n.t == 's') nesne(n, dx, dy); else if (n.t == 'y') yazi(n, dx, dy); else if (n.t == 'p') vektor(n, dx, dy); else kutu(n, dx, dy);
+  if (n.t == 'i') { yerlestir(KAYNAK + n.dosya, n.ad); yerineKoy(n.x + dx, n.y + dy, n.w, n.h); if (n.maske) maskele(n.maske, dx, dy); } else if (n.t == 's') nesne(n, dx, dy); else if (n.t == 'y') yazi(n, dx, dy); else if (n.t == 'p') vektor(n, dx, dy); else kutu(n, dx, dy);
   adVer(n.ad); if (n.op !== undefined) opaklik(n.op); golgeVer(n.golge); k = katman(); if (ust.typename == 'LayerSet') k.move(ust, ElementPlacement.INSIDE); isaretle(n, k); return k;
 }
 
