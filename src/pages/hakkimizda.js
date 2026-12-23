@@ -81,7 +81,8 @@ const OLCU = [
   ['H3', 'h3'],
   [['Büyük metin', 'Lead'], 'p', 'buyuk'],
   [['Gövde', 'Body'], 'p'],
-  [['Küçük', 'Small'], 'p', 'kucuk']
+  [['Küçük', 'Small'], 'p', 'kucuk'],
+  [['Etiket', 'Label'], 'p', 'etiket']
 ]
 const ORNEK = ['Kahve hazır', 'Coffee is ready']
 let kendi = ''

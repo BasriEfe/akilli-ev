@@ -226,6 +226,10 @@
   font-size: var(--yazi-kucuk);
   line-height: 1.5;
 }
+.t-ornek.etiket {
+  font-size: var(--yazi-etiket);
+  line-height: 1.3;
+}
 @media (min-width: 1000px) {
   .t-olcu li {
     grid-template-columns: repeat(var(--kolon), minmax(0, 1fr));
