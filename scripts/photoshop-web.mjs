@@ -1,10 +1,22 @@
-// Photoshop çıktılarını siteye uygun WebP dosyalarına çevirir
+// Photoshop çıktılarını sitenin kullandığı görsellere çevirir: node scripts/photoshop-web.mjs <durumlar klasörü> <çıktı klasörü>
 import sharp from 'sharp'
-const c = (g, o, w) =>
-  sharp(`photoshop/${g}.png`).resize(w).webp({ quality: 84, alphaQuality: 90 }).toFile(`public/photoshop/${o}.webp`)
-await Promise.all([
-  ...['web-eskiz', 'web-masaustu', 'web-masaustu-izgara', 'web-tablet', 'web-mobil'].map(a => c('cikti-' + a, a, 1440)),
-  c('kaynak/site-ana', 'site-ana', 1440),
-  c('cikti-mockup-uygulama', 'mockup-uygulama', 1600),
-  c('cikti-mockup-uygulama-2', 'mockup-uygulama-2', 1600)
-])
+const [, , D, C] = process.argv
+const LISTE = [
+  [`${D}/normal`, 'web-normal', 1440],
+  [`${D}/hover`, 'web-hover', 1440],
+  [`${D}/slayt2`, 'web-slayt', 1440],
+  [`${D}/izgara`, 'web-izgara', 1440],
+  [`${C}/mobil-ekran1`, 'mobil-ana', 390],
+  [`${C}/mobil-ekran2`, 'mobil-menu', 390],
+  [`${C}/mobil-ekran5`, 'mobil-oda', 390],
+  [`${C}/mobil-ekran8`, 'mobil-ev', 390],
+  [`${C}/mockup-web`, 'maket-laptop', 1600],
+  [`${C}/mockup-mobil`, 'maket-telefon', 1600]
+]
+for (const [kaynak, ad, en] of LISTE) {
+  const b = await sharp(kaynak + '.jpg')
+    .resize(en)
+    .webp({ quality: 82 })
+    .toFile(`public/photoshop/${ad}.webp`)
+  console.log(ad.padEnd(14), b.width + '×' + b.height, Math.round(b.size / 1024) + ' KB')
+}

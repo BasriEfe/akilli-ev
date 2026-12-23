@@ -229,21 +229,6 @@ $('#comp-sec').onclick = e => {
     $('#comp').children[i].classList.toggle('gor', x === b)
   })
 }
-const KATMAN = [
-  ['960 Izgara', '960 grid'],
-  ['Eskiz (Kurşun Kalem)', 'Sketch (pencil)'],
-  ['Masaüstü 960', 'Desktop 960'],
-  ['Tablet 768', 'Tablet 768'],
-  ['Mobil 390', 'Mobile 390'],
-  ['Üst Menü', 'Header'],
-  ['Kahraman', 'Hero'],
-  ['Başlıklar', 'Headings'],
-  ['Canlı Bilgi', 'Live facts'],
-  ['Aksiyon', 'Action']
-]
-const katmanYaz = () => {
-  $('#katmanlar').innerHTML = KATMAN.map(x => `<li>${T(x)}</li>`).join('')
-}
 
 // Dil ya da ekran değişince bütün bölümleri yeniden yazar
 const hepsi = () => {
@@ -254,7 +239,6 @@ const hepsi = () => {
   kumandaYaz()
   formYaz()
   ikonSay()
-  katmanYaz()
 }
 hepsi()
 dilDegisince(hepsi)

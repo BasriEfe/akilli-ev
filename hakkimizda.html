@@ -181,52 +181,100 @@
           <div class="surec">
             <article class="surec-adim izgara">
               <div style="--b:1;--u:4">
-                <h3 data-en="One file, three layouts">Tek dosya, üç yerleşim</h3>
-                <p data-en="Desktop, tablet and phone share one PSD. Layer Comps switch between the layouts.">
-                  Masaüstü, tablet ve telefon aynı PSD'de. Yerleşimler Layer Comps ile değişiyor.
+                <h3 data-en="Web design">Web tasarımı</h3>
+                <p
+                  data-en="Six pages live in web.psd, each on its own artboard. Layer Comps switch the button, slide and grid states. These are the groups of the home page:">
+                  Altı sayfa web.psd dosyasında, her biri kendi çalışma yüzeyinde. Buton, slayt ve ızgara durumları
+                  Layer Comps ile değişiyor. Ana sayfanın grupları:
                 </p>
-                <ul class="katmanlar" id="katmanlar"></ul>
+                <ul class="katmanlar" translate="no">
+                  <li>Menu</li>
+                  <li>Giris</li>
+                  <li>Uygulama</li>
+                  <li>Bir Gun</li>
+                  <li>Odalar</li>
+                  <li>Durum</li>
+                  <li>Ev Hakkinda</li>
+                  <li>Sorular</li>
+                  <li>Kapanis</li>
+                  <li>Alt Bilgi</li>
+                </ul>
               </div>
               <div class="comp" style="--b:5;--u:8">
                 <div class="comp-sahne" id="comp">
                   <img
                     class="gor"
-                    src="/photoshop/web-masaustu.webp"
+                    src="/photoshop/web-normal.webp"
                     width="1440"
                     height="900"
                     loading="lazy"
-                    alt="Masaüstü yerleşimi, 960 ızgara"
-                    data-en-alt="Desktop layout on the 960 grid" /><img
-                    src="/photoshop/web-masaustu-izgara.webp"
+                    alt="Ana sayfanın Photoshop dosyasındaki normal hâli"
+                    data-en-alt="Home page in the Photoshop file, normal state" /><img
+                    src="/photoshop/web-hover.webp"
                     width="1440"
                     height="900"
                     loading="lazy"
-                    alt="Masaüstü yerleşimi, 12 kolonlu 960 ızgara açıkken"
-                    data-en-alt="Desktop layout with the 12 column 960 grid shown" /><img
-                    src="/photoshop/web-tablet.webp"
+                    alt="Ana sayfada fare butonun üstündeyken"
+                    data-en-alt="Home page with the pointer over the button" /><img
+                    src="/photoshop/web-slayt.webp"
                     width="1440"
                     height="900"
                     loading="lazy"
-                    alt="Tablet yerleşimi"
-                    data-en-alt="Tablet layout" /><img
-                    src="/photoshop/web-mobil.webp"
+                    alt="Evde bir gün bölümünün ikinci slaydı, balkonda akşam"
+                    data-en-alt="Second slide of the day at home section, evening on the balcony" /><img
+                    src="/photoshop/web-izgara.webp"
                     width="1440"
                     height="900"
                     loading="lazy"
-                    alt="Telefon yerleşimi"
-                    data-en-alt="Phone layout" />
+                    alt="Ana sayfa, 12 kolonlu ızgara açıkken"
+                    data-en-alt="Home page with the 12 column grid shown" />
                 </div>
-                <div
-                  class="cipler"
-                  id="comp-sec"
-                  role="group"
-                  aria-label="Yerleşim seç"
-                  data-en-aria-label="Choose layout">
-                  <button type="button" aria-pressed="true" data-en="Desktop">Masaüstü</button
-                  ><button type="button" aria-pressed="false" data-en="960 grid">960 ızgara</button
-                  ><button type="button" aria-pressed="false" data-en="Tablet">Tablet</button
-                  ><button type="button" aria-pressed="false" data-en="Phone">Telefon</button>
+                <div class="cipler" id="comp-sec" role="group" aria-label="Durum seç" data-en-aria-label="Choose state">
+                  <button type="button" aria-pressed="true" data-en="Normal">Normal</button
+                  ><button type="button" aria-pressed="false" data-en="Button hover">Buton üzerinde</button
+                  ><button type="button" aria-pressed="false" data-en="Second slide">İkinci slayt</button
+                  ><button type="button" aria-pressed="false" data-en="Grid">Izgara</button>
                 </div>
+              </div>
+            </article>
+            <article class="surec-adim izgara">
+              <div style="--b:1;--u:4">
+                <h3 data-en="Phone design">Telefon tasarımı</h3>
+                <p
+                  data-en="mobil.psd holds eight screens, each 390×844 pixels. The open and closed menu are separate Layer Comps.">
+                  mobil.psd dosyasında 390×844 piksellik sekiz ekran var. Menünün açık ve kapalı hâli ayrı birer Layer
+                  Comp.
+                </p>
+              </div>
+              <div class="ekranlar" style="--b:5;--u:8">
+                <img
+                  src="/photoshop/mobil-ana.webp"
+                  width="390"
+                  height="844"
+                  loading="lazy"
+                  alt="Telefonda ana sayfa"
+                  data-en-alt="Home page on a phone" />
+                <img
+                  src="/photoshop/mobil-menu.webp"
+                  width="390"
+                  height="844"
+                  loading="lazy"
+                  alt="Telefonda açık menü"
+                  data-en-alt="Open menu on a phone" />
+                <img
+                  src="/photoshop/mobil-oda.webp"
+                  width="390"
+                  height="844"
+                  loading="lazy"
+                  alt="Telefonda salon ve cihazları"
+                  data-en-alt="Living room and its devices on a phone" />
+                <img
+                  src="/photoshop/mobil-ev.webp"
+                  width="390"
+                  height="844"
+                  loading="lazy"
+                  alt="Uygulamanın ev ekranı"
+                  data-en-alt="Home screen of the app" />
               </div>
             </article>
             <article class="surec-adim izgara">
@@ -279,19 +327,28 @@
             </article>
             <article class="surec-adim izgara">
               <div style="--b:1;--u:4">
-                <h3 data-en="App mockups">Uygulama maketleri</h3>
-                <p data-en="Every phone screen is a smart object, so the mockup updates when its contents change.">
-                  Her telefon ekranı bir akıllı nesne; içerik değişince maket kendiliğinden güncelleniyor.
+                <h3 data-en="Mockup">Maket</h3>
+                <p
+                  data-en="The laptop and the phones were modelled in 3D for this project. In mockup.psd every screen is a smart object, so a new design drops straight into place.">
+                  Laptop ve telefonlar bu proje için 3D modellendi. mockup.psd dosyasında her ekran bir akıllı nesne,
+                  yeni tasarım doğrudan yerine oturuyor.
                 </p>
               </div>
-              <div style="--b:5;--u:8">
+              <div class="maketler" style="--b:5;--u:8">
                 <img
-                  src="/photoshop/mockup-uygulama.webp"
+                  src="/photoshop/maket-laptop.webp"
                   width="1600"
-                  height="1500"
+                  height="1000"
                   loading="lazy"
-                  alt="Üç telefonda uygulamanın kilit, ana ve cihaz ekranları"
-                  data-en-alt="Lock, home and device screens of the app on three phones" />
+                  alt="Ceviz masada, ana sayfanın açık olduğu laptop"
+                  data-en-alt="Laptop on a walnut table showing the home page" />
+                <img
+                  src="/photoshop/maket-telefon.webp"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                  alt="Mermer üstünde üç telefon: ana sayfa, uygulama ve salon"
+                  data-en-alt="Three phones on marble: home page, app and living room" />
               </div>
             </article>
           </div>
