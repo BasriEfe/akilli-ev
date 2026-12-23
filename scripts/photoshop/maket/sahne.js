@@ -2,6 +2,7 @@
 // Işık yüzlerce ayrı yönden örneklenip ortalanır; gölgeler bu yüzden gerçek bir odadaki gibi yumuşaktır.
 import * as THREE from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const W = 2400,
   H = 1500
@@ -13,11 +14,12 @@ r.shadowMap.enabled = true
 r.shadowMap.type = THREE.PCFShadowMap
 r.toneMapping = THREE.NoToneMapping
 const pm = new THREE.PMREMGenerator(r),
-  ortam = pm.fromEquirectangular(await new HDRLoader().loadAsync('/hdri/gun.hdr')).texture
-const doku = async (y, tekrar = 1, renkli = true) => {
+  ortam = pm.fromEquirectangular(await new HDRLoader().loadAsync('/hdri/gun.hdr')).texture,
+  oda = pm.fromScene(new RoomEnvironment(), 0.04).texture
+const doku = async (y, u, v, renkli = true) => {
   const t = await new THREE.TextureLoader().loadAsync(y)
-  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping
-  t.repeat.set(tekrar, tekrar)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(u, v)
   t.anisotropy = 16
   if (renkli) t.colorSpace = THREE.SRGBColorSpace
   return t
@@ -61,9 +63,9 @@ const kat = (g, m, ust, golge = true) => {
 
 function laptop() {
   const L = new THREE.Group(),
-    metal = mat('#c9ccd1', { metalness: 1, roughness: 0.34, envMapIntensity: 1.15 }),
-    koyu = mat('#0b0c0e', { roughness: 0.5 }),
-    tus = mat('#17181b', { roughness: 0.62, envMapIntensity: 0.5 }),
+    metal = mat('#c3c4c6', { envMap: oda, metalness: 1, roughness: 0.4, envMapIntensity: 0.62 }),
+    koyu = mat('#0b0b0d', { envMap: oda, roughness: 0.55 }),
+    tus = mat('#141416', { envMap: oda, roughness: 0.6, envMapIntensity: 0.4 }),
     G = 32.2,
     D = 22
   // Gövde: yatık levha
@@ -74,21 +76,29 @@ function laptop() {
   kat(levha(G, D, 1.05, 1.25, 0.14), metal, govde)
   const u = 1.05
   kat(levha(28.2, 10.9, 0.02, 0.55, 0), koyu, govde, false).position.set(0, 3.7, u)
-  const tg = levha(1.62, 1.58, 0.16, 0.26, 0.05),
-    t = new THREE.InstancedMesh(tg, tus, 80),
-    M = new THREE.Matrix4()
-  let n = 0
-  for (let y = 0; y < 5; y++)
-    for (let x = 0; x < 14; x++) {
-      M.makeTranslation(-13 + x * 2, 7.75 - y * 1.98 + 0.1, u + 0.02)
-      t.setMatrixAt(n++, M)
+  // Klavye: altı sıra. Her sayı bir tuşun genişliği, 0'dan küçük olanlar boşluk
+  const SIRA = [
+      [1.5, ...Array(12).fill(1), 1],
+      [...Array(13).fill(1), 1.5],
+      [1.5, ...Array(13).fill(1)],
+      [1.8, ...Array(11).fill(1), 1.7],
+      [2.3, ...Array(10).fill(1), 2.2],
+      [1, 1, 1, 1.25, 5, 1.25, 1, 1, 1, 1]
+    ],
+    ARALIK = 0.3,
+    BOY = 1.52
+  SIRA.forEach((sira, y) => {
+    const b = (27.6 - ARALIK * (sira.length - 1)) / sira.reduce((a, c) => a + c, 0)
+    let x = -13.8
+    for (const g of sira) {
+      const k = kat(levha(b * g, y ? BOY : 1.1, 0.14, 0.22, 0.045), tus, govde, false)
+      k.position.set(x + (b * g) / 2, y ? 6.35 - (y - 1) * (BOY + ARALIK) : 7.96, u + 0.02)
+      x += b * g + ARALIK
     }
-  t.count = n
-  t.receiveShadow = true
-  govde.add(t)
+  })
   kat(
     levha(13.4, 7.6, 0.015, 0.5, 0),
-    mat('#bfc2c7', { metalness: 1, roughness: 0.42, envMapIntensity: 1.05 }),
+    mat('#babbbd', { envMap: oda, metalness: 1, roughness: 0.46, envMapIntensity: 0.6 }),
     govde,
     false
   ).position.set(0, -6.2, u)
@@ -114,7 +124,7 @@ function laptop() {
   p.position.set(0, KY / 2 + 0.1, -0.5)
   const cam = kat(
     levha(G - 0.22, KY - 0.22, 0.03, 1.15, 0),
-    mat('#050506', { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.25 }),
+    mat('#060607', { envMap: oda, roughness: 0.35, envMapIntensity: 0.06 }),
     kapak,
     false
   )
@@ -297,18 +307,24 @@ const yalniz = (sahne, kalan, f) => {
   return s
 }
 
-// --- 1. Laptop: mermer masa, arkada bulanık salon ---
+// --- 1. Laptop: ceviz masa, arkada bulanık salon ---
 async function laptopSahne(n) {
   const S = new THREE.Scene(),
     L = laptop(),
     { kapak, ekran, EG, EY } = L.userData
   S.add(L)
-  const mt = await doku('/photoshop/doku-mermer-lacivert.webp', 1),
+  const ceviz = ad => doku(`/textures/black_walnut_veneer_02_${ad}.webp`, 3.4, 1.25, ad === 'diff'),
     masa = new THREE.Mesh(
       new THREE.PlaneGeometry(420, 150),
-      mat('#ffffff', { map: mt, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.35 })
+      mat('#bcab9b', {
+        map: await ceviz('diff'),
+        normalMap: await ceviz('nor'),
+        roughnessMap: await ceviz('rough'),
+        envMap: oda,
+        roughness: 0.75,
+        envMapIntensity: 0.3
+      })
     )
-  mt.repeat.set(7, 2.5)
   masa.rotation.x = -Math.PI / 2
   masa.position.z = 10
   masa.receiveShadow = true
@@ -317,7 +333,7 @@ async function laptopSahne(n) {
   // Kamera ekrana tam dik bakar: ekran karede kusursuz dikdörtgen kalır. 1440 × 900 tasarım birebir oturur
   const c = ekran.getWorldPosition(new THREE.Vector3()),
     nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(ekran.getWorldQuaternion(new THREE.Quaternion())),
-    uz = 78,
+    uz = 112,
     k = new THREE.PerspectiveCamera()
   k.position.copy(c).addScaledVector(nrm, uz)
   k.lookAt(c)
@@ -326,18 +342,20 @@ async function laptopSahne(n) {
   k.aspect = W / H
   k.near = 5
   k.far = 900
-  k.setViewOffset(W, H, 0, 110, W, H)
+  k.setViewOffset(W, H, 0, 175, W, H)
   k.updateProjectionMatrix()
   k.updateMatrixWorld()
   const I = isikYap(S, {
-    yon: -1.1,
-    yukseklik: 0.75,
-    yay: 0.55,
-    oran: 0.5,
-    guc: 2.6,
-    tavan: 1.5,
-    alan: 34,
-    hedef: [0, 4, 6]
+    yon: -1.85,
+    yukseklik: 0.72,
+    yay: 0.6,
+    oran: 0.55,
+    guc: 2.5,
+    tavan: 1.35,
+    alan: 36,
+    hedef: [0, 4, 6],
+    renk: '#ffe6c6',
+    tavanRenk: '#fbf3ea'
   })
   const P = v => {
       const q = v.clone().project(k)
@@ -358,6 +376,32 @@ async function laptopSahne(n) {
   o.bos = cek(S, k, I, { n, poz: 1.05 })
   return o
 }
+// Krem mermer: gürültüden hesaplanır, deseni hiçbir yerde tekrar etmez
+function mermer() {
+  const h = new THREE.WebGLRenderTarget(W, H, { colorSpace: THREE.SRGBColorSpace })
+  h.texture.colorSpace = THREE.SRGBColorSpace
+  kare.material = new THREE.ShaderMaterial({
+    vertexShader: ekle.vertexShader,
+    fragmentShader: `varying vec2 v;
+float r(vec2 p){p=fract(p*vec2(127.31,311.77));p+=dot(p,p+34.23);return fract(p.x*p.y);}
+float g(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+vec2(1,1)),f.x),f.y);}
+float bulut(vec2 p){float a=.5,t=0.;for(int i=0;i<7;i++){t+=a*g(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return t;}
+void main(){vec2 p=vec2(v.x*1.6,v.y)*2.1+11.;
+vec2 k=vec2(bulut(p*1.1),bulut(p*1.1+7.3));
+float damar=abs(bulut(p*.9+k*1.7)-.5),ince=abs(bulut(p*1.9+k*1.3+19.)-.5);
+float a=smoothstep(.055,0.,damar)*(.35+.65*smoothstep(.35,.7,bulut(p*1.3+31.)));
+float b=smoothstep(.018,0.,ince)*smoothstep(.45,.7,bulut(p*.8+53.));
+vec3 c=mix(vec3(.945,.900,.822),vec3(.902,.842,.742),smoothstep(.3,.75,bulut(p*.8+k)));
+c=mix(c,vec3(.80,.72,.60),a*.55);c=mix(c,vec3(.70,.55,.36),b*.5);
+gl_FragColor=vec4(c+(r(v*900.)-.5)*.012,1.);}`,
+    depthTest: false,
+    depthWrite: false
+  })
+  r.setRenderTarget(h)
+  r.render(kareS, kareK)
+  r.setRenderTarget(null)
+  return h.texture
+}
 // --- 2. Telefonlar: krem mermer üstünde, tepeden. Kemerli pencerenin gölgesi masaya düşer ---
 async function telefonSahne(n) {
   const S = new THREE.Scene(),
@@ -368,12 +412,10 @@ async function telefonSahne(n) {
   k.lookAt(0, 0, 0)
   k.updateProjectionMatrix()
   k.updateMatrixWorld()
-  const mt = await doku('/photoshop/doku-mermer-krem.webp', 1),
-    masa = new THREE.Mesh(
-      new THREE.PlaneGeometry(80, 60),
-      mat('#fffaf0', { map: mt, roughness: 0.3, envMapIntensity: 0.22 })
-    )
-  mt.repeat.set(2.6, 1.95)
+  const masa = new THREE.Mesh(
+    new THREE.PlaneGeometry(W / olcek + 1, H / olcek + 1),
+    mat('#ffffff', { map: mermer(), envMap: oda, roughness: 0.4, envMapIntensity: 0.16 })
+  )
   masa.rotation.x = -Math.PI / 2
   masa.receiveShadow = true
   S.add(masa)
@@ -432,11 +474,12 @@ async function telefonSahne(n) {
     yukseklik: el,
     yay: 0.045,
     oran: 0.5,
-    guc: 2.7,
-    tavan: 1.55,
+    guc: 2.6,
+    tavan: 1.5,
     alan: 30,
     hedef: [0, 0, 0],
-    renk: '#ffe9c4'
+    renk: '#ffe7c2',
+    tavanRenk: '#fff3e2'
   })
   const kur0 = I.kur
   I.kur = (a, b, c) => {

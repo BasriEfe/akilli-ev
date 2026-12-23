@@ -16,8 +16,9 @@ async function golge(a, b, yol) {
     y = await coz(b).removeAlpha().raw().toBuffer(),
     o = Buffer.alloc(info.width * info.height * 4)
   for (let i = 0, j = 0; j < x.length; i += 4, j += 3) {
-    const p = y[j] + y[j + 1] + y[j + 2] || 1,
-      g = 1 - (x[j] + x[j + 1] + x[j + 2]) / p
+    // Masanın dışında (arka plan) iki resim de boştur, orada gölge olmaz
+    const p = y[j] + y[j + 1] + y[j + 2],
+      g = p < 9 ? 0 : 1 - (x[j] + x[j + 1] + x[j + 2]) / p
     o[i] = 8
     o[i + 1] = 12
     o[i + 2] = 22
@@ -28,11 +29,36 @@ async function golge(a, b, yol) {
     .png()
     .toFile(yol)
 }
+// Laptopun arkası: bulanık salon. Masa uzaklaştıkça netliğini kaybeder
+async function arkaPlan(masa, ufuk) {
+  const W = 2400,
+    H = 1500,
+    u = Math.round(ufuk),
+    net = await coz(masa).png().toBuffer(),
+    perde = (a, b, ters) =>
+      Buffer.from(
+        `<svg width="${W}" height="${H}"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${a}" y2="${b}"><stop offset="0" stop-opacity="${ters ? 0 : 1}"/><stop offset="1" stop-opacity="${ters ? 1 : 0}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`
+      ),
+    kes = (g, p) =>
+      sharp(g)
+        .composite([{ input: p, blend: 'dest-in' }])
+        .png()
+        .toBuffer(),
+    salon = await sharp('public/img/oda-salon.webp').resize(W, H).blur(20).modulate({ brightness: 0.94 }).toBuffer(),
+    puslu = await sharp(net).blur(9).png().toBuffer()
+  return sharp(salon)
+    .composite([
+      { input: await kes(net, perde(u + 20, u + 120, true)) },
+      { input: await kes(puslu, perde(u + 40, u + 460, false)) }
+    ])
+    .png()
+    .toBuffer()
+}
 for (const ad of ['laptop', 'telefon']) {
   const o = await s.evaluate(([ad, n]) => window.maket[ad](n), [ad, +n])
   await coz(o[ad]).png().toFile(`${K}/${ad}.png`)
   await golge(o.golgeli, o.bos, `${K}/${ad}-golge.png`)
-  await coz(o.bos).png().toFile(`${K}/${ad}-zemin.png`)
+  await (ad === 'laptop' ? sharp(await arkaPlan(o.bos, o.ufuk)) : coz(o.bos)).png().toFile(`${K}/${ad}-zemin.png`)
   bilgi[ad] = { ekran: o.ekran, ufuk: o.ufuk }
 }
 writeFileSync(`${K}/maket.json`, JSON.stringify(bilgi))
