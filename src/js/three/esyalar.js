@@ -168,7 +168,37 @@ export const YAPI = {
 
   // --- Balkon ---
   sulama() { const g = new THREE.Group(); B(g, 1.7, .42, .4, M.traverten, [0, .21, 0], { r: .015 }); B(g, 1.72, .03, .42, M.pirinc, [0, .4, 0]); B(g, 1.6, .03, .32, M.toprak, [0, .418, 0]); Boru(g, [[-.78, .46, 0], [0, .47, .02], [.78, .46, 0]], .008, M.siyah); const y = [], r = rasgele(8), c = ['#d8677a', '#f2e2c0', '#b5472f', '#e0a458'].map(q => ozel(q, .6, 0, { side: 2 })); for (let i = 0; i < 13; i++) { const d = DG(g, [-.7 + i * .117, .42, (r() - .5) * .2]), h = .25 + r() * .3; for (let k = 0; k < 9; k++) { const a = k * 2.4 + r(), b = .13 + r() * .09; yaprakKoy(d, [0, .01 + k * .016, 0], a, .35 + k * .075, b, b * .42) } S(d, .004, .005, h, M.yaprak, [0, h / 2, 0], { seg: 6 }); const f = DG(d, [0, h, 0]); for (const [n, u, e, t] of [[11, .05, .02, 1.32], [9, .036, .017, .98]]) for (let k = 0; k < n; k++) yaprakKoy(f, [0, 0, 0], k / n * 2 * P + t, t, u, e, c[i % 4]); K(f, .014, M.pirinc, [0, .004, 0], { seg: 8, seg2: 6 }); y.push([d, f]) } const p = parcacik(g, 90, [0, .47, 0], { renk: '#bfe6ff', boy: .022, hiz: [0, .5, 0], yay: [.75, 0, .04], omur: 1, op: 1, sal: .12 }); const l = led(g, [.8, .3, .204], .008, '#5fb0ff'); return { g, tik(s, t, dt) { const q = sn(s._su), a = q < 8, b = q < 3600 ? 1 : .86; y.forEach(([d, f], i) => { d.rotation.z = Math.sin(t * 1.1 + i) * .05; d.scale.setScalar(yaklas(d.scale.x, b, dt, .8)); f.rotation.x = a ? Math.sin(t * 12 + i) * .1 : 0 }); p(a, dt); l.emissiveIntensity = a ? 4 : s.oto ? 1.4 : .2 } } },
-  tente(c, d) { const g = new THREE.Group(), w = d ? 3 : 11.2; B(g, w, .12, .14, M.pirincKoyu, [0, 0, .07], { r: .03 }); const t = tuval(512, 64, (c, w2, h) => { for (let i = 0; i < 32; i++) { c.fillStyle = i % 2 ? '#f1e6d2' : '#22375a'; c.fillRect(i * 16, 0, 16, h) } }), k = DG(g, [0, 0, .12]); t.wrapS = THREE.RepeatWrapping; t.repeat.x = w / 5; k.rotation.x = .17; const m = B(k, w - .1, .008, 1, new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: 2 }), [0, 0, .5], { uv: 1, dyn: true }), u = DG(k, [0, 0, 1]); B(u, w - .1, .05, .04, M.pirincKoyu, [0, 0, 0], { r: .01 }); B(u, w - .1, .14, .006, m.material, [0, -.09, .01], { uv: 1 }); let a = -1; return { g, tik(s, z, dt) { const e = a; a = a < 0 ? s.acik / 100 : yaklas(a, s.acik / 100, dt, 1.2); const L2 = .08 + a * 2; m.scale.z = L2; m.position.z = L2 / 2; u.position.z = L2; u.rotation.x = Math.sin(z * 1.3) * .08 * a; return Math.abs(e - a) > .001 } } },
+  // Tente: çizgili branda. Kumaş kendi ağırlığıyla sarkar, önünde dalgalı etek vardır
+  tente(c, d) {
+    const g = new THREE.Group(), w = d ? 3 : 11.2, en = w - .1, cizgi = 32 // dokudaki çizgi sayısı (5 metrede)
+    B(g, w, .12, .14, M.pirincKoyu, [0, 0, .07], { r: .03 })
+    const t = tuval(1024, 256, c2 => {
+      const r = rasgele(5)
+      for (let i = 0; i < cizgi; i++) { c2.fillStyle = i % 2 ? '#e9dcc4' : '#253a5c'; c2.fillRect(i * 32, 0, 32, 256); c2.fillStyle = '#0000001f'; c2.fillRect(i * 32, 0, 1.5, 256) }
+      // Dokuma izi ve güneşin soldurduğu yerler
+      for (let y = 0; y < 256; y += 2) { c2.fillStyle = `rgba(${r() < .5 ? '255,244,222' : '20,16,10'},${.02 + r() * .05})`; c2.fillRect(0, y, 1024, 1) }
+      for (let x = 0; x < 1024; x += 3) { c2.fillStyle = `rgba(20,16,10,${r() * .06})`; c2.fillRect(x, 0, 1, 256) }
+      const s = c2.createLinearGradient(0, 0, 0, 256); s.addColorStop(0, '#fff2d400'); s.addColorStop(1, '#fff2d430'); c2.fillStyle = s; c2.fillRect(0, 0, 1024, 256)
+    })
+    t.wrapS = THREE.RepeatWrapping; t.repeat.x = w / 5
+    const kumas = new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: 2 }), k = DG(g, [0, 0, .12]); k.rotation.x = .17
+    // Branda: boyu 0-1 arası bir düzlem, açıldıkça uzar ve sarkar
+    const yuzey = new THREE.PlaneGeometry(en, 1, Math.round(en * 6), 14), n = yuzey.attributes.position
+    for (let i = 0; i < n.count; i++) { const x = n.getX(i), z = .5 - n.getY(i); n.setXYZ(i, x, -Math.sin(z * P) * .055 + Math.sin(x * 5.2) * .008 * z, z) }
+    yuzey.computeVertexNormals(); const m = mk(k, yuzey, kumas, [0, 0, 0], { uv: 1, dyn: true })
+    // Etek: her çizginin ucu yuvarlak kesilir
+    const dis = Math.round(en / 5 * cizgi), e1 = en / dis, sekil = new THREE.Shape(); sekil.moveTo(-en / 2, 0)
+    for (let i = 0; i < dis; i++) { const x = -en / 2 + i * e1; sekil.lineTo(x, -.1); sekil.quadraticCurveTo(x + e1 / 2, -.175, x + e1, -.1) }
+    sekil.lineTo(en / 2, 0); const eg = new THREE.ShapeGeometry(sekil, 6), ep = eg.attributes.position, eu = eg.attributes.uv
+    for (let i = 0; i < ep.count; i++) eu.setXY(i, ep.getX(i) / en + .5, .9 + ep.getY(i))
+    const u = DG(k, [0, 0, 1]); B(u, en, .05, .04, M.pirincKoyu, [0, 0, 0], { r: .01 }); mk(u, eg, kumas, [0, -.02, .012], { uv: 1 })
+    let a = -1
+    return { g, tik(s, z, dt) {
+      const once = a; a = a < 0 ? s.acik / 100 : yaklas(a, s.acik / 100, dt, 1.2)
+      const boy = .08 + a * 2; m.scale.set(1, Math.max(.05, a), boy); u.position.z = boy; u.rotation.x = Math.sin(z * 1.3) * .08 * a
+      return Math.abs(once - a) > .001
+    } }
+  },
   istasyon() { const g = new THREE.Group(); S(g, .018, .018, 1.7, M.beyaz, [0, .85, 0], { seg: 16 }); S(g, .1, .12, .03, M.beyaz, [0, .015, 0], { seg: 32 }); const f = DG(g, [0, 1.72, 0]); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * P; S(f, .004, .004, .14, M.siyah, [Math.cos(a) * .07, 0, Math.sin(a) * .07], { don: [0, -a, P / 2], seg: 6 }); K(f, .032, M.pirinc, [Math.cos(a) * .15, 0, Math.sin(a) * .15], { yari: 1, don: [P / 2, 0, -a] }).material.side = 2 } const o = DG(g, [0, 1.55, 0]); B(o, .22, .006, .006, M.pirinc, [0, 0, 0]); B(o, .07, .06, .004, M.pirinc, [-.12, 0, 0]); for (let i = 0; i < 5; i++) S(g, .065, .065, .012, M.beyaz, [0, 1.22 + i * .024, 0], { seg: 32 }); B(g, .14, .09, .02, M.beyaz, [0, 1.02, .02], { r: .01 }); const l = led(g, [.05, 1.02, .032], .005); return { g, tik(s, t, dt) { const h = { gunesli: 2, bulutlu: 5, yagmurlu: 11 }[genel.hava]; f.rotation.y += h * dt; o.rotation.y = Math.sin(t * .3) * .6; l.emissiveIntensity = s.on ? 2 : 0 } } },
   gunes() { const g = new THREE.Group(); const t = tuval(512, 320, (c, w, h) => { c.fillStyle = '#0c1a33'; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) { const s = c.createLinearGradient(i * 64, j * 64, i * 64 + 64, j * 64 + 64); s.addColorStop(0, '#1c3a6b'); s.addColorStop(1, '#0f2144'); c.fillStyle = s; c.fillRect(i * 64 + 3, j * 64 + 3, 58, 58); c.strokeStyle = 'rgba(200,210,225,.35)'; c.beginPath(); c.moveTo(i * 64 + 22, j * 64); c.lineTo(i * 64 + 22, j * 64 + 64); c.moveTo(i * 64 + 42, j * 64); c.lineTo(i * 64 + 42, j * 64 + 64); c.stroke() } }); const m = new THREE.MeshStandardMaterial({ map: t, roughness: .12, metalness: .5 }), k = DG(g, [0, .5, 0]); B(k, 1.5, .03, .94, M.celik, [0, 0, 0], { r: .008 }); D2(k, 1.46, .9, m, [0, .0165, 0], { don: [-P / 2, 0, 0], uv: 1 }); for (const x of [-.6, .6]) { S(g, .018, .018, .5, M.celik, [x, .25, 0], { seg: 12 }); B(g, .05, .02, .5, M.celik, [x, .01, 0]) } const p = parcacik(g, 22, [0, .6, 0], { renk: '#ffd98a', boy: .03, hiz: [0, .3, 0], yay: [.65, 0, .3], omur: 2.2, op: .8, ek: true }); return { g, tik(s, z, dt) { k.rotation.x = yaklas(k.rotation.x, s.aci * P / 180, dt, 2); p(s.on && !genel.gece && genel.hava === 'gunesli', dt) } } },
 

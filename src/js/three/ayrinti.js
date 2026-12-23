@@ -33,11 +33,25 @@ export function hali(u, x, z, w, d, tip, yuvarlak) {
   return m
 }
 
-// --- Kumaş örtü: yol boyunca serilir ---
+// --- Kumaş örtü: yol boyunca serilir. Kıvrımlar uçlara doğru derinleşir, kenarlar hafif eğri düşer, uçlarında saçak vardır ---
 function ortu(u, nok, x0, x1, mat, kat = .008) {
-  const e = new THREE.CatmullRomCurve3(nok.map(([y, z]) => new THREE.Vector3(0, y, z))), g = new THREE.PlaneGeometry(1, 1, 22, 44), p = g.attributes.position
-  for (let i = 0; i < p.count; i++) { const a = p.getX(i) + .5, b = .5 - p.getY(i), q = e.getPoint(b), t = e.getTangent(b), w = Math.sin(a * 21 + b * 3) * kat * (.4 + b), n = new THREE.Vector3(0, -t.z, t.y); p.setXYZ(i, x0 + (x1 - x0) * a + Math.sin(b * 7) * .012, q.y + n.y * w, q.z + n.z * w) }
-  g.computeVertexNormals(); return mk(u, g, mat, [0, 0, 0], { golge: true })
+  const yol = new THREE.CatmullRomCurve3(nok.map(([y, z]) => new THREE.Vector3(0, y, z)))
+  const g = new THREE.PlaneGeometry(1, 1, 40, 64), p = g.attributes.position, n = new THREE.Vector3()
+  // a: enine (0-1), b: boyuna (0-1). Bir noktanın örtüdeki yerini verir
+  const yer = (a, b) => {
+    const q = yol.getPoint(b), t = yol.getTangent(b), uc = Math.abs(b - .5) * 2, derin = kat * (.5 + uc * uc * 1.9)
+    const w = (Math.sin(a * 23 + b * 2.6) * .55 + Math.sin(a * 11 - b * 4 + 1.3) * .8 + Math.sin(a * 41 + 2) * .16) * derin
+    n.set(0, -t.z, t.y)
+    const kenar = (a - .5) * (1 - uc * .09) + .5 // uçlara doğru biraz toplanır
+    return [x0 + (x1 - x0) * kenar + Math.sin(b * 6.4) * .014 * (a < .5 ? 1 : .7), q.y + n.y * (w + derin), q.z + n.z * (w + derin)]
+  }
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...yer(p.getX(i) + .5, .5 - p.getY(i)))
+  g.computeVertexNormals()
+  // Saçak: iki uçta aşağı sarkan ince ipler
+  const adet = 46, ip = new THREE.InstancedMesh(new THREE.CylinderGeometry(.0022, .0014, .05, 5), mat, adet * 2), o = new THREE.Object3D()
+  for (let i = 0; i < adet; i++) [0, 1].forEach(uc => { const [x, y, z] = yer(i / (adet - 1), uc); o.position.set(x, y - .022, z); o.rotation.z = Math.sin(i * 2.7 + uc) * .16; o.rotation.x = Math.sin(i * 1.9) * .1; o.updateMatrix(); ip.setMatrixAt(i * 2 + uc, o.matrix) })
+  ip.castShadow = true; u.add(ip)
+  return mk(u, g, mat, [0, 0, 0], { golge: true })
 }
 const terlik = (u, x, z, don, m) => { for (const s of [-1, 1]) { const g = G(u, [x, 0, z], don); g.translateX(s * .07); g.rotateY(s * -.08); B(g, .092, .018, .265, M.karamel, [0, .012, 0], { r: .009, seg: 3 }); const k = K(g, .052, m, [0, .018, .058], { yari: 1, seg: 18, seg2: 10 }); k.scale.set(.92, 1, 1.35) } }
 const kitap = (u, x, y, z, don, w, h, d, m) => { const g = G(u, [x, y, z], don); B(g, w, h, d, m, [0, h / 2, 0], { r: .003 }); B(g, w - .008, h - .008, d - .004, M.beyazMat, [.005, h / 2, 0]) }
