@@ -193,5 +193,7 @@ select {
 @media (max-width: 345px) { .marka-ad { display: none } }
 /* Dokunma alanı: kısa adlı bağlantılar da en az 44px */
 .ust a, .alt a { min-width: 44px }
+/* Telefonda asistan düğmesi alttaki son satırın üstüne binmesin */
+@media (max-width: 899px) { .alt { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom)) } }
 /* Üst menü alt sayfalarda içerik kolonuyla aynı hizada durur */
 @media (min-width: 97.5rem) { body:not(.ana) .ust-ic { max-width: 95rem; margin-inline: auto } }

@@ -26,7 +26,12 @@ export const CIHAZ = {}
 // Evde duran ama akıllı olmayan eşyalar: 3D odada yerindedir, cihaz listesine ve uygulamaya girmez
 const DEKOR = new Set(['yastik', 'satranc', 'bust', 'cerceve', 'tarti', 'musluk', 'meyve', 'dolap-mutfak', 'yatak', 'makyaj', 'kasa', 'dolap', 'sepet', 'oyuncak', 'tablet', 'masa', 'pc', 'kitaplik', 'yazici', 'gurultu', 'havluluk1', 'havluluk2', 'klozet1', 'klozet2', 'ordek', 'ayakkabi', 'foto'])
 export const ESYALAR = []
-const D = (id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ek = {}) => { const c = { id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ...ek }; ESYALAR.push(c); if (!DEKOR.has(id)) { CIHAZLAR.push(c); CIHAZ[id] = c } }
+const D = (id, oda, tur, yapi, ad, yer, don, watt, durum, kontrol, ek = {}) => {
+  const dekor = DEKOR.has(id)
+  const cihaz = { id, oda, tur, yapi, ad, yer, don, watt: dekor ? 0 : watt, durum, kontrol, ...ek }
+  ESYALAR.push(cihaz)
+  if (!dekor) { CIHAZLAR.push(cihaz); CIHAZ[id] = cihaz }
+}
 const P = Math.PI, SAG = P / 2, SOL = -P / 2
 // Ortak şablonlar. Aynı cihaz birden çok odada bulunduğu için adı odayla yazılır: "Salon Işığı", "Yatak Odası Kliması"
 const yerAd = (oda, tr, en) => { const [t, e] = oda === 'calisma' ? ODALAR.calisma.ad : ODALAR[oda].kisa || ODALAR[oda].ad; return [`${t} ${tr}`, `${e} ${en}`] }
