@@ -12,6 +12,7 @@ const { YUK, PIL_KWH, uretim, gun, gunOzet, yil, yilOzet } = await import('../sr
 const ev = await import('../src/js/core/store.js')
 const { KURALLAR, kuralEkle, kuralSil, kuralSec, kuralAcik, calistir } = await import('../src/js/core/otomasyon.js')
 const { T, sayi, adet } = await import('../src/js/core/i18n.js')
+const { HAVA, hava } = await import('../src/js/core/takip.js')
 
 const { durum, genel, ayarla, guce, guc, odaGucu, toplamGuc, MODLAR, modUygula, geriAl, sifirla } = ev
 const topla = l => l.reduce((a, b) => a + b, 0)
@@ -132,4 +133,17 @@ test('Yazılar seçili dilde gelir, sayılar dile göre yazılır', () => {
   assert.equal(sayi(1234.5, 1), '1.234,5')
   assert.equal(adet(1, 'device'), '1 device')
   assert.equal(adet(3, 'device'), '3 devices')
+})
+
+test('Güneş batınca hava "güneşli" yazmaz ve dışarısı serinler', () => {
+  genel.gece = false
+  genel.hava = 'gunesli'
+  const ogle = hava(new Date(2026, 11, 29, 12)),
+    aksam = hava(new Date(2026, 11, 29, 21))
+  assert.deepEqual(ogle, HAVA.gunesli)
+  assert.equal(aksam.ad[0], 'Açık')
+  assert.ok(aksam.isi < ogle.isi)
+  genel.gece = true
+  assert.equal(hava(new Date(2026, 11, 29, 12)).ad[0], 'Açık')
+  genel.gece = false
 })

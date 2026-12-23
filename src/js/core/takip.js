@@ -9,10 +9,13 @@ export const HAVA = {
   bulutlu: { ad: ['Bulutlu', 'Cloudy'], ikon: 'bulut', isi: 16 },
   yagmurlu: { ad: ['Yağmurlu', 'Rainy'], ikon: 'yagmur', isi: 13 }
 }
-// Gece "güneşli" yerine "açık" denir ve dışarısı birkaç derece serindir
-export const hava = () => {
-  const h = HAVA[genel.hava] || HAVA.gunesli
-  return genel.gece ? { ...h, ...(h === HAVA.gunesli ? { ad: ['Açık', 'Clear'], ikon: 'ay' } : {}), isi: h.isi - 5 } : h
+// Gece görünümünde ve güneş battıktan sonra "güneşli" yerine "açık" denir, dışarısı birkaç derece serindir
+export const hava = (t = new Date()) => {
+  const h = HAVA[genel.hava] || HAVA.gunesli,
+    saat = t.getHours() + t.getMinutes() / 60,
+    gunes = gunesSaati(t)
+  if (!genel.gece && saat > gunes.dogus && saat < gunes.batis) return h
+  return { ...h, ...(h === HAVA.gunesli ? { ad: ['Açık', 'Clear'], ikon: 'ay' } : {}), isi: h.isi - 5 }
 }
 export const isikMi = c => c.tur === 'isik' || c.tur === 'isik2'
 export const acikIsik = oda => CIHAZLAR.filter(c => isikMi(c) && (!oda || c.oda === oda) && durum[c.id].on)
