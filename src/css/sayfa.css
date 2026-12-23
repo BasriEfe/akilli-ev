@@ -1153,6 +1153,8 @@ main {
   transform: translateX(97%);
 }
 .as-anahtar {
+  position: relative; /* kapının gölgesi düğmenin üstüne düşmesin */
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
