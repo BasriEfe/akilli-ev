@@ -29,7 +29,7 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  overflow: hidden;
+  overflow: clip; /* hidden olsaydı oda düğmeleri ortalanırken sahne de yana kayardı */
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
