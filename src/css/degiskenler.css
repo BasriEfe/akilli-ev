@@ -10,6 +10,10 @@
 @property --soluk { syntax: '<color>'; inherits: true; initial-value: #4f5363 }
 @property --vurgu { syntax: '<color>'; inherits: true; initial-value: #8a5426 }
 @property --cizgi { syntax: '<color>'; inherits: true; initial-value: #0e1a2b24 }
+@property --dolgu { syntax: '<color>'; inherits: true; initial-value: #0e1a2b }
+@property --dolgu-yazi { syntax: '<color>'; inherits: true; initial-value: #f3ead9 }
+@property --cam-a { syntax: '<color>'; inherits: true; initial-value: #fffdf8a6 }
+@property --cam-b { syntax: '<color>'; inherits: true; initial-value: #fbf6ec73 }
 
 :root {
   /* 1. Marka renkleri */
@@ -81,8 +85,8 @@
   transition: --zemin 1.5s ease, --zemin2 1.5s ease, --kart 1.5s ease, --yazi 1.5s ease, --soluk 1.5s ease, --vurgu 1.5s ease, --cizgi 1.5s ease;
 }
 
-/* Gece teması yalnızca değişkenleri değiştirir */
-:root[data-tema='gece'] {
+/* Gece teması yalnızca değişkenleri değiştirir. Üst menü koyu bir bölümün üstündeyken gündüz de aynı değerleri kullanır */
+:root[data-tema='gece'], .ust.koyu {
   --zemin: #0b1422;
   --zemin2: #101d31;
   --kart: #14233a;
@@ -99,8 +103,8 @@
   --g3: #2fa46c;
   --golge: 0 18px 50px -18px #000000b3;
   --cam: #101d31e0;
-  --cam-a: #2a3d5c80;
-  --cam-b: #14233a73;
+  --cam-a: #2a3d5cbf;
+  --cam-b: #14233aa6;
   --cam-isik: #ffffff47;
   --cam-kenar: #ffffff24;
   color-scheme: dark;

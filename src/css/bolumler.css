@@ -48,7 +48,7 @@
 .gun-sabit { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate }
 .gun-gorseller picture { position: absolute; inset: 0; overflow: hidden; will-change: clip-path }
 .gun-gorseller img { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--b, 1)) }
-.gun-gorseller::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0b142299, #0b142200 26%, #0b142200 42%, #0b1422d9 82%, #0b1422f2) }
+.gun-gorseller::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0b1422cc, #0b14228c 14%, #0b142200 34%, #0b142200 42%, #0b1422d9 82%, #0b1422f2) }
 .gun-ic { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; padding-top: calc(max(.7rem, env(safe-area-inset-top)) + 4.8rem); padding-bottom: max(.9rem, env(safe-area-inset-bottom)) }
 .gun-ic h2 { font-size: clamp(1.7rem, 1.2rem + 2vw, 3rem); text-shadow: 0 1px 22px #0b1422 }
 .gun-ic em { color: #ffe1b5 }
@@ -100,7 +100,7 @@
 /* Son kart ekranla aynı orandadır: kamera içine girince boşluksuz doldurur */
 .d-son { width: 38vw }
 .d-son img { aspect-ratio: auto; width: 38vw; height: 38svh }
-.d-son span { display: none }
+.d-son span { opacity: 0 }
 .d-son a { border-radius: 10px }
 .d-son a::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, #0b142299, #0b142233) }
 @media (hover: hover) { .d-oda:not(.d-son) a:hover img { transform: scale(1.05) } }
@@ -154,7 +154,7 @@
 /* ---------- Kapanış: gece kulesi, alt bilgi üstüne kayar ---------- */
 .kapanis { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-items: center; background: #0b1422; color: #fff; isolation: isolate }
 .kapanis > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transform: scale(1.2) }
-.kapanis::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0b142266, #0b142200 40%, #0b1422a6 80%, #0e1a2b) }
+.kapanis::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 34% at 50% 50%, #0b1422b3, #0b142200), linear-gradient(180deg, #0b142266, #0b142200 40%, #0b1422a6 80%, #0e1a2b) }
 .kapanis-ic { display: grid; justify-items: center; gap: 1.8rem; text-align: center; text-shadow: 0 2px 30px #0b1422cc }
 .kapanis h2 { font-size: clamp(3rem, 1.8rem + 6vw, 8rem) }
 .kapanis em { color: #ffe1b5 }
@@ -173,6 +173,6 @@
   .d-cihaz { display: none }
   .d-son, .d-son img { width: 100%; height: auto }
   .d-son img { aspect-ratio: 4 / 3 }
-  .d-son span { display: grid }
+  .d-son span { opacity: 1 }
   .d-son a::after { display: none }
 }

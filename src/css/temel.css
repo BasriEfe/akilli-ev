@@ -82,7 +82,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; touch-action:
 .marka-ad i { font: italic 500 1rem/1 var(--italik); opacity: .85 }
 
 /* Üst menü: buzlu cam çubuk. Cam ::before üstünde durur ki içindeki tam ekran menü ekrana göre yerleşsin */
-.ust { position: fixed; inset: 0 0 auto; z-index: 90; transition: transform .6s var(--yay) }
+.ust { position: fixed; inset: 0 0 auto; z-index: 90; color: var(--yazi); transition: transform .6s var(--yay), --yazi .4s, --vurgu .4s, --dolgu .4s, --dolgu-yazi .4s, --cam-a .4s, --cam-b .4s }
 .cam, .ust-ic::before, .sekmeler::before { background: linear-gradient(180deg, var(--cam-a), var(--cam-b)); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 1px 0 var(--cam-isik), inset 0 0 0 1px var(--cam-kenar), 0 12px 36px -16px #0b142266 }
 .ust-ic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: max(.7rem, env(safe-area-inset-top)) clamp(.7rem, 2vw, 2rem) 0; padding: .45rem .5rem .45rem 1.1rem; transition: padding .5s var(--yay) }
 .ust-ic::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--r-tam); transition: opacity .4s }
@@ -95,7 +95,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; touch-action:
 .yuvarlak { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: background-color .25s }
 .yuvarlak .ik { width: 22px; height: 22px }
 .dil-btn { height: 44px; padding: 0 .6rem; display: flex; gap: .15rem; align-items: center; font-size: var(--yazi-kucuk); font-weight: 600; border-radius: var(--r-tam) }
-.dil-btn span { padding: .2rem .35rem; border-radius: 6px; opacity: .55; transition: opacity .25s, background-color .25s }
+.dil-btn span { padding: .2rem .35rem; border-radius: 6px; opacity: .8; transition: opacity .25s, background-color .25s }
 html[lang='tr'] .dil-btn span:first-child, html[lang='en'] .dil-btn span:last-child { opacity: 1; background: color-mix(in srgb, var(--bronz) 34%, transparent) }
 .tema-btn { width: 72px; height: 44px; display: grid; place-items: center }
 .tema-gok { position: relative; width: 62px; height: 32px; border-radius: var(--r-tam); overflow: hidden; background: linear-gradient(#7fb4dd, #d7e6ea); box-shadow: inset 0 0 0 1px #0e1a2b33; transition: background-color 1.2s }

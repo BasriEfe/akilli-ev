@@ -57,6 +57,7 @@ export function gokyuzu({ azHareket }) {
 
   function ciz() {
     const a = canli ? akis() : an(saat), k = karanlik(saat), i = Math.min(ISIK.length - 2, ISIK.findIndex((v, n) => k >= v && k <= ISIK[n + 1])), t = (k - ISIK[i]) / (ISIK[i + 1] - ISIK[i])
+    const koyu = k > .5 ? 'evet' : 'hayir'; if (kok.dataset.koyu !== koyu) kok.dataset.koyu = koyu // üst menünün cam rengi
     const anahtar = `${i}|${t.toFixed(3)}`
     if (anahtar !== son) {
       son = anahtar; indir(i); if (t > 0) indir(i + 1)

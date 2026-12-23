@@ -35,7 +35,7 @@ export function planHtml({ guc = false } = {}) {
       ${odalar.map(o => `<i class="p-isik" data-isik="${o}" style="clip-path:${kesit(o)};--s:${Math.round(kutu(o).x * 5)}ms"></i>`).join('')}
       ${guc ? odalar.map(o => `<i class="p-guc" data-guc="${o}" style="clip-path:${kesit(o)}"></i>`).join('') : ''}
     </div>
-    ${odalar.map(o => { const k = kutu(o); return `<button type="button" class="p-oda" data-oda="${o}" style="--x:${k.x}%;--y:${k.y}%;--w:${k.w}%;--h:${k.h}%"><span><b>${kisaAd(o)}</b><small></small></span></button>` }).join('')}
+    ${odalar.map(o => { const k = kutu(o); return `<button type="button" class="p-oda" data-oda="${o}" style="--x:${k.x}%;--y:${k.y}%;--w:${k.w}%;--h:${k.h}%"><span><b>${kisaAd(o)}</b> <small></small></span></button>` }).join('')}
   </div>`
 }
 

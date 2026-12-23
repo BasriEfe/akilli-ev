@@ -31,6 +31,14 @@ function yukleyici(is) {
     if (bitti && p > .995) { o.textContent = 100; y.classList.add('acil'); kokEl.classList.add('hazir'); setTimeout(() => y.remove(), 1400); setTimeout(ok, azHareket ? 0 : 350) } else requestAnimationFrame(kare) }
   kare(); return son
 }
+// --- Üst menünün camı altındaki bölüme uyar: koyu bölümün üstünde koyu cama döner ---
+// Koyu bölümler HTML'de data-koyu="evet" ile işaretlidir. Enerji sayfasındaki gökyüzü saate göre kendi işaretini değiştirir
+function menuRengi(ust) {
+  const altinda = new Set(), bak = () => ust.classList.toggle('koyu', [...altinda].some(b => b.dataset.koyu === 'evet'))
+  const cizgi = new IntersectionObserver(l => { l.forEach(e => (e.isIntersecting ? altinda.add(e.target) : altinda.delete(e.target))); bak() }, { rootMargin: '-5% 0px -94% 0px' })
+  const isaret = new MutationObserver(bak)
+  document.querySelectorAll('[data-koyu]').forEach(b => { cizgi.observe(b); isaret.observe(b, { attributeFilter: ['data-koyu'] }) })
+}
 // --- Sayfa geçişi: alttan yükselen kemer ---
 function gecisler() {
   const g = $('#gecis'), yol = $('#gecis-yol'); let calisiyor
@@ -80,6 +88,7 @@ export function kabuk({ yukle } = {}) {
   depoDinle((t, v) => { if (t === 'genel') temaUygula(true); if (t === 'olay') bildir(v.mesaj, v.dugme) })
   document.addEventListener('click', e => e.target.closest('button,a,[role=switch]') && cal('tik'))
   let eskiY = scrollY; const kay = () => { ust.classList.toggle('kucuk', scrollY > 30); if (Math.abs(scrollY - eskiY) > 6) { document.body.classList.toggle('asagi-kayar', scrollY > eskiY && scrollY > 60); eskiY = scrollY } kaydirma() }; addEventListener('scroll', kay, { passive: true }); kay()
+  menuRengi(ust)
   if (lenis) { const k = t => { lenis.raf(t); requestAnimationFrame(k) }; requestAnimationFrame(k) }
   return yukleyici(yukle).then(() => belirenler())
 }

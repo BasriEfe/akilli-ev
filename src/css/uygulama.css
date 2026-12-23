@@ -51,7 +51,7 @@
   .u-kare img { border-radius: 12px; width: 108px }
   .u-ozellik { padding-bottom: 12svh }
   .u-ozellik li { min-height: 68svh; align-content: center; padding: 0 }
-  .u-ozellik li > div { margin: 0; padding: 0; background: none; border: 0; gap: .9rem; opacity: .22; transform: translateX(-14px); transition: opacity .6s, transform .8s var(--yay) }
+  .u-ozellik li > div { margin: 0; padding: 0; background: none; border: 0; gap: .9rem; opacity: .75; transform: translateX(-14px); transition: opacity .6s, transform .8s var(--yay) }
   .u-ozellik li.orta > div { opacity: 1; transform: none }
   .u-ozellik li > div:focus-within { opacity: 1 }
   .u-ozellik p { font-size: var(--yazi-buyuk); line-height: 1.5; max-width: 30ch }
