@@ -87,7 +87,7 @@ HTML5, CSS3, JavaScript (ES modülleri), Vite, Three.js, GSAP + ScrollTrigger, L
 
 ## Photoshop tasarımı
 
-Site, Photoshop'ta hazırlanan tasarımın çalışan hâlidir. `photoshop/` klasöründe tasarımın JPG çıktıları durur, katmanlı PSD dosyaları Grafik Animasyon 1 teslimindedir.
+Photoshop dosyaları ve site aynı ızgarayı, renkleri ve yazı ölçülerini kullanır. Dosyaları `scripts/photoshop/` içindeki betikler Photoshop 2026'da kurar: sitenin ölçülerini okur, yazıları, şekilleri ve Smart Object'leri katman olarak yerleştirir. `photoshop/` klasöründe tasarımın JPG çıktıları durur, katmanlı PSD dosyaları Grafik Animasyon 1 teslimindedir.
 
 | Dosya | İçerik |
 |---|---|
