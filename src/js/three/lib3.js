@@ -116,7 +116,7 @@ const tarif = {
   siva: () => ps('duvar-siva', { roughness: .88 }, 3), sivaKoyu: () => ps('duvar-siva', { roughness: .9, color: '#51617a' }, 3), sivaKahve: () => ps('duvar-siva', { roughness: .9, color: '#a98a6c' }, 3), sivaAcik: () => ps('duvar-siva', { roughness: .9, color: '#dfe6ea' }, 3),
   ceviz: () => ph('black_walnut_veneer_02', { roughness: .5, color: '#a3a39c' }, 1.4), parke: () => ph('herringbone_parquet', { color: '#a59d92' }, 2.2),
   keten: () => kms('rough_linen', '#e6dac6', .6), kadife: () => kms('velour_velvet', '#24406b', .7, { roughness: .8, tuy: '#5f86c4' }), bukle: () => kms('terry_cloth', '#e6dbc9', .35, { tuy: '#a89880' }), deri: () => ph('brown_leather', {}, 1), havlu: () => kms('terry_cloth', '#f2ece0', .4), hali: () => kms('terry_cloth', '#cdb999', .7), haliLacivert: () => kms('terry_cloth', '#2c466f', .7),
-  pirinc: () => duz('#c2965a', .28, 1), pirincKoyu: () => duz('#7b5a33', .4, 1), krom: () => duz('#e2dfda', .16, 1, { envMapIntensity: .8 }), celik: () => duz('#b9b4ac', .38, .85, { envMapIntensity: .7 }), siyah: () => duz('#111419', .35, .3), mat: () => duz('#1b1f26', .8), beyaz: () => duz('#f3f0ea', .35), beyazMat: () => duz('#ece7dd', .8), lacivert: () => duz('#1a2c47', .45), karamel: () => duz('#a9713d', .55), gri: () => duz('#73777c', .6), seramik: () => duz('#fbf9f4', .08),
+  pirinc: () => duz('#c2965a', .28, 1), pirincKoyu: () => duz('#7b5a33', .4, 1), krom: () => duz('#e2dfda', .16, 1, { envMapIntensity: .8 }), celik: () => { const m = duz('#d2cdc5', .33, .9, { envMapIntensity: .95, map: fircaliMetal() }); m.userData.ts = .8; return m }, siyah: () => duz('#111419', .35, .3), mat: () => duz('#1b1f26', .8), beyaz: () => duz('#f3f0ea', .35), beyazMat: () => duz('#ece7dd', .8), lacivert: () => duz('#1a2c47', .45), karamel: () => duz('#a9713d', .55), gri: () => duz('#73777c', .6), seramik: () => duz('#fbf9f4', .08),
   cam: () => camsi(duz('#4d6570', .02, 0, { transparent: true, opacity: .07, depthWrite: false })), camKoyu: () => duz('#0a0f18', .05, .4, { envMapIntensity: 1.3 }), buzlu: () => duz('#e8f1f4', .6, 0, { transparent: true, opacity: .45, depthWrite: false }),
   su: () => duz('#7fc1d4', .04, 0, { transparent: true, opacity: .55, depthWrite: false }), yaprak: () => duz('#4c6b3c', .7, 0, { side: 2 }), toprak: () => duz('#3b2a1e', 1), kan: () => duz('#b5472f', .5),
   nevresim: () => kms('rough_linen', '#f1ebdf', .7, { side: 2 }), battaniye: () => kms('terry_cloth', '#93603c', .5, { side: 2 }), yaprakCift: () => duz('#4c7a3a', .55, 0, { side: 2 }), kagit: () => duz('#ddd2bc', .9, 0, { side: 2 }), bayrak1: () => duz('#b5472f', .9, 0, { side: 2 }), bayrak2: () => duz('#e6d6b6', .9, 0, { side: 2 }), bayrak3: () => duz('#2a466f', .9, 0, { side: 2 }), bayrak4: () => duz('#c1914f', .9, 0, { side: 2 })
@@ -223,6 +223,11 @@ export async function model(ust, ad, yer = [0, 0, 0], don = 0, olcek = 1, sec) {
   const s = await modelYukle(ad); let k = s.clone()
   if (sec) { const ic = []; k.traverse(n => n.isMesh && ic.push(n)); ic.forEach((n, i) => { if (!sec(n, i)) n.removeFromParent() }) }
   const g = G(ust, yer, don); g.scale.setScalar(olcek); g.add(k); return g
+}
+// Fırçalanmış metal: açık koyu ince dikey çizgiler
+function fircaliMetal() {
+  const r = rasgele(11), t = tuval(512, 64, (c, w, h) => { c.fillStyle = '#e9e9e9'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x++) { const k = r(); c.fillStyle = k < .5 ? `rgba(0,0,0,${k * .13})` : `rgba(255,255,255,${(k - .5) * .4})`; c.fillRect(x, 0, 1, h) } })
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t
 }
 // Küçük tuval dokusu (ekranlar, etiketler)
 export function tuval(w, h, ciz) {

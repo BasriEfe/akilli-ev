@@ -21,6 +21,21 @@ if (ne === 'gun') {
     let g = sharp(await s.screenshot()).resize(dik ? 900 : 1920); if (m === 'uyku') g = g.linear(1.5, 6); if (m === 'cikis') g = g.modulate({ saturation: 1.3 }).linear([1.24, 1.19, 1.11], [2, 1, 0])
     await g.webp({ quality: 76 }).toFile(`${K}/${ad || 'gun/' + m + (dik ? '-dik' : '')}.webp`)
   }
+} else if (ne === 'asama') {
+  // Tasarım sayfası: aynı kare üç aşamada. Tel kafes, tek renk kil modeli ve ışık, malzemelerle bitmiş hâli
+  mkdirSync(K + '/asama', { recursive: true }); await s.setViewportSize({ width: 1440, height: 900 })
+  await s.evaluate(async () => { const k = await import('/src/js/core/store.js'); k.sifirla(); ev.hizli = true; ev.enKalite = ev.kalite = 1; ev.uyarla = () => {}; ev.dunya.ayarla({ gece: false, hava: 'gunesli' }, true); if (ev.oda !== 'salon') await ev.odayaGir('salon') }); await bek(90); await s.evaluate(() => ev.sonda('salon')); await bek(24)
+  await kaydet('asama/son', 1440, 80)
+  // Camlar ve dış dünya gizlenir: yalnızca evin kendi geometrisi kalır
+  await s.evaluate(async () => {
+    const ic = new Set(), tur = {}; ev.daire.kok.traverse(n => { ic.add(n); if (n.material?.type) tur[n.material.type] ??= n.material.constructor })
+    const Kil = tur.MeshStandardMaterial, Duz = tur.MeshBasicMaterial, Renk = ev.daire.kok.children.find(n => n.isMesh)?.material.color.constructor || new Kil().color.constructor
+    ev.sahne.traverse(n => { if ((!ic.has(n) && (n.isMesh || n.isPoints || n.isSprite || n.isLine)) || (ic.has(n) && (n.isPoints || n.isSprite || n.material?.transparent))) n.visible = false })
+    window.kil = new Kil({ color: '#cfc6b6', roughness: .96, side: 2 }); window.kagit = new Duz({ color: '#fbf6ec', side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); window.tel = new Duz({ color: '#1a2c47', wireframe: true, transparent: true, opacity: .3 })
+    ev.sahne.background = new Renk('#e9eef2'); ev.sahne.overrideMaterial = kil; ev.kirli = true
+  }); await bek(40); await kaydet('asama/kil', 1440, 80)
+  const png = await s.evaluate(() => { ev.durdur = true; ev.ayar(); const r = ev.cizici, sh = r.shadowMap.enabled; ev.sahne.background = null; r.setRenderTarget(null); r.setClearColor(0xfbf6ec, 1); r.autoClear = false; r.clear(); ev.sahne.overrideMaterial = kagit; r.render(ev.sahne, ev.kam); ev.sahne.overrideMaterial = tel; r.render(ev.sahne, ev.kam); return r.domElement.toDataURL('image/png') })
+  await sharp(Buffer.from(png.split(',')[1], 'base64')).resize(1440).webp({ quality: 82 }).toFile(`${K}/asama/tel.webp`)
 } else if (ne === 'zaman') {
   // Enerji sayfasının gökyüzü: aynı kare gündüzden geceye altı ışıkta çekilir (kuş ve tekneler durur ki kareler üst üste binsin)
   mkdirSync(K + '/zaman', { recursive: true })

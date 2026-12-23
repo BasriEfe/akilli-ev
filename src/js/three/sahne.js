@@ -104,7 +104,9 @@ export class Ev {
   goruntu(dt) {
     const i = this.isl, u = i.u, p = this.ph, ic = this.icte ? 1 : 0, kus = kis(.82, .97, p) * (this.gecisK ? 1 - kis(.2, .7, this.gecisK.k) : this.oda ? 0 : 1), g = U.uGece.value, h = dt ? 1 - Math.exp(-6 * dt) : 1, git = (k, v) => { u[k].value += (v - u[k].value) * h }
     git('uOrtme', ic ? .92 : p > .5 ? .85 : .7); i.mO.uniforms.uR.value = ic ? .55 : THREE.MathUtils.lerp(5, .75, kis(.25, .8, p)); git('uTasma', (ic ? .34 : .3) + g * .34)
-    git('uPoz', ic ? 1.28 - g * .1 : 1.02 + kus * .1); git('uVin', ic ? .5 : .34); git('uDoy', ic ? 1.13 : 1.17)
+    // Göz uyumu: ışığı kapalı odada görüntü biraz açılır, gündüz pencereden gelen ışık odayı doldurur
+    const lamba = ic && durum['isik-' + this.oda], los = lamba ? Math.max(0, .7 - (lamba.on ? lamba.bri / 100 : 0)) / .7 : 0
+    git('uPoz', ic ? 1.28 - g * .1 + los * (.72 - g * .1) : 1.02 + kus * .1); git('uVin', ic ? .5 : .34); git('uDoy', ic ? 1.13 : 1.17)
     const cih = this.yavas && this.oda; git('uBulan', cih ? 1 : i.duzey > 1 ? kus : 0); u.uOdak.value = cih ? .35 : this.kam.position.length() * 1.28
   }
   // Işık sondası: odanın ortasından her yöne çekim yapılır. Oda sekmiş ışığını ve yansımalarını buradan alır

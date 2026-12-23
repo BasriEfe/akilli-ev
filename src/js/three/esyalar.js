@@ -33,6 +33,7 @@ export const YAPI = {
   // tek: cihaz ekranında gösterilirken sıradaki lambalardan yalnızca birkaçı çizilir
   isik(c, tek) {
     const g = new THREE.Group(), m = isikli('#ffd9a8', 1), tip = c?.tip || 'halka'
+    m.color.set(tip === 'bulut' ? '#f4efe6' : '#e6dccb') // kapalıyken opal cam gibi durur
     if (tip === 'avize') { for (const [r, y] of [[.62, -.75], [.42, -.55]]) { H(g, r, .022, M.pirinc, [0, y, 0], { don: [P / 2, 0, 0], seg: 64 }); H(g, r, .014, m, [0, y - .022, 0], { don: [P / 2, 0, 0], seg: 64, golge: false }); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * P + r; Boru(g, [[Math.cos(a) * r, y, Math.sin(a) * r], [0, -.02, 0]], .0035, M.pirinc, { seg: 2, s2: 4 }) } } S(g, .07, .07, .03, M.pirinc, [0, -.015, 0]) }
     else if (tip === 'sarkit') for (const z of [-.75, 0, .75]) { S(g, .004, .004, .8, M.siyah, [0, -.4, z], { seg: 6 }); L(g, [[0, .2], [.03, .2], [.05, .16], [.13, .02], [.135, 0], [.12, .01], [.04, .15]], M.pirinc, [0, -1, z]); K(g, .055, m, [0, -.95, z], { golge: false }); S(g, .05, .05, .02, M.pirinc, [0, -.01, z]) }
     else if (tip === 'bulut') { for (const [x, y, z, r] of [[0, 0, 0, .2], [.2, -.03, .03, .15], [-.2, -.02, -.02, .16], [.08, .06, -.1, .14], [-.08, .04, .1, .15]]) K(g, r, m, [x, y - .45, z], { golge: false }); S(g, .004, .004, .4, M.beyaz, [0, -.2, 0], { seg: 6 }) }
