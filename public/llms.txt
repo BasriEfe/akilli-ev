@@ -6,13 +6,13 @@ Site Türkçe ve İngilizcedir; dil düğmesi sayfayı yenilemeden değiştirir.
 
 ## Sayfalar
 
-- [Ana sayfa](https://basriefe.github.io/akilli-ev/): çizimden 3D sahneye giriş, kule, evin kuş bakışı görünümü ve odalarda gezinti
+- [Ana sayfa](https://basriefe.github.io/akilli-ev/): çizimden 3D sahneye giriş, kule, evin kuş bakışı görünümü, odalarda gezinti ve sık sorulan sorular
 - [Uygulama](https://basriefe.github.io/akilli-ev/uygulama.html): uygulamanın özellikleri, QR kod ve iPhone, Android, bilgisayar için kurulum adımları
 - [Uygulamayı aç](https://basriefe.github.io/akilli-ev/app.html): ev durumu, odalar, cihazlar, güvenlik, enerji ve otomasyonlar
-- [Odalar ve cihazlar](https://basriefe.github.io/akilli-ev/odalar.html): 54 cihazın listesi, arama ve süzme
-- [Enerji](https://basriefe.github.io/akilli-ev/enerji.html): anlık güç, güneş paneli ve pil, günlük ve yıllık tüketim, otomasyon kuralları
-- [Tasarım süreci](https://basriefe.github.io/akilli-ev/hakkimizda.html): eskiz, ızgara, stil rehberi, dokular ve maketler
-- [İletişim](https://basriefe.github.io/akilli-ev/iletisim.html): iletişim formu
+- [Odalar ve cihazlar](https://basriefe.github.io/akilli-ev/odalar.html): canlı kat planı, 9 alan, 54 cihazın listesi, arama ve süzme
+- [Enerji](https://basriefe.github.io/akilli-ev/enerji.html): gün boyunca güneş paneli, pil ve şebeke, odaların anlık kullanımı, yıllık tasarruf hesabı
+- [Tasarım süreci](https://basriefe.github.io/akilli-ev/hakkimizda.html): eskizden siteye, renk paleti, yazı tipleri, bileşenler ve Photoshop dosyaları
+- [İletişim](https://basriefe.github.io/akilli-ev/iletisim.html): iletişim formu ve Konyaaltı haritası
 
 ## Kaynaklar
 

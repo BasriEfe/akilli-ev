@@ -41,6 +41,9 @@ const arama = () => ({
     const grafik = [ev, sayfa]
     if (ad !== 'index') grafik.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: ADRES }, { '@type': 'ListItem', position: 2, name: baslik.split(' | ')[0], item: url }] })
     if (['index', 'uygulama', 'app'].includes(ad)) grafik.push({ '@type': 'WebApplication', '@id': ADRES + 'app.html#uygulama', name: 'Akıllı Ev', url: ADRES + 'app.html', applicationCategory: 'LifestyleApplication', operatingSystem: 'iOS, Android, Windows, macOS', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }, featureList: ['Oda ve cihaz kontrolü', 'Güvenlik ve kameralar', 'Enerji takibi', 'Sahneler ve otomasyonlar', 'Çevrimdışı çalışma'] })
+    // Sayfadaki sık sorulan sorular arama motorlarına da soru-cevap olarak verilir
+    const sorular = [...html.matchAll(/<details name="sss"><summary[^>]*>([^<]+)<\/summary><p[^>]*>([^<]+)<\/p>/g)]
+    if (sorular.length) grafik.push({ '@type': 'FAQPage', '@id': url + '#sorular', mainEntity: sorular.map(([, soru, cevap]) => ({ '@type': 'Question', name: soru, acceptedAnswer: { '@type': 'Answer', text: cevap } })) })
     return html.replace(/<meta property="og:image"[^>]*>/, `<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Akıllı Ev">
@@ -60,8 +63,18 @@ const arama = () => ({
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${s.join('\n')}\n</urlset>\n` })
   }
 })
+// Önce stil dosyaları ve ilk ekranın yazı tipi istenir, betikler onlardan sonra gelir: sayfa daha erken boyanır
+const oncelik = () => ({
+  name: 'oncelik', apply: 'build', enforce: 'post',
+  transformIndexHtml: { order: 'post', handler(html, { bundle }) {
+    const stiller = html.match(/[ \t]*<link rel="stylesheet"[^>]*>\n?/g) || [], yazi = Object.keys(bundle).filter(a => /marcellus-latin(-ext)?-400-normal.*\.woff2$/.test(a))
+    for (const s of stiller) html = html.replace(s, '')
+    const once = [...yazi.map(a => `  <link rel="preload" as="font" type="font/woff2" crossorigin href="./${a}">\n`), ...stiller].join('')
+    return html.replace(/[ \t]*<script type="module"/, m => once + m)
+  } }
+})
 export default defineConfig({
   base: './', // dist klasörü herhangi bir alt adreste çalışır
-  plugins: [parcalar(), arama(), cevrimdisi()],
+  plugins: [parcalar(), arama(), oncelik(), cevrimdisi()],
   build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: Object.fromEntries(sayfalar.map(s => [s, resolve(kok, s + '.html')])) } }
 })

@@ -1,9 +1,10 @@
 # Akıllı Ev
 
-Antalya'da 27. kattaki bir evin akıllı ev uygulaması ve 3D gezilebilen, çok sayfalı tanıtım sitesi.
+Antalya'da 27. kattaki bir evin akıllı ev uygulaması ve 3D gezilebilen, çok sayfalı, Türkçe ve İngilizce tanıtım sitesi.
 Web Tasarımının Temelleri ve Grafik Animasyon 1 derslerinin ortak final projesi.
 
-Canlı site: https://basriefe.github.io/akilli-ev/
+**Canlı site:** https://basriefe.github.io/akilli-ev/
+**Uygulama:** https://basriefe.github.io/akilli-ev/app.html
 
 ## Kurulum ve çalıştırma
 
@@ -27,40 +28,60 @@ npm run preview   # dist/ klasörünü yerelde açar
 
 | Dosya | İçerik |
 |---|---|
-| `index.html` | Kurşun kalem çizimden gerçek sahneye giriş, kaydırmalı kamera, kuş bakışı, 9 alan, uygulama tanıtımı |
-| `odalar.html` | 54 cihaz: arama, süzme, aç/kapat, 3D'de aç |
-| `uygulama.html` | Uygulamanın tanıtımı, QR kod ve kurulum adımları |
-| `app.html` | Uygulamanın kendisi: tam ekran açılır, telefona ve bilgisayara kurulur, çevrimdışı çalışır |
-| `enerji.html` | Canlı güç, kaynak grafikleri, sahne modları, otomasyon kuralları |
-| `hakkimizda.html` | Photoshop tasarım süreci |
-| `iletisim.html` | Doğrulamalı form |
+| `index.html` | Kurşun kalem çizimden 3D sahneye giriş, kuş bakışı ev, telefona dönüşen sahne, günün akışı, odalara dalış |
+| `uygulama.html` | Uygulamanın özellikleri canlı telefonda, QR kod, iPhone, Android ve bilgisayar için kurulum |
+| `app.html` | Uygulamanın kendisi: telefona ve bilgisayara kurulur, çevrimdışı çalışır |
+| `odalar.html` | 9 alan ve 54 cihaz: canlı kat planı, arama, süzme, aç/kapat |
+| `enerji.html` | Gün boyunca güneş, pil ve şebeke; odaların anlık kullanımı; yıllık tasarruf hesabı |
+| `hakkimizda.html` | Tasarım: eskizden siteye, renkler, yazı tipleri, bileşenler, Photoshop dosyaları |
+| `iletisim.html` | Doğrulamalı form ve Konyaaltı haritası |
 | `kaynaklar.html` | Dış kaynaklar ve lisanslar (`kaynak.txt` ile aynı liste) |
+| `404.html` | Bulunamayan adresler için özel sayfa |
+
+## Tasarım sistemi
+
+Bütün renkler, yazı ölçüleri, boşluklar, köşe yarıçapları ve hareket eğrileri tek dosyada tutulur: `src/css/degiskenler.css`.
+
+- **Izgara:** 1440 pikselde 72 piksel kenar boşluğu, 86 piksellik 12 kolon, 24 piksel aralık. Tasarım sayfasındaki "Izgarayı göster" düğmesi kolonları bütün sayfaların üstünde açar.
+- **Renkler:** lacivert `#0E1A2B`, bronz `#C79A5E`, tarçın `#8A5426`, fildişi `#F3EAD9`, krem `#FBF6EC`
+- **Yazı tipleri:** başlıklarda Marcellus, vurgularda Cormorant Garamond italik, metinde Figtree
+- **Durumlar:** her düğmenin normal, üzerine gelme, klavye odağı ve kapalı hâli tasarım sayfasında canlı görünür
 
 ## Klasörler
 
 ```
 src/pages      her sayfanın JavaScript dosyası
-src/parca      ortak üst menü, alt bilgi ve <head> parçaları
-src/css        temel (tasarım sistemi), ana, panel, sayfa, uygulama
-src/js/core    dil, cihaz kataloğu, ev durumu, otomasyon, enerji modeli
-src/js/three   dış dünya, daire, eşyalar, kamera, çizim ve boya efekti, cihaz sahnesi
-src/js/ui      kabuk (preloader, menü, tema), panel, grafik, ikon, ses, asistan
-public/        modeller, dokular, HDRI, görseller, Photoshop çıktıları
+src/parca      ortak üst menü, alt bilgi, <head> parçaları, harita
+src/css        degiskenler (tasarım değişkenleri), temel (bileşenler) ve sayfa stilleri
+src/js/core    dil, cihaz kataloğu, ev durumu, günlük, otomasyon, enerji modeli, kat planı
+src/js/uyg     uygulamanın ekranları
+src/js/ana     ana sayfanın kaydırmalı bölümleri
+src/js/three   dış dünya, daire, eşyalar, kamera, çizim ve boya efekti, görüntü işleme
+src/js/ui      kabuk (yükleme ekranı, menü, tema), grafik, ikon, ses, asistan
+public/        modeller, dokular, HDRI, görseller
 photoshop/     PSD dosyaları (kaynak/ içinde akıllı nesnelere giren ekranlar)
-scripts/       varlık küçültme, görsel üretme ve Photoshop betikleri
+scripts/       görsel üretme, varlık küçültme ve Photoshop betikleri
 ```
 
 ## Teknolojiler
 
-HTML5, CSS3, JavaScript (ES modülleri), Vite, Three.js, GSAP + ScrollTrigger, Lenis. Grafikler SVG ve canvas ile elde yazıldı. İkonların tamamı bu proje için çizildi.
+HTML5, CSS3, JavaScript (ES modülleri), Vite, Three.js, GSAP + ScrollTrigger, Lenis. Arayüz için hazır tema ya da bileşen kütüphanesi kullanılmadı. Grafikler SVG ve canvas ile elde yazıldı, ikonların tamamı bu proje için çizildi.
 
 ## Nasıl çalışıyor
 
 - Bütün sayfalar tek bir ev durumunu paylaşır (`src/js/core/store.js`). Uygulamada kapatılan ışık 3D evde de söner, başka sekmede açık olsa bile.
 - Durum, dil, gece görünümü ve ses tercihi tarayıcıda (`localStorage`) saklanır. Sunucu ve veritabanı yoktur.
+- Dil düğmesi sayfayı yenilemez. Türkçe metin HTML'in içindedir, İngilizcesi aynı etiketin `data-en` özelliğinde durur.
 - Her 3D kontrolün bir bağlantısı vardır: `index.html#oda=mutfak&cihaz=kahve`
-- Kare hızı düşerse çözünürlük kademeli azalır. Sekme gizlenince ya da sahne ekrandan çıkınca çizim durur.
+- 3D sahnenin temas gölgeleri, ışık taşması ve renk ayarı `src/js/three/isleme.js` içindeki kendi shader'larımızla yapılır.
 - Sistemde "hareketi azalt" açıksa giriş animasyonu ve geçişler atlanır.
+
+## Hız, erişilebilirlik ve arama
+
+- 3D motoru ilk boyamadan sonra iner. Dünya ve daire 8 milisaniyelik parçalar hâlinde kurulur, açılışta ekran donmaz.
+- Kare hızı düşerse çözünürlük kademeli azalır. Sekme gizlenince ya da sahne ekrandan çıkınca çizim durur.
+- Her sayfanın kendi başlığı, açıklaması, paylaşım görseli ve JSON-LD verisi vardır. `sitemap.xml`, `robots.txt` ve `llms.txt` yayındadır.
+- Bütün kontroller klavyeyle kullanılır, başlıklar sıralıdır, görsellerin açıklaması iki dildedir.
 
 ## Photoshop dosyaları
 
