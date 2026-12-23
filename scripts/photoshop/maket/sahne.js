@@ -333,19 +333,19 @@ async function laptopSahne(n) {
   masa.receiveShadow = true
   S.add(masa)
   S.updateMatrixWorld(true)
-  // Kamera ekrana tam dik bakar: ekran karede kusursuz dikdörtgen kalır. 1440 × 900 tasarım birebir oturur
+  // Kamera ekrana tam dik bakar: ekran karede kusursuz dikdörtgen kalır. Tasarım yüzde 90 boyda oturur, çevresinde pay kalır
   const c = ekran.getWorldPosition(new THREE.Vector3()),
     nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(ekran.getWorldQuaternion(new THREE.Quaternion())),
     uz = 112,
     k = new THREE.PerspectiveCamera()
   k.position.copy(c).addScaledVector(nrm, uz)
   k.lookAt(c)
-  const oran = 1440 / EG
+  const oran = 1296 / EG
   k.fov = (2 * Math.atan(H / 2 / oran / uz) * 180) / Math.PI
   k.aspect = W / H
   k.near = 5
   k.far = 900
-  k.setViewOffset(W, H, 0, 175, W, H)
+  k.setViewOffset(W, H, 0, 156, W, H)
   k.updateProjectionMatrix()
   k.updateMatrixWorld()
   const I = isikYap(S, {

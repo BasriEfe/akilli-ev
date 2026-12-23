@@ -38,7 +38,7 @@ const ekran = async (dosya, cikti) => {
 
 // 1. Laptop: ekranda ana sayfa
 const L = olcu.laptop.ekran,
-  [lx, ly] = [Math.round(L.x), Math.round(L.y)]
+  [lx, ly, lw, lh] = [L.x, L.y, L.w, L.h].map(Math.round)
 const laptop = {
   ad: 'laptop',
   dosya: 'mockup-web',
@@ -56,14 +56,14 @@ const laptop = {
           op: 5,
           dolgu: 'FFFFFF',
           yol: cokgen([
-            [lx + 820, ly],
-            [lx + L.w, ly],
-            [lx + L.w, ly + 560],
-            [lx + 1180, ly + L.h],
-            [lx + 420, ly + L.h]
+            [lx + lw * 0.57, ly],
+            [lx + lw, ly],
+            [lx + lw, ly + lh * 0.62],
+            [lx + lw * 0.82, ly + lh],
+            [lx + lw * 0.29, ly + lh]
           ])
         },
-        { t: 'i', ad: 'ekran', dosya: await ekran('normal.jpg', 'ekran-web.jpg'), x: lx, y: ly, w: 1440, h: 900 },
+        { t: 'i', ad: 'ekran', dosya: await ekran('normal.jpg', 'ekran-web.jpg'), x: lx, y: ly, w: lw, h: lh },
         await gorsel('govde', 'laptop.png', `${K}/laptop.png`),
         await gorsel('golge', 'laptop-golge.png', `${K}/laptop-golge.png`)
       ]
