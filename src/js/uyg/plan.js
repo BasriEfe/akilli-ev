@@ -22,13 +22,15 @@ function anlat(o, calisan) {
   return T([`${T(ODALAR[o].ad)}: ${n.length ? 'ışık açık' : 'ışık kapalı'}, ${i.isi} derece, ${sayi(odaGucu(o))} watt${c ? `, çalışıyor: ${c}` : ''}`, `${T(ODALAR[o].ad)}: ${n.length ? 'lights on' : 'lights off'}, ${i.isi} degrees, ${sayi(odaGucu(o))} watts${c ? `, running: ${c}` : ''}`])
 }
 
-export function planHtml() {
+// guc: true verilirse odalar ışığa değil anlık elektrik kullanımına göre renklenir (Enerji sayfası)
+export function planHtml({ guc = false } = {}) {
   // Yoğun ekranlarda büyük, diğerlerinde küçük görsel iner
   const ek = devicePixelRatio * Math.min(innerWidth, 900) > 850 ? '' : '-800', odalar = Object.keys(PLAN)
   return `<div class="plan" style="--oran:${PLAN_ORAN};--isik-gun:url(${yol('gun-isik' + ek)});--isik-gece:url(${yol('gece-isik' + ek)})">
     <div class="plan-ic">
       <img class="p-gun" src="${yol('gun' + ek)}" alt="" width="1400" height="898"><img class="p-gece" src="${yol('gece' + ek)}" alt="" width="1400" height="898">
       ${odalar.map(o => `<i class="p-isik" data-isik="${o}" style="clip-path:${kesit(o)};--s:${Math.round(kutu(o).x * 5)}ms"></i>`).join('')}
+      ${guc ? odalar.map(o => `<i class="p-guc" data-guc="${o}" style="clip-path:${kesit(o)}"></i>`).join('') : ''}
     </div>
     ${odalar.map(o => { const k = kutu(o); return `<button type="button" class="p-oda" data-oda="${o}" style="--x:${k.x}%;--y:${k.y}%;--w:${k.w}%;--h:${k.h}%"><span><b>${kisaAd(o)}</b><small></small></span></button>` }).join('')}
   </div>`
@@ -37,11 +39,13 @@ export function planHtml() {
 // Planı evin durumuna göre boyar
 export function planGuncelle(kok) {
   const p = kok.querySelector('.plan'); if (!p) return
-  const c = calisanlar()
+  const c = calisanlar(), enCok = Math.max(1, ...Object.keys(PLAN).map(odaGucu))
   for (const o in PLAN) {
     p.querySelector(`[data-isik=${o}]`).style.opacity = parlaklik(o)
     const b = p.querySelector(`[data-oda=${o}]`), l = c.filter(x => CIHAZ[x.id].oda === o)
-    b.querySelector('small').textContent = iklim(o).isi + '°'
+    const g = p.querySelector(`[data-guc=${o}]`)
+    if (g) g.style.opacity = Math.sqrt(odaGucu(o) / enCok) * .82
+    b.querySelector('small').textContent = g ? `${sayi(odaGucu(o))} W` : iklim(o).isi + '°'
     b.classList.toggle('calisiyor', l.length > 0); b.setAttribute('aria-label', anlat(o, l))
   }
 }

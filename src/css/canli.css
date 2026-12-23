@@ -20,6 +20,9 @@
 }
 @keyframes supur { to { transform: translateX(480%) } }
 .p-tek { background: center / 100% 100% }
+/* Enerji sayfasında odanın rengi anlık elektrik kullanımıdır */
+.p-guc { background: linear-gradient(160deg, #ffb65c, #d9822b); mix-blend-mode: multiply; opacity: 0; transition: opacity .8s ease }
+[data-tema='gece'] .p-guc { mix-blend-mode: screen; background: linear-gradient(160deg, #c9761f, #7a3f0c) }
 .plan.yakin .plan-ic > img { filter: saturate(.5); opacity: .38 }
 .plan.yakin .p-isik:not(.on) { opacity: 0 !important }
 .p-oda {
@@ -40,7 +43,7 @@
 .p-oda:focus-visible { outline-offset: -2px }
 .plan.yakin .p-oda { opacity: 0; pointer-events: none }
 .plan.yakin { cursor: zoom-out }
-.plan-ipucu { margin-top: .2rem; text-align: center; font-size: .9rem; line-height: 1.3; color: var(--soluk); max-width: none }
+.plan-ipucu { margin-top: .2rem; text-align: center; font-size: var(--yazi-kucuk); line-height: 1.3; color: var(--soluk); max-width: none }
 
 /* Enerji akışı */
 .akis { position: relative; aspect-ratio: 360/272; max-width: 460px; margin-inline: auto; width: 100% }
@@ -54,7 +57,7 @@
 .ak-dugum.var { box-shadow: inset 0 0 0 3px var(--r) }
 .ak-dugum .ik { color: var(--vurgu) }
 .ak-dugum b { font: 400 1.08rem/1.15 var(--baslik); font-variant-numeric: tabular-nums; white-space: nowrap }
-.ak-dugum small { font-size: .8rem; color: var(--soluk) }
+.ak-dugum small { font-size: var(--yazi-etiket); color: var(--soluk) }
 .ak-ev { width: 29%; background: #0e1a2b; color: #f3ead9; box-shadow: none }
 .ak-ev .ik { color: #e2c08e }
 .ak-ev small { color: #cfd3dc }

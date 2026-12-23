@@ -69,8 +69,8 @@
 .gun-serit button[aria-current] { color: #ffe1b5 }
 @media (min-width: 760px) {
   .gun-serit button { min-height: 84px }
-  .gun-serit button span, .gun-serit button small { display: block; font-size: .98rem }
-  .gun-serit button small { font-size: .88rem; opacity: .8; font-variant-numeric: tabular-nums }
+  .gun-serit button span, .gun-serit button small { display: block; font-size: var(--yazi-kucuk) }
+  .gun-serit button small { font-size: var(--yazi-etiket); opacity: .8; font-variant-numeric: tabular-nums }
 }
 @media (min-width: 1000px) {
   .gun-metin { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; column-gap: 3vw }
@@ -96,7 +96,7 @@
 .d-oda img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 1s var(--yay) }
 .d-oda span { position: absolute; inset: auto 0 0; padding: 3rem 1.1rem .8rem; display: grid; line-height: 1.25; background: linear-gradient(#0b142200, #0b1422e0) }
 .d-oda b { font: 400 1.5rem/1.15 var(--baslik) }
-.d-oda small { font-size: 1rem; color: #dcd6c9 }
+.d-oda small { font-size: var(--yazi-govde); color: #dcd6c9 }
 /* Son kart ekranla aynı orandadır: kamera içine girince boşluksuz doldurur */
 .d-son { width: 38vw }
 .d-son img { aspect-ratio: auto; width: 38vw; height: 38svh }
@@ -114,7 +114,7 @@
 .canli dd { font: 400 clamp(1.7rem, 1.1rem + 2.1vw, 3.1rem)/1.05 var(--baslik); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap }
 .durum-dugme { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem }
 .durum .cip {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: 0 1.2rem 0 1rem; border-radius: 99px; background: var(--kart); font-weight: 560;
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: 0 1.2rem 0 1rem; border-radius: var(--r-tam); background: var(--kart); font-weight: 560;
   transition: background-color .3s, color .3s, transform .3s var(--yay);
 }
 .durum .cip:active { transform: scale(.96) }

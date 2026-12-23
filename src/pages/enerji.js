@@ -9,6 +9,7 @@ import { gun, gunOzet, yil, yilOzet, AYLAR } from '../js/core/enerji.js'
 import { KURALLAR, kuralAcik, kuralSec, calistir } from '../js/core/otomasyon.js'
 import { yigin, cubuk } from '../js/ui/grafik.js'
 import { gokyuzu } from '../js/enerji/gokyuzu.js'
+import { planHtml, planGuncelle } from '../js/uyg/plan.js'
 import { bagla } from '../js/ui/bagla.js'
 import { ikon } from '../js/ui/ikon.js'
 const $ = s => document.querySelector(s), B = import.meta.env.BASE_URL
@@ -27,6 +28,19 @@ function yilMetin() {
 }
 $('#panel').oninput = $('#kapasite').oninput = () => { yilMetin(); yilCiz() }
 const odaCiz = cubuk($('#odalar'), { birim: 'W', veri: () => Object.entries(ODALAR).map(([o, v]) => ({ ad: v.ad, v: odaGucu(o), yol: `./index.html#oda=${o}` })) })
+// Oda planı: çubuğun üstüne gelince oda, odanın üstüne gelince çubuk işaretlenir
+const odaPlan = $('#oda-plan')
+const odaSirasi = Object.keys(ODALAR)
+function odaSec(o) {
+  odaPlan.querySelectorAll('.p-oda').forEach(b => b.classList.toggle('sec', b.dataset.oda === o))
+  $('#odalar').querySelectorAll('a').forEach(a => a.classList.toggle('sec', !!o && a.hash === '#oda=' + o))
+}
+for (const [kap, bul] of [[odaPlan, e => e.target.closest('[data-oda]')?.dataset.oda], [$('#odalar'), e => odaSirasi.find(o => e.target.closest('a')?.hash === '#oda=' + o)]]) {
+  for (const t of ['pointerover', 'focusin']) kap.addEventListener(t, e => odaSec(bul(e)))
+  for (const t of ['pointerleave', 'focusout']) kap.addEventListener(t, () => odaSec(null))
+}
+odaPlan.addEventListener('click', e => { const o = e.target.closest('[data-oda]')?.dataset.oda; if (o) $(`#odalar a[href$="oda=${o}"]`)?.click() })
+const odaYaz = () => { odaCiz(); planGuncelle(odaPlan) }
 const HAVA = [['gunesli', ['Güneşli', 'Sunny'], 'gunes'], ['bulutlu', ['Bulutlu', 'Cloudy'], 'bulut'], ['yagmurlu', ['Yağmurlu', 'Rainy'], 'yagmur']]
 const dl = l => l.map(([d, v]) => `<div><dt>${T(d)}</dt><dd>${v}</dd></div>`).join(''), yuzde = n => T([`%${sayi(n)}`, `${sayi(n)}%`])
 function metin() {
@@ -38,8 +52,8 @@ const modYaz = () => { $('#modlar').innerHTML = Object.entries(MODLAR).map(([k, 
 const kuralYaz = () => { $('#kurallar').innerHTML = KURALLAR.map(k => `<li class="kural">${ikon(k.ikon, 32)}<div><h3>${T(k.eger)}</h3><p>${T(k.yap)}</p></div><button type="button" class="kural-dene" data-dene="${k.id}">${T(['Şimdi dene', 'Try it now'])}</button><button type="button" class="anahtar" role="switch" aria-checked="${kuralAcik(k.id)}" data-kural="${k.id}" aria-label="${T(k.eger)}"><i></i></button></li>`).join('') }
 $('#hava').onclick = e => { const h = e.target.closest('[data-h]')?.dataset.h; h && genelAyarla({ hava: h }) }
 $('#kurallar').onclick = e => { const k = e.target.closest('[data-kural]'), d = e.target.closest('[data-dene]'); if (k) { const v = !kuralAcik(k.dataset.kural); kuralSec(k.dataset.kural, v); k.setAttribute('aria-checked', v) } if (d) calistir(KURALLAR.find(x => x.id === d.dataset.dene)) }
-let sonHava = genel.hava; const hepsi = () => { metin(); modYaz(); kuralYaz(); odaCiz() }; hepsi(); dilDegisince(hepsi)
-dinle(() => { odaCiz(); if (sonHava !== genel.hava) { sonHava = genel.hava; metin(); gunCiz() } })
+let sonHava = genel.hava; const hepsi = () => { metin(); modYaz(); kuralYaz(); odaPlan.innerHTML = planHtml({ guc: true }); odaYaz() }; hepsi(); dilDegisince(hepsi)
+dinle(() => { odaYaz(); if (sonHava !== genel.hava) { sonHava = genel.hava; metin(); gunCiz() } })
 // 3D ev: yalnızca ekrana girince yüklenir, o ana kadar aynı görünümün resmi durur
 const kap = $('#ev-kap'); kap.style.backgroundImage = `url(${B}img/mod-${genel.mod || 'sabah'}.webp)`
 new IntersectionObserver((l, g) => { if (!l.some(x => x.isIntersecting)) return; g.disconnect(); evKur() }, { threshold: .2 }).observe(kap)

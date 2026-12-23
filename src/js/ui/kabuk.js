@@ -68,6 +68,7 @@ function asistanKur() {
   p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); ac(false) } })
 }
 export function kabuk({ yukle } = {}) {
+  try { if (sessionStorage.getItem('ozd-izgara')) import('./izgara.js').then(m => m.izgaraGoster(true)) } catch { /* gizli pencere */ }
   dilUygula(); ikonlariKoy(); temaUygula(); gecisler(); imlecKur(); asistanKur()
   const ust = $('#ust'), m = $('#btn-menu'), s = $('#btn-ses'); $('#menu').querySelectorAll('a').forEach((a, i) => a.style.setProperty('--i', i))
   const menu = v => { ust.classList.toggle('menu-acik', v); m.setAttribute('aria-expanded', v); v ? lenis?.stop() : lenis?.start() }; m.onclick = () => menu(!ust.classList.contains('menu-acik')); addEventListener('keydown', e => e.key === 'Escape' && ust.classList.contains('menu-acik') && menu(false)); matchMedia('(min-width:1100px)').addEventListener('change', () => menu(false))

@@ -40,23 +40,24 @@
       <div class="e-ev" id="ev-kap" style="background-image:url(/img/mod-sabah.webp)"><canvas id="ev" role="img" aria-label="Evin kuş bakışı 3D görünümü, seçilen sahneye göre değişir" data-en-aria-label="Bird's-eye 3D view of the house, changes with the selected scene"></canvas><p id="ev-not"></p></div>
     </div>
   </div></section>
-  <section class="bolum"><div class="sar e-grafik">
+  <section class="bolum"><div class="sar e-grafik izgara">
     <header><h2 data-b><span data-en="Daily">Günlük</span> <em data-en="usage">tüketim</em></h2>
       <p data-en="Solar power feeds the house first and the surplus charges the battery. Production changes with the weather.">Güneş enerjisi önce evi besler, fazlası pili doldurur. Üretim havaya göre değişir.</p>
       <div class="hava-sec" id="hava" role="group" aria-label="Hava" data-en-aria-label="Weather"></div>
       <dl class="e-sayilar" id="gun-sayi"></dl></header>
     <div class="e-kart" id="gun"></div>
   </div></section>
-  <section class="bolum" style="background:var(--zemin2)"><div class="sar e-grafik">
-    <header><h2 data-b><span data-en="Usage">Odalara göre</span> <em data-en="by room">tüketim</em></h2><p data-en="Live power use of each room.">Her odanın anlık güç kullanımı.</p></header>
-    <div class="e-kart"><ul class="cubuklar" id="odalar"></ul></div>
+  <section class="bolum e-oda"><div class="sar izgara">
+    <header style="--b:1;--u:12"><h2 data-b><span data-en="Usage">Odalara göre</span> <em data-en="by room">tüketim</em></h2></header>
+    <div class="e-oda-plan" id="oda-plan" style="--b:1;--u:7"></div>
+    <div style="--b:8;--u:5"><ul class="cubuklar" id="odalar"></ul></div>
   </div></section>
-  <section class="bolum"><div class="sar e-grafik">
+  <section class="bolum"><div class="sar e-grafik izgara">
     <header><h2 data-b><span data-en="Yearly">Yıllık</span> <em data-en="savings">tasarruf</em></h2>
       <p data-en="Change the panels and the battery, the year is calculated again.">Paneli ve pili değiştir, yıl yeniden hesaplanır.</p>
       <div class="e-ayar">
-        <label><span data-en="Solar panels">Güneş paneli</span><output id="panel-y"></output><input type="range" id="panel" min="0" max="12" step=".4" value="5.2"></label>
-        <label><span data-en="Battery">Pil</span><output id="kapasite-y"></output><input type="range" id="kapasite" min="0" max="20" step="1" value="10"></label>
+        <label><span data-en="Solar panels">Güneş paneli</span><output id="panel-y"></output><input class="surgu-cizgi" type="range" id="panel" min="0" max="12" step=".4" value="5.2"></label>
+        <label><span data-en="Battery">Pil</span><output id="kapasite-y"></output><input class="surgu-cizgi" type="range" id="kapasite" min="0" max="20" step="1" value="10"></label>
       </div>
       <dl class="e-sayilar" id="yil-sayi"></dl>
       <p class="e-not" data-en="Sample data for Antalya, 3.10 ₺ per kWh.">Antalya için örnek veri, kilovatsaati 3,10 ₺.</p></header>
