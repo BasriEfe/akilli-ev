@@ -28,7 +28,7 @@ async function zemin(ad) {
   await sharp(`${K}/${ad}-zemin.png`)
     .jpeg({ quality: 94, chromaSubsampling: '4:4:4' })
     .toFile(`${C}/kaynak/${ad}-zemin.jpg`)
-  return { t: 'i', ad: 'Zemin', dosya: `${ad}-zemin.jpg`, x: 0, y: 0, w: W, h: H }
+  return { t: 'i', ad: 'zemin', dosya: `${ad}-zemin.jpg`, x: 0, y: 0, w: W, h: H }
 }
 const ekran = async (dosya, cikti) => {
     await sharp(`${E}/${dosya}`).toFile(`${C}/kaynak/${cikti}`)
@@ -40,7 +40,7 @@ const ekran = async (dosya, cikti) => {
 const L = olcu.laptop.ekran,
   [lx, ly] = [Math.round(L.x), Math.round(L.y)]
 const laptop = {
-  ad: 'Laptop',
+  ad: 'laptop',
   dosya: 'mockup-web',
   w: W,
   h: H,
@@ -48,11 +48,11 @@ const laptop = {
   c: [
     {
       t: 'g',
-      ad: 'Laptop',
+      ad: 'laptop',
       c: [
         {
           t: 'p',
-          ad: 'Yansima',
+          ad: 'yansima',
           op: 5,
           dolgu: 'FFFFFF',
           yol: cokgen([
@@ -63,9 +63,9 @@ const laptop = {
             [lx + 420, ly + L.h]
           ])
         },
-        { t: 'i', ad: 'Ekran', dosya: await ekran('normal.jpg', 'ekran-web.jpg'), x: lx, y: ly, w: 1440, h: 900 },
-        await gorsel('Govde', 'laptop.png', `${K}/laptop.png`),
-        await gorsel('Golge', 'laptop-golge.png', `${K}/laptop-golge.png`)
+        { t: 'i', ad: 'ekran', dosya: await ekran('normal.jpg', 'ekran-web.jpg'), x: lx, y: ly, w: 1440, h: 900 },
+        await gorsel('govde', 'laptop.png', `${K}/laptop.png`),
+        await gorsel('golge', 'laptop-golge.png', `${K}/laptop-golge.png`)
       ]
     },
     await zemin('laptop')
@@ -81,15 +81,15 @@ for (const [i, no] of [1, 8, 5].entries()) {
       .extract({ left: i * 800, top: 0, width: 800, height: H })
       .png()
       .toBuffer(),
-    govde = await gorsel('Cerceve', `telefon-${i + 1}.png`, parca)
+    govde = await gorsel('cerceve', `telefon-${i + 1}.png`, parca)
   govde.x += i * 800
   telefonlar.push({
     t: 'g',
-    ad: `Telefon ${i + 1}`,
+    ad: 'telefon ' + ['anasayfa', 'uygulama', 'oda'][i],
     c: [
       {
         t: 'i',
-        ad: 'Ekran',
+        ad: 'ekran',
         dosya: await ekran(`mobil-ekran${no}.jpg`, `ekran-mobil${i + 1}.jpg`),
         x,
         y,
@@ -97,21 +97,22 @@ for (const [i, no] of [1, 8, 5].entries()) {
         h: 844,
         maske: { x, y, w: 390, h: 844, q: Array(4).fill([q.R, q.R]) }
       },
-      govde
+      govde,
+      await gorsel('golge', `telefon-golge-${i}.png`, `${K}/telefon-golge-${i}.png`)
     ]
   })
 }
 const telefon = {
-  ad: 'Telefon',
+  ad: 'telefon',
   dosya: 'mockup-mobil',
   w: W,
   h: H,
   zemin: 'FFFFFF',
-  c: [...telefonlar, await gorsel('Golge', 'telefon-golge.png', `${K}/telefon-golge.png`), await zemin('telefon')]
+  c: [...telefonlar, await zemin('telefon')]
 }
 // Listeler yukarıdan aşağıya yazıldı, Photoshop alttan üste kurar
 const cevir = n => {
   if (n.c) n.c.reverse().forEach(cevir)
   return n
 }
-for (const p of [laptop, telefon]) writeFileSync(`${C}/maket-${p.ad.toLowerCase()}.json`, JSON.stringify(cevir(p)))
+for (const p of [laptop, telefon]) writeFileSync(`${C}/maket-${p.ad}.json`, JSON.stringify(cevir(p)))

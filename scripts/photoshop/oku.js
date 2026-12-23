@@ -363,14 +363,6 @@ window.__oku = (kok, liste, ayar = {}) => {
 
   // --- Yardımcılar ---
   let DOLU = false
-  const baslikla = s =>
-    String(s)
-      .replace(/[,.;]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .split(' ')
-      .map(k => (k === 've' ? k : k[0].toLocaleUpperCase('tr') + k.slice(1)))
-      .join(' ')
   const bul = (e, q) =>
     (q === '.' ? [e] : q[0] === '^' ? [...document.querySelectorAll(q.slice(1))] : [...e.querySelectorAll(q)]).filter(
       gorunur
@@ -806,9 +798,47 @@ window.__oku = (kok, liste, ayar = {}) => {
       ? { t: 'r', ad, ...T[0], q: HEPSI0, renk: r.hex, op: r.op }
       : { t: 'p', ad, yol: T.flatMap(k => dikYol(k, HEPSI0)), dolgu: r.hex, op: r.op }
   }
-  // İkonlar: aynı kalınlık ve renktekiler tek vektör katmanı
-  function ikonlar(els, ad, ek) {
-    const L = []
+  // CSS ile çizilen iki küçük işaret de ikon olarak alınır: açılır kutunun oku ve doğru alanın tiki
+  function cssIkon(e) {
+    const o = [],
+      b = e.getBoundingClientRect(),
+      ekle = (r, N) =>
+        o.push({
+          dolgu: renk(r).hex,
+          op: 100,
+          yol: [{ k: true, o: 0, n: N.map(([x, y]) => [yuv(x - OX), yuv(y - OY), null, null, null, null]) }]
+        })
+    if (e.matches('select')) {
+      const c = getComputedStyle(e),
+        r = parseFloat(getComputedStyle(document.documentElement).fontSize),
+        k = parseFloat(c.borderLeftWidth),
+        s = 0.36 * r,
+        x = b.right - k - s,
+        y = b.top + k + (b.height - 2 * k - s) * 0.55
+      ekle(c.color, [
+        [x - 1.55 * r, y],
+        [x - 1.2 * r + s, y],
+        [x - 1.375 * r + s / 2, y + s]
+      ])
+    }
+    const c = getComputedStyle(e, '::after'),
+      p = c.content !== 'none' && c.clipPath.match(/^polygon\((.+)\)$/)
+    if (p)
+      ekle(
+        c.backgroundColor,
+        p[1].split(',').map(q => {
+          const [x, y] = q.trim().split(' ').map(parseFloat)
+          return [
+            b.left + parseFloat(c.left) + (parseFloat(c.width) * x) / 100,
+            b.top + parseFloat(c.top) + (parseFloat(c.height) * y) / 100
+          ]
+        })
+      )
+    return o
+  }
+  // İkonlar: bir satırdaki bütün çizimler tek SVG dosyasında durur; renk ve kalınlık değiştikçe yeni stil açılır
+  function ikonlar(els, ad) {
+    const L = els.flatMap(cssIkon)
     const SEKIL = 'path,circle,ellipse,line,rect,polyline,polygon'
     for (const e of els)
       for (const q of e.matches(SEKIL)
@@ -842,15 +872,22 @@ window.__oku = (kok, liste, ayar = {}) => {
             dolgu: d?.hex,
             op: Math.round(saydam(q) * (ci || d).op)
           },
-          v = L.find(
-            x =>
-              (ek.tekrenk ? !!x.cizgi === !!n.cizgi : ['cizgi', 'dolgu', 'op'].every(k => x[k] === n[k])) &&
-              Math.abs((x.kal || 0) - (n.kal || 0)) < 0.6
-          )
-        if (v) v.yol.push(...yol)
+          v = L[L.length - 1]
+        if (v && ['cizgi', 'dolgu', 'op'].every(k => v[k] === n[k]) && Math.abs((v.kal || 0) - (n.kal || 0)) < 0.05)
+          v.yol.push(...yol)
         else L.push({ ...n, yol })
       }
-    return L.map((n, i) => ({ t: 'p', ad: i ? `${ad} ${i + 1}` : ad, ikon: true, ...n }))
+    if (L.length < 2) return L.map(n => ({ t: 'p', ad, ikon: true, ...n }))
+    return [
+      {
+        t: 'p',
+        ad,
+        ikon: true,
+        op: 100,
+        stil: L.map(({ cizgi, kal, dolgu, op }) => ({ cizgi, kal, dolgu, op })),
+        yol: L.flatMap((n, s) => n.yol.map(a => ({ ...a, s })))
+      }
+    ]
   }
   // Görüntü olarak alınacak öğe: köşesi yuvarlaksa katmana vektör maske konur
   function resim(e, ad, ek, cam) {
@@ -907,7 +944,7 @@ window.__oku = (kok, liste, ayar = {}) => {
       const { her, ...kalan } = ek,
         L = bul(e, yer).filter(x => saydam(x) > 0.15 || ek.dolu)
       if (!L.length && !ek.istege) uyar(`${ad}: yok (${yer})`)
-      return L.flatMap((x, i) => katman([baslikla(adYap(her, x, i)), tur, '.', kalan], x) || [])
+      return L.flatMap((x, i) => katman([adYap(her, x, i), tur, '.', kalan], x) || [])
     }
     if (tur === 'grup') {
       const k = bul(e, yer)[0] || e
@@ -931,7 +968,7 @@ window.__oku = (kok, liste, ayar = {}) => {
     if (tur === 'yazi') n = yazi(els, ad, ek)
     else if (tur === 'kutu') n = kutular(els, ad, ek)
     else if (tur === 'cizgi') n = cizgiler(els, ad)
-    else if (tur === 'ikon') n = ikonlar(els, ad, ek)
+    else if (tur === 'ikon') n = ikonlar(els, ad)
     else if (tur === 'resim' || tur === 'cam') n = resim(els[0], ad, ek, tur === 'cam')
     else if (tur === 'gecis') {
       const { cs, k: k0, op } = yuz(els[0], ek.sahte),
@@ -942,7 +979,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         .reverse()
         .map((g, i) => ({
           t: 'd',
-          ad: i ? `${ad} ${i + 1}` : ad,
+          ad: ek.adlar?.[i] ?? ad,
           ...k,
           q: ek.ekran ? HEPSI0 : kose(cs, k),
           op: op * 100,
@@ -951,7 +988,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         }))
       if (!n.length) n = null
       else if (!ek.sahte && renk(cs.backgroundColor))
-        n.unshift({ t: 'r', ad: 'Renk', ...k, q: HEPSI0, renk: renk(cs.backgroundColor).hex, op: 100 })
+        n.unshift({ t: 'r', ad: 'renk', ...k, q: HEPSI0, renk: renk(cs.backgroundColor).hex, op: 100 })
     } else if (tur === 'zemin') {
       const k = tam(kutu(els[0]))
       n = {

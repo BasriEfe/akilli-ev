@@ -210,7 +210,8 @@ function cek(sahne, kamera, isik, { n = 160, poz = 1 } = {}) {
   r.setRenderTarget(birik)
   r.setClearColor(0, 0)
   r.clear()
-  const jx = kamera.view
+  // Kaydırma her çekimde aynı noktadan başlar; yoksa gölgeli ve gölgesiz resim birbirini tam tutmaz
+  const jx = kamera.view?.enabled ? { ...kamera.view } : null
   for (let i = 1; i <= n; i++) {
     isik.kur(top(i, 2), top(i, 3), top(i, 5))
     kamera.setViewOffset(W, H, (jx?.offsetX || 0) + top(i, 7) - 0.5, (jx?.offsetY || 0) + top(i, 11) - 0.5, W, H)
@@ -226,6 +227,8 @@ function cek(sahne, kamera, isik, { n = 160, poz = 1 } = {}) {
     r.render(kareS, kareK)
     r.autoClear = true
   }
+  if (jx) kamera.setViewOffset(W, H, jx.offsetX, jx.offsetY, W, H)
+  else kamera.clearViewOffset()
   r.setRenderTarget(null)
   r.setClearColor(0, 0)
   r.clear()
@@ -504,10 +507,13 @@ async function telefonSahne(n) {
       }
     })
   )
-  o.golgeli = cek(S, k, I, { n, poz: 1.12 })
-  T.forEach(t => {
-    t.visible = false
+  // Her telefonun gölgesi ayrı çekilir: Photoshop'ta telefon grubu kapanınca gölgesi de gider
+  const goster = i => T.forEach((t, j) => (t.visible = i === j))
+  o.golgeli = T.map((t, i) => {
+    goster(i)
+    return cek(S, k, I, { n, poz: 1.12 })
   })
+  goster(-1)
   o.bos = cek(S, k, I, { n, poz: 1.12 })
   return o
 }

@@ -174,5 +174,5 @@ function yuzey(p, idler) {
 function izgara(b, p, iz) {
   var yol = [], i, x; for (i = 0; i < iz.kolon; i++) { x = iz.kenar + i * (iz.gen + iz.oluk); yol.push({ k: true, o: 0, n: [[x, 0, null, null, null, null], [x + iz.gen, 0, null, null, null, null], [x + iz.gen, p.h, null, null, null, null], [x, p.h, null, null, null, null]] }); b.guides.add(Direction.VERTICAL, UnitValue(p.x + x, 'px')); b.guides.add(Direction.VERTICAL, UnitValue(p.x + x + iz.gen, 'px')); }
   // Açık duran grubun içine düşmesin: ızgara her zaman en üstte, grupların dışında durur
-  var k = kur({ t: 'p', ad: 'Izgara', yol: yol, dolgu: 'D4572A', op: 14, durum: 'izgara', gizli: true }, b, p.x, p.y); k.move(b.layers[0], ElementPlacement.PLACEBEFORE); return k;
+  var k = kur({ t: 'p', ad: 'izgara', yol: yol, dolgu: 'D4572A', op: 14, durum: 'izgara', gizli: true }, b, p.x, p.y); k.move(b.layers[0], ElementPlacement.PLACEBEFORE); return k;
 }

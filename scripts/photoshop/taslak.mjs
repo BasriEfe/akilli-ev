@@ -114,19 +114,22 @@ function cubuk(n) {
     ...(n.gizli ? { gizli: true } : {})
   }
 }
-const UZUN = /^(Aciklama|Liste|Bilgi|Bilgiler|Not|Sema Yazisi|Plan Yazisi|Kod Yazisi)$/
+const UZUN = /^(aciklama|liste|bilgi|bilgiler|not|ders|sema yazi|plan yazi|kod yazi)$/
 function cevir(n, koyu, ic) {
   const o = { ...n }
   delete o.golge
-  if (n.durum === 'hover' || (n.gizli && n.ad.startsWith('Slayt')) || n.ad === 'Oklar') return null
+  if (n.durum === 'hover' || (n.gizli && n.t === 'g') || n.ad === 'oklar') return null
   if (n.t === 'g') {
-    o.c = n.c.map(q => cevir(q, false, false)).filter(Boolean)
-    if (n.gizli) return null
+    // Taslakta slider'ın tek hâli vardır; onun grubu açılır, katmanları bölümün içine düz girer
+    o.c = n.c
+      .flatMap(q => (q.t === 'g' && q.durum ? q.c : [q]))
+      .map(q => cevir(q, false, false))
+      .filter(Boolean)
     delete o.durum
     return o.c.length ? o : null
   }
   if (n.t === 's') {
-    const z = n.c.find(q => /^Zemin/.test(q.ad)),
+    const z = n.c.find(q => q.ad === 'zemin'),
       k = z && z.t === 'r' && z.renk && z.op > 60 && parlak(z.renk) < 0.5
     o.anahtar = 'taslak-' + n.anahtar
     o.c = n.c.map(q => cevir(q, k, true)).filter(Boolean)
@@ -134,7 +137,7 @@ function cevir(n, koyu, ic) {
     return o
   }
   if (n.t === 'i') {
-    if (/^Zemin/.test(n.ad)) {
+    if (n.ad === 'zemin') {
       const m = n.maske || { ...n, q: Array(4).fill(n.h < 100 ? [n.h / 2, n.h / 2] : [0, 0]) }
       return {
         t: 'r',
@@ -152,7 +155,7 @@ function cevir(n, koyu, ic) {
     return { ...gorsel(n), ...(n.durum ? {} : {}) }
   }
   if (n.t === 'd')
-    return /^Zemin|^Renk/.test(n.ad)
+    return n.ad === 'zemin' || n.ad === 'renk'
       ? { t: 'r', ad: n.ad, x: n.x, y: n.y, w: n.w, h: n.h, q: n.q || KOSESIZ, renk: GRI.bant, op: 100 }
       : null
   if (n.t === 'y') {
@@ -162,8 +165,13 @@ function cevir(n, koyu, ic) {
     return o
   }
   if (n.t === 'p') {
-    if (n.cizgi) o.cizgi = koyu ? 'FFFFFF' : GRI.soluk
-    if (n.dolgu) o.dolgu = koyu ? 'FFFFFF' : GRI.cizgi
+    const boya = q => {
+      if (q.cizgi) q.cizgi = koyu ? 'FFFFFF' : GRI.soluk
+      if (q.dolgu) q.dolgu = koyu ? 'FFFFFF' : GRI.cizgi
+      return q
+    }
+    if (n.stil) o.stil = n.stil.map(q => boya({ ...q, op: 100 }))
+    else boya(o)
     o.op = 100
     return o
   }
@@ -173,7 +181,7 @@ function cevir(n, koyu, ic) {
       ? parlak(n.renk) < 0.5
         ? GRI.koyu
         : GRI.zemin
-      : /^Zemin/.test(n.ad)
+      : n.ad === 'zemin'
         ? parlak(n.renk) < 0.5
           ? GRI.bant
           : GRI.zemin
@@ -182,7 +190,7 @@ function cevir(n, koyu, ic) {
           : GRI.bant
   o.op = n.renk ? 100 : n.op
   if (n.kenar) o.kenar = { ...n.kenar, renk: GRI.cizgi, op: 100 }
-  else if (ic && o.renk === GRI.zemin && /^Zemin/.test(n.ad)) o.kenar = { w: 1.5, renk: GRI.cizgi, op: 100 }
+  else if (ic && o.renk === GRI.zemin && n.ad === 'zemin') o.kenar = { w: 1.5, renk: GRI.cizgi, op: 100 }
   return o
 }
 const kaydir = (n, dy) => {
@@ -218,11 +226,11 @@ const alan = g => {
 }
 // İç sayfada aynı düzen tekrar eden odalardan ikisi yeterli
 const SAYFA = [
-  ['web-ana-sayfa', 'Web Ana Sayfa'],
-  ['web-odalar', 'Web Odalar', ['Menu', 'Giris', 'Oda Menusu', 'Salon', 'Mutfak', 'Alt Bilgi']],
-  ['mobil-ana-sayfa', 'Mobil Ana Sayfa'],
-  ['mobil-menu', 'Mobil Menu'],
-  ['mobil-oda-detay', 'Mobil Oda Detay']
+  ['web-anasayfa', 'web anasayfa'],
+  ['web-odalar', 'web odalar', ['menu', 'header', 'oda menu', 'salon', 'mutfak', 'footer']],
+  ['mobil-anasayfa', 'mobil anasayfa'],
+  ['mobil-menu', 'mobil menu'],
+  ['mobil-oda', 'mobil oda']
 ]
 const ARA = 200
 let sol = 0,
@@ -237,7 +245,7 @@ for (const [dosya, ad, kalan] of SAYFA) {
     const L = [...d.c].reverse()
     let y = 0
     for (const g of L) {
-      if (g.ad === 'Menu') continue
+      if (g.ad === 'menu') continue
       const [a, b] = alan(g)
       if (!kalan.includes(g.ad)) continue
       kaydir(g, y - a)

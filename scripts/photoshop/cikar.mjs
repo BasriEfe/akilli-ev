@@ -16,25 +16,19 @@ const HARF = {
   â: 'a',
   î: 'i',
   û: 'u',
-  Ç: 'C',
-  Ğ: 'G',
-  İ: 'I',
-  Ö: 'O',
-  Ş: 'S',
-  Ü: 'U',
   '²': '2',
-  '₺': 'TL'
+  '₺': 'tl'
 }
-// Katman ve dosya adlarında Türkçe karakter kullanılmaz
+// Katman ve dosya adları küçük harfle ve Türkçe karakter olmadan yazılır
 export const ascii = s =>
   String(s)
+    .toLocaleLowerCase('tr')
     .replace(/[^\x20-\x7e]/g, c => HARF[c] ?? ' ')
     .replace(/[:\\/|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 export const dosyaAdi = s =>
   ascii(s)
-    .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 const ozet = v => createHash('md5').update(v).digest('hex').slice(0, 10)
@@ -215,34 +209,38 @@ function icerik(n, X, Y) {
   if (n.t === 's') o.dosya = n.anahtar
   return o
 }
-function parca(n) {
-  const o = icerik({ t: 's', x: n.x, y: n.y, w: n.w, h: n.h, c: n.c }, n.x, n.y),
+// Aynı adda ama farklı içerikte ikinci bir parça çıkarsa adına geçtiği yer eklenir: asistan, asistan-mobil
+function parca(n, yer) {
+  // Kayıttan okunan nesnede boş alanlar durmaz; karşılaştırma için bu da aynı hâle getirilir
+  const o = JSON.parse(JSON.stringify(icerik({ t: 's', x: n.x, y: n.y, w: n.w, h: n.h, c: n.c }, n.x, n.y))),
     ad = dosyaAdi(n.anahtar.replace(/-\d+x\d+$/, ''))
   for (const k in KAYIT) if (yakin(KAYIT[k], o)) return k
-  let i = 1
-  while (KAYIT[i > 1 ? `${ad}-${i}` : ad]) i++
-  const k = i > 1 ? `${ad}-${i}` : ad
+  const aday = [ad, ...yer.map(y => `${ad}-${y}`)]
+  let k = aday.find(a => !KAYIT[a])
+  for (let i = 2; !k; i++) if (!KAYIT[`${aday[aday.length - 1]}-${i}`]) k = `${aday[aday.length - 1]}-${i}`
   KAYIT[k] = o
   return k
 }
+// Sayfadaki akıllı nesnelere içten dışa dosya adı verir
+export const parcala = (n, yer) => {
+  n.c?.forEach(q => parcala(q, n.w && q.t === 'g' ? [...yer, `${yer[yer.length - 1]}-${dosyaAdi(q.ad)}`] : yer))
+  if (n.t === 's') n.anahtar = parca(n, yer)
+  return n
+}
 async function isle(s, L, K, sabit) {
-  const o = [],
-    say = {}
+  const o = []
   for (const n of L) {
     if (n.t === 'i' && !(await yakala(s, n, K, sabit))) continue
     if (n.c) {
       n.c = await isle(s, n.c, K, sabit)
       if (!n.c.length) continue
     }
-    if (n.t === 's') n.anahtar = parca(n)
     n.ad = ascii(n.ad)
     o.push(n)
   }
-  for (const n of [...o].reverse()) {
-    const a = n.ad
-    say[a] = (say[a] || 0) + 1
-    if (say[a] > 1) n.ad = `${a} ${say[a]}`
-  }
+  // Aynı grupta iki katman aynı adı taşımaz; numara eklenmez, listede içeriğine göre adlandırılır
+  const ayni = o.map(n => n.ad).filter((a, i, T) => T.indexOf(a) !== i)
+  if (ayni.length) console.log('  AYNI AD:', [...new Set(ayni)].join(', '))
   return o
 }
 
@@ -323,7 +321,8 @@ export function svgYap(d, K) {
     n.c?.forEach(f)
     if (n.t !== 'p' || !n.ikon) return
     const N = n.yol.flatMap(a => a.n),
-      p = (n.cizgi ? n.kal / 2 : 0) + 0.5,
+      T = n.stil || [{ cizgi: n.cizgi, kal: n.kal, dolgu: n.dolgu, op: 100 }],
+      p = Math.max(...T.map(q => (q.cizgi ? q.kal / 2 : 0))) + 0.5,
       sinir = i => {
         const v = N.flatMap(q => [q[i], q[i + 2], q[i + 4]]).filter(v => v !== null)
         return [Math.floor(Math.min(...v) - p), Math.ceil(Math.max(...v) + p)]
@@ -336,18 +335,22 @@ export function svgYap(d, K) {
         a[4] === null && b[2] === null
           ? `L${P(b, 0)}`
           : `C${P(a, a[4] === null ? 0 : 4)} ${P(b, b[2] === null ? 0 : 2)} ${P(b, 0)}`,
-      oge = []
+      oge = T.map(() => [])
     for (const a of n.yol) {
       const L = a.n,
         d = `M${P(L[0], 0)}${L.slice(1)
           .map((q, i) => parca(L[i], q))
           .join('')}${a.k ? parca(L[L.length - 1], L[0]) + 'Z' : ''}`
-      if (a.o && oge.length) oge[oge.length - 1] += d
-      else oge.push(d)
+      const o = oge[a.s || 0]
+      if (a.o && o.length) o[o.length - 1] += d
+      else o.push(d)
     }
-    const g = `<svg xmlns="http://www.w3.org/2000/svg" width="${x1 - x0}" height="${y1 - y0}" viewBox="0 0 ${x1 - x0} ${y1 - y0}" fill="${n.dolgu ? '#' + n.dolgu : 'none'}" fill-rule="evenodd"${
-      n.cizgi ? ` stroke="#${n.cizgi}" stroke-width="${n.kal}" stroke-linecap="round" stroke-linejoin="round"` : ''
-    }>${oge.map(d => `<path d="${d}"/>`).join('')}</svg>`
+    const g = `<svg xmlns="http://www.w3.org/2000/svg" width="${x1 - x0}" height="${y1 - y0}" viewBox="0 0 ${x1 - x0} ${y1 - y0}">${T.map(
+      (q, i) =>
+        `<g fill="${q.dolgu ? '#' + q.dolgu : 'none'}" fill-rule="evenodd"${
+          q.cizgi ? ` stroke="#${q.cizgi}" stroke-width="${q.kal}" stroke-linecap="round" stroke-linejoin="round"` : ''
+        }${q.op < 99.5 ? ` opacity="${q.op / 100}"` : ''}>${oge[i].map(d => `<path d="${d}"/>`).join('')}</g>`
+    ).join('')}</svg>`
     n.svg = `ikon-${ozet(g)}.svg`
     if (!existsSync(K + n.svg)) writeFileSync(K + n.svg, g)
     Object.assign(n, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
@@ -361,14 +364,16 @@ export const klasor = k => {
   return k
 }
 
-// Telefon ekranı: bütün gruplar aynı 390×844 ekranın içindedir
+// Telefon ekranı: bütün gruplar aynı 390×844 ekranın içindedir.
+// ustte: açılınca her şeyin üstüne gelen grup. tek: grupsuz duran tek katman (ekranın zemini)
 export async function ekran(s, K, p, W, H) {
   const c = []
   for (const b of p.gruplar) {
     const g = await bolum(s, K, { ...b, ekran: true, boy: H, parcalar: undefined })
     if (g) {
       for (const k of ['ust', 'kapUst', 'kapAlt', 'sabit', 'h']) delete g[k]
-      c.push(g)
+      if (b.ustte) c.unshift(g)
+      else c.push(...(b.tek ? g.c : [g]))
     }
   }
   return { ad: ascii(p.ad), dosya: p.dosya, w: W, h: H, zemin: 'F3EAD9', c: c.reverse() }
@@ -387,7 +392,7 @@ export async function sayfa(s, K, p, menu, W) {
   for (const g of L) {
     // Bölümler arasındaki boşluk, ait olduğu bölümün zeminiyle dolar
     const bos = once && !once.sabit && !g.sabit ? Math.max(0, Math.round(g.ust - once.ust - once.h)) : 0,
-      zemin = q => q.c.find(n => n.ad === 'Zemin' && n.t === 'r'),
+      zemin = q => q.c.find(n => n.ad === 'zemin' && n.t === 'r'),
       sinir = !bos ? 0 : once.kapAlt <= g.kapUst + 1 ? Math.round(once.kapAlt - once.ust - once.h) : Math.round(bos / 2)
     if (bos) {
       const a = zemin(once),

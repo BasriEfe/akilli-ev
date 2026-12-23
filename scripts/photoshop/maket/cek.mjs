@@ -22,7 +22,8 @@ async function golge(a, b, yol) {
     o[i] = 8
     o[i + 1] = 12
     o[i + 2] = 22
-    o[i + 3] = Math.max(0, Math.min(255, Math.round(g * 255)))
+    const v = Math.min(255, Math.round(g * 255))
+    o[i + 3] = v < 2 ? 0 : v
   }
   await sharp(o, { raw: { width: info.width, height: info.height, channels: 4 } })
     .blur(0.8)
@@ -57,7 +58,8 @@ async function arkaPlan(masa, ufuk) {
 for (const ad of ['laptop', 'telefon']) {
   const o = await s.evaluate(([ad, n]) => window.maket[ad](n), [ad, +n])
   await coz(o[ad]).png().toFile(`${K}/${ad}.png`)
-  await golge(o.golgeli, o.bos, `${K}/${ad}-golge.png`)
+  for (const [i, g] of [o.golgeli].flat().entries())
+    await golge(g, o.bos, `${K}/${ad}-golge${ad === 'telefon' ? '-' + i : ''}.png`)
   await (ad === 'laptop' ? sharp(await arkaPlan(o.bos, o.ufuk)) : coz(o.bos)).png().toFile(`${K}/${ad}-zemin.png`)
   bilgi[ad] = { ekran: o.ekran, ufuk: o.ufuk }
 }
