@@ -285,7 +285,6 @@
 .t-durum small {
   color: var(--soluk);
   font-size: var(--yazi-kucuk);
-  padding-left: 0.3rem;
 }
 @media (min-width: 1000px) {
   .t-durum {
