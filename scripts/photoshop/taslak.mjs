@@ -116,7 +116,7 @@ const UZUN = /^(Aciklama|Liste|Bilgi|Bilgiler|Not|Sema Yazisi|Plan Yazisi|Kod Ya
 function cevir(n, koyu, ic) {
   const o = { ...n }
   delete o.golge
-  if (n.durum === 'hover' || (n.gizli && n.ad.startsWith('Slayt'))) return null
+  if (n.durum === 'hover' || (n.gizli && n.ad.startsWith('Slayt')) || n.ad === 'Oklar') return null
   if (n.t === 'g') {
     o.c = n.c.map(q => cevir(q, false, false)).filter(Boolean)
     if (n.gizli) return null
@@ -133,7 +133,7 @@ function cevir(n, koyu, ic) {
   }
   if (n.t === 'i') {
     if (/^Zemin/.test(n.ad)) {
-      const m = n.maske || { ...n, q: KOSESIZ }
+      const m = n.maske || { ...n, q: Array(4).fill(n.h < 100 ? [n.h / 2, n.h / 2] : [0, 0]) }
       return {
         t: 'r',
         ad: n.ad,
@@ -222,6 +222,10 @@ const SAYFA = [
   ['mobil-menu', 'Mobil Menu'],
   ['mobil-oda-detay', 'Mobil Oda Detay']
 ]
+const ARA = 200
+let sol = 0,
+  alt = 0,
+  telefon = 0
 for (const [dosya, ad, kalan] of SAYFA) {
   const d = JSON.parse(readFileSync(C + dosya + '.json'))
   d.ad = ad
@@ -241,6 +245,12 @@ for (const [dosya, ad, kalan] of SAYFA) {
     d.h = Math.round(y)
   }
   d.c = d.c.map(g => cevir(g)).filter(Boolean)
+  // Telefon ekranları iç sayfanın altındaki boşluğa yan yana dizilir
+  if (d.w > 1000) {
+    Object.assign(d, { x: sol, y: 0 })
+    sol += d.w + ARA
+    alt = d.h + ARA
+  } else Object.assign(d, { x: sol - ARA - 1440 + telefon++ * (d.w + 135), y: alt })
   writeFileSync(C + 'taslak-' + dosya + '.json', JSON.stringify(d))
   console.log(
     ad,

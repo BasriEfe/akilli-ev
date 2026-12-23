@@ -159,10 +159,11 @@ function yuzeyD(p) { var k = new ActionDescriptor(); k.putDouble(c2t('Top '), p.
 function yuzey(p, idler) {
   sec(idler); var d = new ActionDescriptor(), r = new ActionReference(), u = new ActionDescriptor(); r.putClass(s2t('artboardSection')); d.putReference(c2t('null'), r); d.putReference(c2t('From'), aktif()); u.putString(c2t('Nm  '), p.ad); d.putObject(c2t('Usng'), s2t('artboardSection'), u); d.putObject(s2t('artboardRect'), s2t('classFloatRect'), yuzeyD(p)); executeAction(c2t('Mk  '), d, HAYIR);
   var k = katman(), a = new ActionDescriptor(), ar = new ActionReference(), b = new ActionDescriptor(); ar.putIdentifier(c2t('Lyr '), kimlik()); a.putReference(c2t('null'), ar); b.putObject(s2t('artboardRect'), s2t('classFloatRect'), yuzeyD(p)); b.putString(s2t('artboardPresetName'), ''); b.putObject(c2t('Clr '), c2t('RGBC'), renkD(p.zemin)); b.putInteger(s2t('artboardBackgroundType'), 4); a.putObject(s2t('artboard'), s2t('artboard'), b); executeAction(s2t('editArtboardEvent'), a, HAYIR);
-  k.name = p.ad; return k;
+  k.name = p.ad; if (k.layers.length != idler.length) throw new Error(p.ad + ': yuzeyde ' + k.layers.length + ' katman var, ' + idler.length + ' olmali'); return k;
 }
 // 12 kolonlu ızgara: tek şekil katmanı ve kılavuz çizgileri
 function izgara(b, p, iz) {
   var yol = [], i, x; for (i = 0; i < iz.kolon; i++) { x = iz.kenar + i * (iz.gen + iz.oluk); yol.push({ k: true, o: 0, n: [[x, 0, null, null, null, null], [x + iz.gen, 0, null, null, null, null], [x + iz.gen, p.h, null, null, null, null], [x, p.h, null, null, null, null]] }); b.guides.add(Direction.VERTICAL, UnitValue(p.x + x, 'px')); b.guides.add(Direction.VERTICAL, UnitValue(p.x + x + iz.gen, 'px')); }
-  return kur({ t: 'p', ad: 'Izgara', yol: yol, dolgu: 'D4572A', op: 14, durum: 'izgara', gizli: true }, b, p.x, p.y);
+  // Açık duran grubun içine düşmesin: ızgara her zaman en üstte, grupların dışında durur
+  var k = kur({ t: 'p', ad: 'Izgara', yol: yol, dolgu: 'D4572A', op: 14, durum: 'izgara', gizli: true }, b, p.x, p.y); k.move(b.layers[0], ElementPlacement.PLACEBEFORE); return k;
 }

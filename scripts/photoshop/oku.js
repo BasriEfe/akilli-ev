@@ -838,7 +838,9 @@ window.__oku = (kok, liste, ayar = {}) => {
       cs = getComputedStyle(e)
     e.setAttribute(cam ? 'data-cam' : 'data-yk', yk)
     ;(ek.haric ? bul(e, ek.haric) : []).forEach(x => x.setAttribute('data-haric', yk))
-    let q = kose(cs, tam(k)),
+    const on = getComputedStyle(e, '::before'),
+      cs2 = cam && on.content !== 'none' && parseFloat(on.borderTopLeftRadius) > parseFloat(cs.borderTopLeftRadius) ? on : cs
+    let q = kose(cs2, tam(k)),
       m = tam(k)
     for (let x = e.parentElement; x && x !== kok.parentElement && q.every(v => !v[0]); x = x.parentElement) {
       const c = getComputedStyle(x),
@@ -856,7 +858,7 @@ window.__oku = (kok, liste, ayar = {}) => {
         m = b
       }
     }
-    const g = golge(cs)?.filter(x => !x.ic && (x.bul || x.dy))
+    const g = golge(cs2)?.filter(x => !x.ic && (x.bul || x.dy))
     return {
       t: 'i',
       ad,
