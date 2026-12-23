@@ -14,8 +14,10 @@
 <main id="icerik">
   <section class="deneyim" id="deneyim" aria-label="Evin 3D gezisi" data-en-aria-label="3D tour of the house">
     <div class="sahne" id="sahne">
-      <canvas id="ev" aria-label="Deniz ve dağların önünde yükselen kule ve içindeki akıllı ev" data-en-aria-label="A tower rising in front of the sea and mountains, with the smart home inside" role="img"></canvas>
-      <img class="yedek" id="yedek" src="/img/kule-gun.webp" alt="" hidden loading="lazy">
+      <div class="ev-kap" id="ev-kap">
+        <canvas id="ev" aria-label="Deniz ve dağların önünde yükselen kule ve içindeki akıllı ev" data-en-aria-label="A tower rising in front of the sea and mountains, with the smart home inside" role="img"></canvas>
+        <img class="yedek" id="yedek" src="/img/kule-gun.webp" alt="" hidden loading="lazy">
+      </div>
       <h1 class="dev"><span class="dev-1" data-en="Home">Geleceğin</span> <span class="dev-2"><em data-en="Reimagined">Evi</em></span></h1>
       <div class="acilis" id="acilis">
         <div class="dugmeler"><a class="dugme acik" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a><button class="dugme cam-dugme" id="btn-gez" type="button"><i data-ikon="kus"></i><span data-en="Tour the house">Evi 3D gez</span></button></div>
@@ -38,35 +40,86 @@
         <button class="hud-tur" id="btn-jiro" type="button" aria-pressed="false" hidden><i data-ikon="jiroskop"></i><span data-en="Look by moving the phone">Telefonu çevirerek bak</span></button>
         <p class="hud-not" id="hud-not"></p>
       </div>
+      <!-- Kaydırınca ev küçülür, telefondaki canlı plana dönüşür. Telefonda uygulamanın kendisi çalışır -->
+      <div class="tel-sahne" id="tel-sahne">
+        <div class="ts-metin">
+          <h2 id="uygulama"><span data-en="The whole house">Bütün ev</span> <em data-en="in the app">uygulamada</em></h2>
+          <ol class="ts-adim" id="ts-adim">
+            <li data-ekran="ev"><button type="button"><b data-en="Live floor plan">Canlı ev planı</b></button><p data-en="Rooms with lights on glow, and every room shows its temperature.">Işığı açık odalar parlar, her odanın sıcaklığı üstünde yazar.</p></li>
+            <li data-ekran="ev/salon"><button type="button"><b data-en="Tap a room">Odaya dokun</b></button><p data-en="Light, curtain and temperature on one sheet.">Işık, perde ve sıcaklık tek sayfada.</p></li>
+            <li data-ekran="takip/akis"><button type="button"><b data-en="Monitor">Takip</b></button><p data-en="Everything that happened, with the time. One tap takes it back.">Evde ne olduysa saatiyle burada. Geri almak tek dokunuş.</p></li>
+            <li data-ekran="takip/guvenlik"><button type="button"><b data-en="Cameras and lock">Kameralar ve kilit</b></button><p data-en="Front door, hallway and kids room. The door lock is right below.">Kapı önü, koridor ve çocuk odası. Kapı kilidi hemen altında.</p></li>
+            <li data-ekran="takip/enerji"><button type="button"><b data-en="Energy">Enerji</b></button><p data-en="Power from sun, battery and grid, with today's cost.">Güneş, pil ve şebekeden gelen güç, yanında bugünkü tutar.</p></li>
+          </ol>
+          <div class="dugmeler"><a class="dugme" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a><a class="dugme cizgili" href="./uygulama.html#kur"><i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></a></div>
+        </div>
+        <div class="tel ts-tel" id="tel"><div class="tel-ekran" id="uyg" data-kilit="yok" role="group" aria-label="Akıllı Ev uygulaması" data-en-aria-label="Smart Home app"></div><i class="tel-ada" aria-hidden="true"></i></div>
+      </div>
       <div class="kararma" id="kararma"></div>
       <button class="dugme cizgili atla-giris" id="btn-atla" type="button" hidden><span data-en="Skip intro">Girişi atla</span></button>
     </div>
+    <i class="isaret is-kus" id="is-kus"></i><i class="isaret is-tel" id="is-tel"></i>
   </section>
 
-  <section class="bolum telefon-bolum" id="uygulama">
-    <div class="sar telefon-ic">
-      <div class="telefon-gorsel"><img src="/photoshop/mockup-uygulama.webp" width="1600" height="1500" loading="lazy" alt="Akıllı Ev uygulamasının üç telefondaki ekranları" data-en-alt="Screens of the Smart Home app on three phones"></div>
-      <div>
-        <h2 data-b><span data-en="Smart Home">Akıllı Ev</span> <em data-en="app">uygulaması</em></h2>
-        <p class="buyuk soluk" data-b data-en="Control every device, watch the cameras and follow the energy use from your phone. It installs on iPhone, Android and computers.">Bütün cihazları telefonundan yönet, kameraları izle, enerji kullanımını takip et. iPhone, Android ve bilgisayara kurulur.</p>
-        <div class="dugmeler" data-g><a class="dugme" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a><a class="dugme cizgili" href="./uygulama.html#kur"><i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></a></div>
+  <!-- Bir gün: kaydırdıkça saat ilerler, her sahne kemer biçiminde açılır -->
+  <section class="gun" id="sahneler" aria-labelledby="gun-baslik">
+    <div class="gun-sabit">
+      <div class="gun-gorseller" id="gun-gorsel" aria-hidden="true"></div>
+      <div class="sar gun-ic">
+        <h2 id="gun-baslik"><span data-en="A day">Evde</span> <em data-en="at home">bir gün</em></h2>
+        <div class="gun-metin">
+          <p class="gun-saat" id="gun-saat" aria-hidden="true"></p>
+          <div class="gun-yazi" id="gun-yazi" aria-live="polite"></div>
+          <button class="dugme acik" type="button" id="gun-uygula"><span data-en="Apply this scene">Bu sahneyi uygula</span></button>
+        </div>
+        <ol class="gun-serit" id="gun-serit"></ol>
       </div>
     </div>
   </section>
 
-  <section class="bolum sahneler">
-    <div class="sar">
-      <h2 data-b><span data-en="Scenes">Sahneler</span></h2>
-      <div class="mod-izgara"><ul class="mod-liste" id="mod-liste"></ul><div class="mod-gorsel" aria-hidden="true" id="mod-gorsel"></div></div>
+  <!-- Odaların arasından uçuş: kartlar derinliğe dizili, kaydırma kamerayı ilerletir -->
+  <section class="dalis" id="odalar" aria-labelledby="dalis-baslik">
+    <div class="dalis-sabit">
+      <div class="dalis-orta"><h2 id="dalis-baslik"><span data-en="9 areas">9 alan</span> <em>346 m²</em></h2><a class="dugme acik" href="./odalar.html"><span data-en="See all rooms">Bütün odaları gör</span><i data-ikon="ok"></i></a></div>
+      <ul class="dalis-uzay" id="dalis-uzay"></ul>
     </div>
   </section>
 
-  <section class="bolum giris">
-    <div class="sar">
-      <h2 data-b><span data-en="The house">Evin</span> <em data-en="right now">şu anki durumu</em></h2>
-      <dl class="canli" id="canli" data-g></dl>
-      <div class="dugmeler" data-g><a class="dugme" href="./odalar.html"><span data-en="See all devices">Bütün cihazları gör</span><i data-ikon="ok"></i></a><button class="dugme cizgili" type="button" id="btn-tekrar"><span data-en="Watch the intro again">Girişi tekrar izle</span></button></div>
+  <section class="bolum durum" aria-labelledby="durum-baslik">
+    <div class="sar durum-ic">
+      <div class="durum-sol">
+        <h2 id="durum-baslik" data-b><span data-en="The house">Evin</span> <em data-en="right now">şu anki durumu</em></h2>
+        <p class="buyuk soluk" id="durum-cumle" aria-live="polite"></p>
+        <dl class="canli" id="canli"></dl>
+        <div class="durum-dugme" id="durum-dugme"></div>
+      </div>
+      <div class="durum-akis" id="durum-akis"></div>
     </div>
+  </section>
+
+  <section class="bolum kunye" aria-labelledby="kunye-baslik">
+    <div class="sar kunye-ic">
+      <div class="kunye-kemer"><img src="/img/kule-gun.webp" width="1200" height="900" loading="lazy" alt="Antalya kıyısındaki kule" data-en-alt="The tower on the Antalya coast"></div>
+      <div>
+        <h2 id="kunye-baslik" data-b><span data-en="About">Ev</span> <em data-en="the house">hakkında</em></h2>
+        <dl class="kunye-liste" id="kunye-liste"></dl>
+        <button class="cizgi-link" type="button" id="btn-tekrar"><span data-en="Watch the intro again">Girişi tekrar izle</span></button>
+      </div>
+    </div>
+    <div class="sar sss">
+      <h2 data-b data-en="Questions">Sorular</h2>
+      <div class="sss-liste">
+        <details name="sss"><summary data-en="Which phones does the app run on?">Uygulama hangi telefonlarda çalışır?</summary><p data-en="iPhone, Android and any computer. It opens in the browser and can be added to the home screen.">iPhone, Android ve bilgisayarda. Tarayıcıda açılır, istersen ana ekrana eklenir.</p></details>
+        <details name="sss"><summary data-en="Does it work without internet?">İnternet kesilirse çalışır mı?</summary><p data-en="Yes. Once the app has been opened, it also works offline.">Evet. Uygulama bir kez açıldıktan sonra çevrimdışı da çalışır.</p></details>
+        <details name="sss"><summary data-en="Where are my settings kept?">Ayarlar nerede tutuluyor?</summary><p data-en="Only in your own browser. Nothing is sent to a server.">Yalnızca kendi tarayıcında. Sunucuya hiçbir bilgi gitmez.</p></details>
+        <details name="sss"><summary data-en="Can I write my own automation?">Kendi otomasyonumu yazabilir miyim?</summary><p data-en="Yes. Pick a trigger and a device in Automations, the rule starts working right away.">Evet. Otomasyonlar ekranında bir koşul ve bir cihaz seç, kural hemen çalışmaya başlar.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="kapanis" aria-labelledby="kapanis-baslik">
+    <img src="/img/kule-gece.webp" width="1200" height="900" loading="lazy" alt="" id="kapanis-gorsel">
+    <div class="sar kapanis-ic"><h2 id="kapanis-baslik"><span data-en="Try the house">Evi</span> <em data-en="yourself">kendin dene</em></h2><a class="dugme acik" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open the app">Uygulamayı aç</span></a></div>
   </section>
 </main>
 <div class="cihaz-ekran" id="cihaz-ekran" role="dialog" aria-modal="true" aria-label="Cihaz kontrolü" data-en-aria-label="Device control" hidden>

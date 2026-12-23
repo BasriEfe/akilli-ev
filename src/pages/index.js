@@ -1,21 +1,30 @@
 // Ana sayfa: çizimden gerçeğe, kuleden eve, kuş bakışından odaya
 import '../css/ana.css'
+import '../css/bolumler.css'
 import { kabuk, lenis, bildir, azHareket, imlecYazi } from '../js/ui/kabuk.js'
-import { T, dilDegisince, sayi, depo } from '../js/core/i18n.js'
+import { T, dilDegisince, depo } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../js/core/devices.js'
-import { durum, dinle, MODLAR, modUygula, genel, toplamGuc } from '../js/core/store.js'
 import { ikon, odaIkon } from '../js/ui/ikon.js'
 import { cihazAc, cihazKapat, cihazEkranKur, ekranAcik } from '../js/ui/cihazekran.js'
 import { cal } from '../js/ui/ses.js'
 import { Ev } from '../js/three/sahne.js'
 import { Cizim } from '../js/three/cizim.js'
+import { telefonSahnesi } from '../js/ana/telefon.js'
+import { gunBolumu } from '../js/ana/gun.js'
+import { dalisBolumu } from '../js/ana/dalis.js'
+import { durumBolumu } from '../js/ana/durum.js'
 const $ = s => document.querySelector(s), kok = document.documentElement
 const dokun = matchMedia('(pointer:coarse)').matches
 let ev, ilerleme = 0, cizim
 const bolum = $('#deneyim'), sahne = $('#sahne')
+// Kaydırma durakları: kuş bakışına varış, telefona giriş ve telefondaki son ekran
+const durak = { kus: 0, tel: 0, son: 0 }
+const durakOlc = () => { durak.kus = kok.classList.contains('webgl-yok') ? 0 : $('#is-kus').offsetTop; durak.tel = $('#is-tel').offsetTop - ($('#is-kus').offsetTop - durak.kus); durak.son = bolum.offsetHeight - innerHeight }
+const kusY = () => bolum.offsetTop + durak.kus
 // Önce yükleme ekranı boyansın, ağır 3D kurulum ondan sonra başlasın
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 250) })
 try { ev = new Ev($('#ev')) } catch (e) { console.info('WebGL yok, sabit görsel gösteriliyor'); $('#yedek').hidden = false; $('#ev').hidden = true; kok.classList.add('webgl-yok') }
+durakOlc()
 // --- Kuş bakışı oda etiketleri ve oda değiştirme düğmeleri ---
 const etiket = {}, hudOda = {}
 for (const o in ODALAR) {
@@ -27,7 +36,7 @@ function vurgula(o) { if (!ev || ev.oda) return; ev.vurguOda = o; for (const i i
 // --- Odaya giriş / çıkış ---
 let odada = null
 async function odaAc(o, aninda) {
-  if (!ev?.icHazir || ev.gecisK) return; vurgula(null); const ilk = !odada; odada = o; kok.classList.add('iceride'); lenis?.stop(); document.body.style.overflow = 'hidden'; if (ilk) scrollTo(0, bolum.offsetTop + bolum.offsetHeight - innerHeight); cal('gecis'); noktalariKur(true)
+  if (!ev?.icHazir || ev.gecisK) return; vurgula(null); const ilk = !odada; odada = o; kok.classList.add('iceride'); lenis?.stop(); document.body.style.overflow = 'hidden'; if (ilk) scrollTo(0, kusY()); cal('gecis'); noktalariKur(true)
   for (const i in hudOda) hudOda[i].setAttribute('aria-pressed', i === o); hudOda[o].scrollIntoView({ block: 'nearest', inline: 'center' })
   const h = new URLSearchParams(location.hash.slice(1)); h.set('oda', o); h.delete('cihaz'); history.replaceState(null, '', '#' + h)
   if (!ilk) { $('#kararma').animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: azHareket ? 1 : 620 }); await new Promise(r => setTimeout(r, azHareket ? 0 : 260)) }
@@ -37,8 +46,12 @@ async function kus() { if (!odada || ev.gecisK) return; jiroKapat(); $('#hud').h
 $('#btn-kus').onclick = kus
 // Görünür yol: tek dokunuşla kuş bakışına, oradan da sitenin devamına
 const kay = (y, s) => lenis ? lenis.scrollTo(y, { duration: s, easing: t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 }) : scrollTo({ top: y })
-$('#btn-gez').onclick = () => kay(bolum.offsetTop + bolum.offsetHeight - innerHeight, 5.5)
-$('#btn-devam').onclick = () => kay(bolum.offsetTop + bolum.offsetHeight - 10, 1.4)
+$('#btn-gez').onclick = () => kay(kusY(), 5.5)
+$('#btn-devam').onclick = () => kay(bolum.offsetTop + durak.tel + (durak.son - durak.tel) * .06, 2.6)
+// Telefon sahnesi: ev küçülür, uygulamaya dönüşür
+const telefon = telefonSahnesi({ ev, azHareket, kaydirAdima: i => kay(bolum.offsetTop + durak.tel + (durak.son - durak.tel) * (i + .4) / telefon.adimSayisi, 1.1) })
+// Telefondaki "3D evde gör" bağlantısı bu sayfadaki eve götürür
+$('#tel').addEventListener('click', e => { const o = e.target.closest('a[href*="index.html#oda="]')?.href.split('oda=')[1]; if (o && ev?.icHazir) { e.preventDefault(); e.stopPropagation(); dispatchEvent(new CustomEvent('ozd-oda', { detail: o.split('&')[0] })) } }, true)
 addEventListener('ozd-oda', e => { if (ekranAcik()) cihazKapat(); konumla(); odaAc(e.detail) })
 // --- Cihaz noktaları: klavyeyle de gezilebilir ---
 let nokta = []
@@ -48,15 +61,20 @@ function ac(id, kiyafet) { const d = ev.daire.cihaz[id], q = ev.ekranaYansit(d.m
 const alt = [...document.querySelectorAll('.altyazi p')].map(p => ({ p, a: p.dataset.a.split(',').map(Number) }))
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 function oku() {
-  const r = bolum.getBoundingClientRect(), h = r.height - innerHeight; ilerleme = Math.min(1, Math.max(0, -r.top / h)); if (ev && !odada) ev.p = ilerleme
+  const y = -bolum.getBoundingClientRect().top; ilerleme = durak.kus ? Math.min(1, Math.max(0, y / durak.kus)) : 1; if (ev && !odada) ev.p = ilerleme
   const a = ss(0, .13, ilerleme); sahne.style.setProperty('--ayr', a.toFixed(4)); for (const { p, a: [x, y] } of alt) { const o = ss(x, x + .035, ilerleme) * (1 - ss(y - .03, y, ilerleme)); p.style.opacity = o; p.style.transform = `translateY(${(1 - ss(x, x + .05, ilerleme)) * 40 - ss(y - .04, y, ilerleme) * 40}px)`; p.style.filter = o > .98 ? '' : `blur(${(1 - o) * 8}px)`; p.style.visibility = o < .01 ? 'hidden' : 'visible' }
-  $('#ipucu').classList.toggle('yok', ilerleme > .03); $('#ic-yukle')?.classList.toggle('gor', ilerleme > .2); $('#acilis').classList.toggle('kapali', ilerleme > .06); const us = r.bottom - innerHeight; kok.classList.toggle('kusta', ilerleme > .93 && us > -innerHeight * .25); kok.classList.toggle('gecti', r.bottom < innerHeight * .4)
+  // Kuş bakışında kısa bir durak vardır, ardından ev telefona girer
+  const esik = innerHeight * .16, q = odada ? 0 : Math.min(1, Math.max(0, (y - durak.kus - esik) / (durak.tel - durak.kus - esik)))
+  telefon.kaydir(q, Math.min(telefon.adimSayisi - 1, Math.floor((y - durak.tel) / (durak.son - durak.tel) * telefon.adimSayisi)))
+  $('#ipucu').classList.toggle('yok', ilerleme > .03); $('#ic-yukle')?.classList.toggle('gor', ilerleme > .2 && q < .1); $('#acilis').classList.toggle('kapali', ilerleme > .06)
+  kok.classList.toggle('kusta', ilerleme > .93 && q < .02); kok.classList.toggle('gecti', y > durak.son + innerHeight * .6); if (ilerleme > .5) telefon.yukle()
 }
-addEventListener('scroll', oku, { passive: true }); addEventListener('resize', oku)
-const konumla = () => { const y = bolum.offsetTop + bolum.offsetHeight - innerHeight; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); oku(); if (ev) { ev.p = ev.ph = 1 } }
+addEventListener('scroll', oku, { passive: true }); addEventListener('resize', () => { durakOlc(); oku() })
+const konumla = () => { const y = kusY(); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); oku(); if (ev) { ev.p = ev.ph = 1 } }
 // Her karede etiket ve nokta konumları
 function kare() {
-  const kusta = ilerleme > .93 && ev.ph > .9 && !odada && !ev.gecisK && !ev.oda; $('#etiketler').classList.toggle('var', kusta)
+  telefon.kare()
+  const kusta = ilerleme > .93 && ev.ph > .9 && !ev.q && !odada && !ev.gecisK && !ev.oda; $('#etiketler').classList.toggle('var', kusta)
   if (kusta) for (const o in etiket) { const k = ODALAR[o].kutu, q = ev.ekranaYansit(ev.kusBak.clone().set(o === 'koridor' && ev.dik ? -10.4 : (k[0] + k[1]) / 2, .6, (k[2] + k[3]) / 2)); etiket[o].style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)` }
   if (nokta.length) for (const n of nokta) { const q = ev.ekranaYansit(n.v), m = ev.kam.position.distanceTo(n.v); n.b.classList.toggle('yok', !q.on); if (q.on) n.b.style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${Math.max(.8, Math.min(1.1, 3.4 / m)).toFixed(3)})` }
 }
@@ -83,14 +101,9 @@ const jb = $('#btn-jiro'); if (dokun && 'DeviceOrientationEvent' in window) jb.h
 let jf; function jiroKapat() { if (jf) removeEventListener('deviceorientation', jf); jf = null; jb.setAttribute('aria-pressed', false) }
 jb.onclick = async () => { if (jf) return jiroKapat(); try { if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0 } catch { return bildir(['Hareket izni verilmedi, sürükleyerek bakabilirsin.', 'Motion access was declined, you can drag to look.']) } let o; jf = e => { if (e.alpha === null) return; const a = e.alpha * Math.PI / 180, b = (e.beta - 90) * Math.PI / 180; if (o) { let d = a - o[0]; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; ev.yawH += d; ev.pitchH = Math.max(-1.1, Math.min(1, ev.pitchH + b - o[1])) } o = [a, b] }; addEventListener('deviceorientation', jf); jb.setAttribute('aria-pressed', true) }
 // --- Alt bölümler ---
-const canli = () => { const l = CIHAZLAR.filter(c => ['isik', 'isik2'].includes(c.tur) && durum[c.id].on).length; $('#canli').innerHTML = [[[`Şu an çekilen güç`, 'Power right now'], sayi(toplamGuc()) + ' W'], [['Yanan ışık', 'Lights on'], l], [['Salon perdesi', 'Living room curtain'], T([`%${durum['perde-salon'].acik}`, `${durum['perde-salon'].acik}%`])], [['Kapı', 'Front door'], durum.kilit.kilitli ? T(['Kilitli', 'Locked']) : T(['Açık', 'Open'])]].map(([a, b]) => `<div><dt>${T(a)}</dt><dd>${b}</dd></div>`).join('') }
-const modlar = () => { $('#mod-liste').innerHTML = Object.entries(MODLAR).map(([k, m]) => `<li><button type="button" data-mod="${k}" aria-pressed="${genel.mod === k}">${ikon(m.ikon, 30)}<b>${T(m.ad)}</b><span>${T(m.aciklama)}</span></button></li>`).join('') }
-$('#mod-gorsel').innerHTML = Object.keys(MODLAR).map(k => `<img src="${import.meta.env.BASE_URL}img/mod-${k}.webp" alt="" width="1200" height="900" loading="lazy" data-mod="${k}">`).join('')
-const modGor = k => document.querySelectorAll('#mod-gorsel img').forEach(i => i.classList.toggle('gor', i.dataset.mod === k)); modGor(genel.mod || 'sabah')
-$('#mod-liste').addEventListener('pointerover', e => { const m = e.target.closest('[data-mod]')?.dataset.mod; m && modGor(m) }); $('#mod-liste').addEventListener('focusin', e => modGor(e.target.dataset.mod))
-$('#mod-liste').addEventListener('click', e => { const m = e.target.closest('[data-mod]')?.dataset.mod; if (!m) return; modUygula(m); modGor(m); bildir([`${MODLAR[m].ad[0]} sahnesi uygulandı.`, `${MODLAR[m].ad[1]} scene applied.`], { ad: ['Evde gör', 'See it in the house'], yap: () => lenis ? lenis.scrollTo(bolum.offsetTop + bolum.offsetHeight - innerHeight, { duration: 1.6 }) : konumla() }) })
-dinle(() => { canli(); document.querySelectorAll('#mod-liste [data-mod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mod === genel.mod)) })
-dilDegisince(() => { odaYaz(); canli(); modlar() }); canli(); modlar(); odaYaz(); cihazEkranKur()
+gunBolumu({ azHareket, git: y => kay(y, 1.2), evdeGor: () => (lenis ? kay(kusY(), 1.8) : konumla()) })
+dalisBolumu({ azHareket }); durumBolumu({ azHareket })
+dilDegisince(odaYaz); odaYaz(); cihazEkranKur()
 // --- Açılış ---
 $('#btn-atla').onclick = () => cizim?.atla()
 async function girisOyna() { $('#btn-atla').hidden = false; kok.classList.add('cizimde'); lenis?.stop(); document.body.style.overflow = 'hidden'; cizim = new Cizim(ev); ev.durdur = false; ev.ayar(); await cizim.oyna(a => { if (a === 'basla') kok.classList.add('cizildi'); if (a === 'boya') cal('gecis'); if (a === 'bitti') kok.classList.add('sahnede') }); cizim = null; $('#btn-atla').hidden = true; kok.classList.remove('cizimde'); lenis?.start(); document.body.style.overflow = ''; depo.yaz('ozd-giris', '1') }
