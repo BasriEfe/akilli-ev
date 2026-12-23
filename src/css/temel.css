@@ -2,7 +2,7 @@
 @import '@fontsource/marcellus/latin.css';
 @import '@fontsource/marcellus/latin-ext.css';
 @import '@fontsource-variable/figtree/wght.css';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import './yazitipi.css';
 @import './degiskenler.css';
 
 *, *::before, *::after { box-sizing: border-box }

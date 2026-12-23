@@ -15,6 +15,11 @@ const parcalar = () => ({
   } },
   handleHotUpdate({ file, server }) { if (file.includes('src/parca')) server.ws.send({ type: 'full-reload' }) }
 })
+// Model çözücü public/draco içinde duruyor. Three.js'in kendi kopyası derlemeye ikinci kez girmesin diye adresi boşaltılır
+const cozucuTek = () => ({
+  name: 'cozucu-tek', apply: 'build', enforce: 'pre',
+  transform(kod, yol) { if (yol.includes('loaders/DRACOLoader.js')) return kod.replace(/new URL\( '\.\.\/libs\/draco[^)]+\)\.toString\(\)/g, "''") }
+})
 // Çevrimdışı çalışma: uygulamanın derlenen dosyaları ve görselleri servis çalışanının listesine yazılır
 const cevrimdisi = () => ({
   name: 'cevrimdisi', apply: 'build',
@@ -75,6 +80,6 @@ const oncelik = () => ({
 })
 export default defineConfig({
   base: './', // dist klasörü herhangi bir alt adreste çalışır
-  plugins: [parcalar(), arama(), oncelik(), cevrimdisi()],
+  plugins: [cozucuTek(), parcalar(), arama(), oncelik(), cevrimdisi()],
   build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: Object.fromEntries(sayfalar.map(s => [s, resolve(kok, s + '.html')])) } }
 })

@@ -20,7 +20,7 @@ export const araVer = () => (performance.now() - sonNefes > 8 ? nefes() : undefi
 // --- Yükleme takibi (preloader gerçek yüzdeyi buradan okur) ---
 export const yonetici = new THREE.LoadingManager()
 const tl = new THREE.TextureLoader(yonetici)
-const draco = new DRACOLoader(yonetici).setDecoderPath(KOK + 'draco/')
+const draco = new DRACOLoader(yonetici).setDecoderPath({ js: KOK + 'draco/draco_wasm_wrapper.js', wasm: KOK + 'draco/draco_decoder.wasm' })
 const gltf = new GLTFLoader(yonetici).setDRACOLoader(draco)
 
 // --- Oda ışıkları: her nokta ışık yalnızca kendi odasını aydınlatır, duvardan sızmaz ---
