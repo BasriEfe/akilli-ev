@@ -757,3 +757,19 @@
     display: none;
   }
 }
+
+/* Yazdırırken kaydırma için ayrılan boşluk kapanır, her sahne bir sayfa olur */
+@media print {
+  .deneyim,
+  .gun,
+  .dalis {
+    height: auto;
+  }
+  .sahne,
+  .gun-sabit,
+  .dalis-sabit {
+    position: relative;
+    height: 100vh;
+    break-after: page;
+  }
+}

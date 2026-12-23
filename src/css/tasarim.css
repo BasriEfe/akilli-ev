@@ -524,3 +524,14 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Yazdırırken henüz görünmemiş parçalar da kâğıda çıkar */
+@media print {
+  .kemerler i,
+  .t-font b,
+  .t-ikon li {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

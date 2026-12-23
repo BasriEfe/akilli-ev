@@ -161,3 +161,24 @@
   --cam-kenar: #ffffff24;
   color-scheme: dark;
 }
+
+/* Yüksek karşıtlık isteyen kullanıcıda soluk yazılar ve çizgiler koyulaşır, cam yüzeyler dolu olur */
+@media (prefers-contrast: more) {
+  :root {
+    --soluk: #23273a;
+    --cizgi: #0e1a2b99;
+    --cam: #fbf6ec;
+    --cam-a: #fffdf8;
+    --cam-b: #fbf6ec;
+    --cam-kenar: #0e1a2b;
+  }
+  :root[data-tema='gece'],
+  .ust.koyu {
+    --soluk: #ece9e2;
+    --cizgi: #f3ead999;
+    --cam: #101d31;
+    --cam-a: #1d2e4a;
+    --cam-b: #14233a;
+    --cam-kenar: #f3ead9;
+  }
+}

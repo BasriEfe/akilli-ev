@@ -1271,3 +1271,58 @@ select {
     margin-inline: auto;
   }
 }
+
+/* Kâğıda basınca yalnızca sayfanın yazıları ve görselleri çıkar */
+@media print {
+  :root,
+  :root[data-tema='gece'] {
+    --zemin: #fff;
+    --zemin2: #fff;
+    --kart: #fff;
+    --yazi: #0e1a2b;
+    --soluk: #3b3f4c;
+    --vurgu: #8a5426;
+    --cizgi: #0e1a2b40;
+    --ara: 2.4rem;
+    print-color-adjust: exact;
+  }
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .ust,
+  .alt,
+  .atla,
+  .imlec,
+  .yukleyici,
+  .perde-gecis,
+  .bildirimler,
+  .asistan-btn,
+  .izgara-katman {
+    display: none !important;
+  }
+  .js [data-b]:not(.b-hazir) {
+    visibility: visible;
+  }
+  .b-k,
+  .js [data-g] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  img,
+  figure,
+  article,
+  li,
+  tr {
+    break-inside: avoid;
+  }
+}
