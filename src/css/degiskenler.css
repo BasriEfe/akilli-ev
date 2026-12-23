@@ -3,29 +3,73 @@
    Photoshop'taki stil_rehberi.psd aynı değerleri kullanır, Tasarım sayfası da bu değerleri buradan canlı okur. */
 
 /* Renkler @property ile tanımlı: gündüzden geceye geçerken hepsi yumuşakça akar */
-@property --zemin { syntax: '<color>'; inherits: true; initial-value: #f3ead9 }
-@property --zemin2 { syntax: '<color>'; inherits: true; initial-value: #eadfca }
-@property --kart { syntax: '<color>'; inherits: true; initial-value: #fbf6ec }
-@property --yazi { syntax: '<color>'; inherits: true; initial-value: #0e1a2b }
-@property --soluk { syntax: '<color>'; inherits: true; initial-value: #4f5363 }
-@property --vurgu { syntax: '<color>'; inherits: true; initial-value: #8a5426 }
-@property --cizgi { syntax: '<color>'; inherits: true; initial-value: #0e1a2b24 }
-@property --dolgu { syntax: '<color>'; inherits: true; initial-value: #0e1a2b }
-@property --dolgu-yazi { syntax: '<color>'; inherits: true; initial-value: #f3ead9 }
-@property --cam-a { syntax: '<color>'; inherits: true; initial-value: #fffdf8a6 }
-@property --cam-b { syntax: '<color>'; inherits: true; initial-value: #fbf6ec73 }
+@property --zemin {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f3ead9;
+}
+@property --zemin2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #eadfca;
+}
+@property --kart {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fbf6ec;
+}
+@property --yazi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e1a2b;
+}
+@property --soluk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4f5363;
+}
+@property --vurgu {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8a5426;
+}
+@property --cizgi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e1a2b24;
+}
+@property --dolgu {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e1a2b;
+}
+@property --dolgu-yazi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f3ead9;
+}
+@property --cam-a {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fffdf8a6;
+}
+@property --cam-b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fbf6ec73;
+}
 
 :root {
   /* 1. Marka renkleri */
-  --lacivert: #0e1a2b;   /* ana renk */
-  --lacivert2: #1a2c47;  /* ana renk, açık ton */
-  --bronz: #c79a5e;      /* ikinci renk */
-  --bronz2: #e2c08e;     /* ikinci renk, açık ton */
-  --tarcin: #8a5426;     /* gündüz vurgu yazısı */
-  --ceviz: #4a2c1a;      /* ahşap */
-  --gri: #4f5363;        /* nötr, ikincil yazı */
-  --fildisi: #f3ead9;    /* nötr, zemin */
-  --krem: #fbf6ec;       /* nötr, kart */
+  --lacivert: #0e1a2b; /* ana renk */
+  --lacivert2: #1a2c47; /* ana renk, açık ton */
+  --bronz: #c79a5e; /* ikinci renk */
+  --bronz2: #e2c08e; /* ikinci renk, açık ton */
+  --tarcin: #8a5426; /* gündüz vurgu yazısı */
+  --ceviz: #4a2c1a; /* ahşap */
+  --gri: #4f5363; /* nötr, ikincil yazı */
+  --fildisi: #f3ead9; /* nötr, zemin */
+  --krem: #fbf6ec; /* nötr, kart */
 
   /* 2. Yüzey ve yazı (gündüz) */
   --zemin: #f3ead9;
@@ -35,15 +79,15 @@
   --soluk: #4f5363;
   --vurgu: #8a5426;
   --cizgi: #0e1a2b26;
-  --dolgu: #0e1a2b;       /* ana düğme */
+  --dolgu: #0e1a2b; /* ana düğme */
   --dolgu-yazi: #f3ead9;
 
   /* 3. Durum ve grafik renkleri */
   --iyi: #2c7350;
   --hata: #a53a22;
-  --g1: #b0702a;          /* güneş */
-  --g2: #2f62a8;          /* şebeke */
-  --g3: #2f9463;          /* pil */
+  --g1: #b0702a; /* güneş */
+  --g2: #2f62a8; /* şebeke */
+  --g3: #2f9463; /* pil */
 
   /* 4. Yazı tipleri */
   --baslik: 'Marcellus', 'Times New Roman', serif;
@@ -53,18 +97,18 @@
   /* 5. Yazı ölçüleri: 390 pikselden 1440 piksele akıcı büyür */
   --yazi-h1: clamp(2.75rem, 1.3rem + 6.6vw, 7.5rem);
   --yazi-h2: clamp(2.1rem, 1.3rem + 3.6vw, 4.75rem);
-  --yazi-h3: clamp(1.35rem, 1.15rem + .9vw, 1.9rem);
-  --yazi-buyuk: clamp(1.2rem, 1.05rem + .75vw, 1.65rem);
+  --yazi-h3: clamp(1.35rem, 1.15rem + 0.9vw, 1.9rem);
+  --yazi-buyuk: clamp(1.2rem, 1.05rem + 0.75vw, 1.65rem);
   --yazi-govde: 1.0625rem;
-  --yazi-kucuk: .95rem;
-  --yazi-etiket: .82rem;
+  --yazi-kucuk: 0.95rem;
+  --yazi-etiket: 0.82rem;
 
   /* 6. Izgara ve boşluk: 12 kolon, 24 px oluk (1440'ta 72 px kenar, 86 px kolon) */
   --kolon: 12;
   --oluk: 24px;
   --kenar: clamp(1.25rem, 5vw, 5rem);
   --ara: clamp(4.5rem, 9vw, 8rem);
-  --dokunma: 44px;        /* en küçük dokunma alanı */
+  --dokunma: 44px; /* en küçük dokunma alanı */
 
   /* 7. Köşe, gölge ve cam */
   --r: 14px;
@@ -78,15 +122,23 @@
   --cam-kenar: #ffffff73;
 
   /* 8. Hareket */
-  --yay: cubic-bezier(.2, .8, .2, 1);
-  --yumusak: cubic-bezier(.65, 0, .25, 1);
+  --yay: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --yumusak: cubic-bezier(0.65, 0, 0.25, 1);
 
   color-scheme: light;
-  transition: --zemin 1.5s ease, --zemin2 1.5s ease, --kart 1.5s ease, --yazi 1.5s ease, --soluk 1.5s ease, --vurgu 1.5s ease, --cizgi 1.5s ease;
+  transition:
+    --zemin 1.5s ease,
+    --zemin2 1.5s ease,
+    --kart 1.5s ease,
+    --yazi 1.5s ease,
+    --soluk 1.5s ease,
+    --vurgu 1.5s ease,
+    --cizgi 1.5s ease;
 }
 
 /* Gece teması yalnızca değişkenleri değiştirir. Üst menü koyu bir bölümün üstündeyken gündüz de aynı değerleri kullanır */
-:root[data-tema='gece'], .ust.koyu {
+:root[data-tema='gece'],
+.ust.koyu {
   --zemin: #0b1422;
   --zemin2: #101d31;
   --kart: #14233a;

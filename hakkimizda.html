@@ -1,81 +1,303 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<!-- @kafa -->
-<title data-en="Design Process | Smart Home">Tasarım Süreci | Akıllı Ev</title>
-<meta name="description" content="Akıllı Ev'in tasarımı: 12 kolonlu ızgara, renkler, yazılar, düğmeler, form elemanları, ikonlar ve Photoshop dosyaları." data-en-content="The design of Smart Home: 12 column grid, colours, type, buttons, form elements, icons and the Photoshop files.">
-<meta property="og:image" content="/img/kule-gun.webp">
-<script type="module" src="/src/pages/hakkimizda.js"></script>
-</head>
-<body class="hakkimizda-sayfa">
-<!-- @ust -->
-<main id="icerik">
-  <section class="t-ust"><div class="sar izgara">
-    <h1 data-b style="--b:1;--u:8"><span data-en="Design">Tasarım</span> <em data-en="process">süreci</em></h1>
-    <div class="t-yan" style="--b:9;--u:4">
-      <p class="buyuk soluk" data-en="The Photoshop files and the site share one grid, one palette and one type scale.">Photoshop dosyaları ve site aynı ızgarayı, renkleri ve yazı ölçülerini kullanır.</p>
-      <button type="button" class="dugme cizgili" id="izgara-btn" aria-pressed="false"><i data-ikon="izgara"></i><span></span></button>
-    </div>
-    <div class="karsilastir" id="karsilastir" style="--b:1;--u:12"><img src="/photoshop/web-eskiz.webp" srcset="/photoshop/web-eskiz-800.webp 800w, /photoshop/web-eskiz.webp 1440w" sizes="(min-width: 1440px) 1296px, 92vw" fetchpriority="high" width="1440" height="900" alt="Ana sayfanın ızgara üstündeki kurşun kalem eskizi" data-en-alt="Pencil sketch of the home page on the grid"><img src="/photoshop/site-ana.webp" srcset="/photoshop/site-ana-800.webp 800w, /photoshop/site-ana.webp 1440w" sizes="(min-width: 1440px) 1296px, 92vw" width="1440" height="900" alt="Biten ana sayfa: deniz ve dağların önünde kule" data-en-alt="The finished home page: the tower before sea and mountains"><input type="range" min="0" max="100" value="50" aria-label="Eskiz ve site arasında kaydır" data-en-aria-label="Slide between sketch and site"><i></i></div>
-  </div></section>
+  <head>
+    <!-- @kafa -->
+    <title data-en="Design Process | Smart Home">Tasarım Süreci | Akıllı Ev</title>
+    <meta
+      name="description"
+      content="Akıllı Ev'in tasarımı: 12 kolonlu ızgara, renkler, yazılar, düğmeler, form elemanları, ikonlar ve Photoshop dosyaları."
+      data-en-content="The design of Smart Home: 12 column grid, colours, type, buttons, form elements, icons and the Photoshop files." />
+    <meta property="og:image" content="/img/kule-gun.webp" />
+    <script type="module" src="/src/pages/hakkimizda.js"></script>
+  </head>
+  <body class="hakkimizda-sayfa">
+    <!-- @ust -->
+    <main id="icerik">
+      <section class="t-ust">
+        <div class="sar izgara">
+          <h1 data-b style="--b:1;--u:8"><span data-en="Design">Tasarım</span> <em data-en="process">süreci</em></h1>
+          <div class="t-yan" style="--b:9;--u:4">
+            <p
+              class="buyuk soluk"
+              data-en="The Photoshop files and the site share one grid, one palette and one type scale.">
+              Photoshop dosyaları ve site aynı ızgarayı, renkleri ve yazı ölçülerini kullanır.
+            </p>
+            <button type="button" class="dugme cizgili" id="izgara-btn" aria-pressed="false">
+              <i data-ikon="izgara"></i><span></span>
+            </button>
+          </div>
+          <div class="karsilastir" id="karsilastir" style="--b:1;--u:12">
+            <img
+              src="/photoshop/web-eskiz.webp"
+              srcset="/photoshop/web-eskiz-800.webp 800w, /photoshop/web-eskiz.webp 1440w"
+              sizes="(min-width: 1440px) 1296px, 92vw"
+              fetchpriority="high"
+              width="1440"
+              height="900"
+              alt="Ana sayfanın ızgara üstündeki kurşun kalem eskizi"
+              data-en-alt="Pencil sketch of the home page on the grid" /><img
+              src="/photoshop/site-ana.webp"
+              srcset="/photoshop/site-ana-800.webp 800w, /photoshop/site-ana.webp 1440w"
+              sizes="(min-width: 1440px) 1296px, 92vw"
+              width="1440"
+              height="900"
+              alt="Biten ana sayfa: deniz ve dağların önünde kule"
+              data-en-alt="The finished home page: the tower before sea and mountains" /><input
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Eskiz ve site arasında kaydır"
+              data-en-aria-label="Slide between sketch and site" /><i></i>
+          </div>
+        </div>
+      </section>
 
-  <section class="bolum" id="renkler"><div class="sar">
-    <h2 data-b data-en="Colours">Renkler</h2>
-    <ul class="kemerler" id="renk"></ul>
-  </div></section>
+      <section class="bolum" id="renkler">
+        <div class="sar">
+          <h2 data-b data-en="Colours">Renkler</h2>
+          <ul class="kemerler" id="renk"></ul>
+        </div>
+      </section>
 
-  <section class="bolum t-yazi" id="yazilar"><div class="sar">
-    <div class="t-bas izgara"><h2 data-b style="--b:1;--u:7" data-en="Type">Yazılar</h2>
-      <label class="t-dene" style="--b:8;--u:5"><span data-en="Try your own text">Kendi yazını dene</span><input type="text" id="dene" maxlength="40" autocomplete="off"></label></div>
-    <ul class="t-font" id="font"></ul>
-    <ul class="t-olcu" id="olcu"></ul>
-  </div></section>
+      <section class="bolum t-yazi" id="yazilar">
+        <div class="sar">
+          <div class="t-bas izgara">
+            <h2 data-b style="--b:1;--u:7" data-en="Type">Yazılar</h2>
+            <label class="t-dene" style="--b:8;--u:5"
+              ><span data-en="Try your own text">Kendi yazını dene</span
+              ><input type="text" id="dene" maxlength="40" autocomplete="off"
+            /></label>
+          </div>
+          <ul class="t-font" id="font"></ul>
+          <ul class="t-olcu" id="olcu"></ul>
+        </div>
+      </section>
 
-  <section class="bolum" id="bilesenler"><div class="sar">
-    <h2 data-b data-en="Components">Bileşenler</h2>
-    <div class="t-pano izgara">
-      <article class="t-kutu" style="--b:1;--u:7"><h3 data-en="Buttons">Düğmeler</h3><div id="dugmeler"></div></article>
-      <article class="t-kutu" style="--b:8;--u:5"><h3 data-en="Controls">Kumandalar</h3><div class="t-kumanda" id="kumanda"></div></article>
-      <article class="t-kutu" style="--b:1;--u:5"><h3 data-en="Form fields">Form alanları</h3><form class="t-form" id="t-form" novalidate></form></article>
-      <article class="t-kutu" style="--b:6;--u:7"><h3><span data-en="Icons">İkonlar</span> <small id="ikon-ad"></small></h3><ul class="t-ikon" id="ikonlar"></ul></article>
-    </div>
-  </div></section>
+      <section class="bolum" id="bilesenler">
+        <div class="sar">
+          <h2 data-b data-en="Components">Bileşenler</h2>
+          <div class="t-pano izgara">
+            <article class="t-kutu" style="--b:1;--u:7">
+              <h3 data-en="Buttons">Düğmeler</h3>
+              <div id="dugmeler"></div>
+            </article>
+            <article class="t-kutu" style="--b:8;--u:5">
+              <h3 data-en="Controls">Kumandalar</h3>
+              <div class="t-kumanda" id="kumanda"></div>
+            </article>
+            <article class="t-kutu" style="--b:1;--u:5">
+              <h3 data-en="Form fields">Form alanları</h3>
+              <form class="t-form" id="t-form" novalidate></form>
+            </article>
+            <article class="t-kutu" style="--b:6;--u:7">
+              <h3><span data-en="Icons">İkonlar</span> <small id="ikon-ad"></small></h3>
+              <ul class="t-ikon" id="ikonlar"></ul>
+            </article>
+          </div>
+        </div>
+      </section>
 
-  <section class="bolum t-model" id="model"><div class="sar">
-    <h2 data-b data-en="The 3D house">3D ev</h2>
-    <div class="asama-duzen">
-    <div class="asama" id="asama">
-      <div class="asama-sahne">
-        <img src="/img/asama/tel.webp" width="1440" height="900" loading="lazy" alt="Salonun tel kafes geometrisi" data-en-alt="Wireframe geometry of the living room">
-        <img src="/img/asama/kil.webp" width="1440" height="900" loading="lazy" alt="Aynı salon tek renk kil malzemesi ve ışıkla" data-en-alt="The same room in one clay material with lighting">
-        <img src="/img/asama/son.webp" width="1440" height="900" loading="lazy" alt="Aynı salonun malzemeleriyle bitmiş hâli" data-en-alt="The same room finished with its materials">
-      </div>
-      <div class="asama-alt">
-        <div class="cipler" id="asama-sec" role="group" aria-label="Aşama seç" data-en-aria-label="Choose stage"><button type="button" aria-pressed="false" data-en="Wireframe">Tel kafes</button><button type="button" aria-pressed="false" data-en="Clay and light">Kil ve ışık</button><button type="button" aria-pressed="true" data-en="Finished">Bitmiş hâli</button></div>
-        <input type="range" class="surgu-cizgi" id="asama-surgu" min="0" max="200" value="200" aria-label="Aşamalar arasında gez" data-en-aria-label="Move between the stages">
-      </div>
-    </div>
-    <dl class="asama-liste">
-      <div><dt data-en="Modelled in code">Kodla modellenen</dt><dd data-en="The tower, the flat, all 54 devices, the sofa, bed linen, rugs and curtains.">Kule, daire, 54 cihazın tamamı, koltuk, nevresim, halılar ve perdeler.</dd></div>
-      <div><dt data-en="Ready-made models">Hazır model</dt><dd><span data-en="34 pieces of furniture and decoration from Poly Haven, all CC0.">Poly Haven'dan 34 mobilya ve süs eşyası, hepsi CC0.</span> <a class="cizgi-link" href="./kaynaklar.html" data-en="See the list">Listeyi gör</a></dd></div>
-      <div><dt data-en="Animated in code">Kodla hareket eden</dt><dd data-en="Doors, curtains, the robot vacuum, water, lights and the camera flights.">Kapılar, perdeler, robot süpürge, su, ışıklar ve kamera geçişleri.</dd></div>
-    </dl>
-    </div>
-  </div></section>
+      <section class="bolum t-model" id="model">
+        <div class="sar">
+          <h2 data-b data-en="The 3D house">3D ev</h2>
+          <div class="asama-duzen">
+            <div class="asama" id="asama">
+              <div class="asama-sahne">
+                <img
+                  src="/img/asama/tel.webp"
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  alt="Salonun tel kafes geometrisi"
+                  data-en-alt="Wireframe geometry of the living room" />
+                <img
+                  src="/img/asama/kil.webp"
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  alt="Aynı salon tek renk kil malzemesi ve ışıkla"
+                  data-en-alt="The same room in one clay material with lighting" />
+                <img
+                  src="/img/asama/son.webp"
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  alt="Aynı salonun malzemeleriyle bitmiş hâli"
+                  data-en-alt="The same room finished with its materials" />
+              </div>
+              <div class="asama-alt">
+                <div
+                  class="cipler"
+                  id="asama-sec"
+                  role="group"
+                  aria-label="Aşama seç"
+                  data-en-aria-label="Choose stage">
+                  <button type="button" aria-pressed="false" data-en="Wireframe">Tel kafes</button
+                  ><button type="button" aria-pressed="false" data-en="Clay and light">Kil ve ışık</button
+                  ><button type="button" aria-pressed="true" data-en="Finished">Bitmiş hâli</button>
+                </div>
+                <input
+                  type="range"
+                  class="surgu-cizgi"
+                  id="asama-surgu"
+                  min="0"
+                  max="200"
+                  value="200"
+                  aria-label="Aşamalar arasında gez"
+                  data-en-aria-label="Move between the stages" />
+              </div>
+            </div>
+            <dl class="asama-liste">
+              <div>
+                <dt data-en="Modelled in code">Kodla modellenen</dt>
+                <dd data-en="The tower, the flat, all 54 devices, the sofa, bed linen, rugs and curtains.">
+                  Kule, daire, 54 cihazın tamamı, koltuk, nevresim, halılar ve perdeler.
+                </dd>
+              </div>
+              <div>
+                <dt data-en="Ready-made models">Hazır model</dt>
+                <dd>
+                  <span data-en="34 pieces of furniture and decoration from Poly Haven, all CC0."
+                    >Poly Haven'dan 34 mobilya ve süs eşyası, hepsi CC0.</span
+                  >
+                  <a class="cizgi-link" href="./kaynaklar.html" data-en="See the list">Listeyi gör</a>
+                </dd>
+              </div>
+              <div>
+                <dt data-en="Animated in code">Kodla hareket eden</dt>
+                <dd data-en="Doors, curtains, the robot vacuum, water, lights and the camera flights.">
+                  Kapılar, perdeler, robot süpürge, su, ışıklar ve kamera geçişleri.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
 
-  <section class="bolum t-dosya" id="dosyalar"><div class="sar">
-    <h2 data-b><span data-en="Photoshop">Photoshop</span> <em data-en="files">dosyaları</em></h2>
-    <div class="surec">
-      <article class="surec-adim izgara"><div style="--b:1;--u:4"><h3 data-en="One file, three layouts">Tek dosya, üç yerleşim</h3><p data-en="Desktop, tablet and phone share one PSD. Layer Comps switch between the layouts.">Masaüstü, tablet ve telefon aynı PSD'de. Yerleşimler Layer Comps ile değişiyor.</p><ul class="katmanlar" id="katmanlar"></ul></div>
-        <div class="comp" style="--b:5;--u:8"><div class="comp-sahne" id="comp"><img class="gor" src="/photoshop/web-masaustu.webp" width="1440" height="900" loading="lazy" alt="Masaüstü yerleşimi, 960 ızgara" data-en-alt="Desktop layout on the 960 grid"><img src="/photoshop/web-masaustu-izgara.webp" width="1440" height="900" loading="lazy" alt="Masaüstü yerleşimi, 12 kolonlu 960 ızgara açıkken" data-en-alt="Desktop layout with the 12 column 960 grid shown"><img src="/photoshop/web-tablet.webp" width="1440" height="900" loading="lazy" alt="Tablet yerleşimi" data-en-alt="Tablet layout"><img src="/photoshop/web-mobil.webp" width="1440" height="900" loading="lazy" alt="Telefon yerleşimi" data-en-alt="Phone layout"></div>
-          <div class="cipler" id="comp-sec" role="group" aria-label="Yerleşim seç" data-en-aria-label="Choose layout"><button type="button" aria-pressed="true" data-en="Desktop">Masaüstü</button><button type="button" aria-pressed="false" data-en="960 grid">960 ızgara</button><button type="button" aria-pressed="false" data-en="Tablet">Tablet</button><button type="button" aria-pressed="false" data-en="Phone">Telefon</button></div></div></article>
-      <article class="surec-adim izgara"><div style="--b:1;--u:4"><h3 data-en="Textures">Dokular</h3><p data-en="Marble, travertine and plaster were made in Photoshop with layer masks and used on the walls and floors of the 3D house.">Mermer, traverten ve sıva dokuları Photoshop'ta katman maskeleriyle yapıldı ve 3D evin duvarlarında, zeminlerinde kullanıldı.</p></div>
-        <div class="dokular" style="--b:5;--u:8"><figure><img src="/photoshop/doku-mermer-lacivert.webp" width="1024" height="1024" loading="lazy" alt="Altın damarlı lacivert mermer doku" data-en-alt="Navy marble texture with gold veins"></figure><figure><img src="/photoshop/doku-mermer-krem.webp" width="1024" height="1024" loading="lazy" alt="Krem mermer doku" data-en-alt="Cream marble texture"></figure><figure><img src="/photoshop/doku-traverten.webp" width="1024" height="1024" loading="lazy" alt="Traverten doku" data-en-alt="Travertine texture"></figure><figure><img src="/photoshop/doku-duvar-siva.webp" width="1024" height="1024" loading="lazy" alt="Açık renk sıva doku" data-en-alt="Light plaster texture"></figure></div></article>
-      <article class="surec-adim izgara"><div style="--b:1;--u:4"><h3 data-en="App mockups">Uygulama maketleri</h3><p data-en="Every phone screen is a smart object, so the mockup updates when its contents change.">Her telefon ekranı bir akıllı nesne; içerik değişince maket kendiliğinden güncelleniyor.</p></div>
-        <div style="--b:5;--u:8"><img src="/photoshop/mockup-uygulama.webp" width="1600" height="1500" loading="lazy" alt="Üç telefonda uygulamanın kilit, ana ve cihaz ekranları" data-en-alt="Lock, home and device screens of the app on three phones"></div></article>
-    </div>
-  </div></section>
-</main>
-<!-- @alt -->
-</body>
+      <section class="bolum t-dosya" id="dosyalar">
+        <div class="sar">
+          <h2 data-b><span data-en="Photoshop">Photoshop</span> <em data-en="files">dosyaları</em></h2>
+          <div class="surec">
+            <article class="surec-adim izgara">
+              <div style="--b:1;--u:4">
+                <h3 data-en="One file, three layouts">Tek dosya, üç yerleşim</h3>
+                <p data-en="Desktop, tablet and phone share one PSD. Layer Comps switch between the layouts.">
+                  Masaüstü, tablet ve telefon aynı PSD'de. Yerleşimler Layer Comps ile değişiyor.
+                </p>
+                <ul class="katmanlar" id="katmanlar"></ul>
+              </div>
+              <div class="comp" style="--b:5;--u:8">
+                <div class="comp-sahne" id="comp">
+                  <img
+                    class="gor"
+                    src="/photoshop/web-masaustu.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Masaüstü yerleşimi, 960 ızgara"
+                    data-en-alt="Desktop layout on the 960 grid" /><img
+                    src="/photoshop/web-masaustu-izgara.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Masaüstü yerleşimi, 12 kolonlu 960 ızgara açıkken"
+                    data-en-alt="Desktop layout with the 12 column 960 grid shown" /><img
+                    src="/photoshop/web-tablet.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Tablet yerleşimi"
+                    data-en-alt="Tablet layout" /><img
+                    src="/photoshop/web-mobil.webp"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    alt="Telefon yerleşimi"
+                    data-en-alt="Phone layout" />
+                </div>
+                <div
+                  class="cipler"
+                  id="comp-sec"
+                  role="group"
+                  aria-label="Yerleşim seç"
+                  data-en-aria-label="Choose layout">
+                  <button type="button" aria-pressed="true" data-en="Desktop">Masaüstü</button
+                  ><button type="button" aria-pressed="false" data-en="960 grid">960 ızgara</button
+                  ><button type="button" aria-pressed="false" data-en="Tablet">Tablet</button
+                  ><button type="button" aria-pressed="false" data-en="Phone">Telefon</button>
+                </div>
+              </div>
+            </article>
+            <article class="surec-adim izgara">
+              <div style="--b:1;--u:4">
+                <h3 data-en="Textures">Dokular</h3>
+                <p
+                  data-en="Marble, travertine and plaster were made in Photoshop with layer masks and used on the walls and floors of the 3D house.">
+                  Mermer, traverten ve sıva dokuları Photoshop'ta katman maskeleriyle yapıldı ve 3D evin duvarlarında,
+                  zeminlerinde kullanıldı.
+                </p>
+              </div>
+              <div class="dokular" style="--b:5;--u:8">
+                <figure>
+                  <img
+                    src="/photoshop/doku-mermer-lacivert.webp"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    alt="Altın damarlı lacivert mermer doku"
+                    data-en-alt="Navy marble texture with gold veins" />
+                </figure>
+                <figure>
+                  <img
+                    src="/photoshop/doku-mermer-krem.webp"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    alt="Krem mermer doku"
+                    data-en-alt="Cream marble texture" />
+                </figure>
+                <figure>
+                  <img
+                    src="/photoshop/doku-traverten.webp"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    alt="Traverten doku"
+                    data-en-alt="Travertine texture" />
+                </figure>
+                <figure>
+                  <img
+                    src="/photoshop/doku-duvar-siva.webp"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    alt="Açık renk sıva doku"
+                    data-en-alt="Light plaster texture" />
+                </figure>
+              </div>
+            </article>
+            <article class="surec-adim izgara">
+              <div style="--b:1;--u:4">
+                <h3 data-en="App mockups">Uygulama maketleri</h3>
+                <p data-en="Every phone screen is a smart object, so the mockup updates when its contents change.">
+                  Her telefon ekranı bir akıllı nesne; içerik değişince maket kendiliğinden güncelleniyor.
+                </p>
+              </div>
+              <div style="--b:5;--u:8">
+                <img
+                  src="/photoshop/mockup-uygulama.webp"
+                  width="1600"
+                  height="1500"
+                  loading="lazy"
+                  alt="Üç telefonda uygulamanın kilit, ana ve cihaz ekranları"
+                  data-en-alt="Lock, home and device screens of the app on three phones" />
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- @alt -->
+  </body>
 </html>

@@ -1,35 +1,58 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<!-- @kafa -->
-<title data-en="Rooms and Devices | Smart Home">Odalar ve Cihazlar | Akıllı Ev</title>
-<meta name="description" content="Dokuz alandaki 54 akıllı cihaz canlı ev planında. Odaya dokun, cihazı ara, buradan aç kapat ya da 3D evin içinde kontrol et." data-en-content="54 smart devices in nine areas on a live floor plan. Tap a room, search a device, switch it here or control it inside the 3D house.">
-<meta property="og:image" content="/img/kule-gun.webp">
-<script>
-/* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
-(function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
-</script>
-<script type="module" src="/src/pages/odalar.js"></script>
-</head>
-<body class="odalar-sayfa">
-<!-- @ust -->
-<main id="icerik">
-  <section class="o-ust"><div class="sar o-ust-ic">
-    <div class="o-metin">
-      <h1 data-b><span data-en="Rooms and">Odalar ve</span> <em data-en="devices">cihazlar</em></h1>
-      <p class="buyuk soluk" id="o-cumle" aria-live="polite"></p>
-      <form class="o-ara" id="o-ara" role="search">
-        <label class="ara"><i data-ikon="ara" data-boy="20"></i><span class="gizli" data-en="Search devices">Cihaz ara</span><input type="search" id="ara" placeholder="Perde, kahve, kamera" data-en-placeholder="Curtain, coffee, lock" autocomplete="off"></label>
-        <label class="o-tur"><span class="gizli" data-en="Device type">Cihaz türü</span><select id="tur"></select></label>
-      </form>
-    </div>
-    <div class="o-plan" id="plan"></div>
-  </div></section>
-  <nav class="o-serit" id="serit" aria-label="Odalar" data-en-aria-label="Rooms"><div class="sar"><ul></ul></div></nav>
-  <p class="gizli" id="sonuc" role="status" aria-live="polite"></p>
-  <div id="odalar"></div>
-  <div class="bos-sonuc sar" id="bos" hidden><p class="buyuk" data-en="No device matches. Try a shorter word.">Eşleşen cihaz yok. Daha kısa bir kelime dene.</p><button type="button" class="dugme cizgili" id="temizle" data-en="Clear the search">Aramayı temizle</button></div>
-</main>
-<!-- @alt -->
-</body>
+  <head>
+    <!-- @kafa -->
+    <title data-en="Rooms and Devices | Smart Home">Odalar ve Cihazlar | Akıllı Ev</title>
+    <meta
+      name="description"
+      content="Dokuz alandaki 54 akıllı cihaz canlı ev planında. Odaya dokun, cihazı ara, buradan aç kapat ya da 3D evin içinde kontrol et."
+      data-en-content="54 smart devices in nine areas on a live floor plan. Tap a room, search a device, switch it here or control it inside the 3D house." />
+    <meta property="og:image" content="/img/kule-gun.webp" />
+    <script>
+      /* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
+      (function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
+    </script>
+    <script type="module" src="/src/pages/odalar.js"></script>
+  </head>
+  <body class="odalar-sayfa">
+    <!-- @ust -->
+    <main id="icerik">
+      <section class="o-ust">
+        <div class="sar o-ust-ic">
+          <div class="o-metin">
+            <h1 data-b><span data-en="Rooms and">Odalar ve</span> <em data-en="devices">cihazlar</em></h1>
+            <p class="buyuk soluk" id="o-cumle" aria-live="polite"></p>
+            <form class="o-ara" id="o-ara" role="search">
+              <label class="ara"
+                ><i data-ikon="ara" data-boy="20"></i><span class="gizli" data-en="Search devices">Cihaz ara</span
+                ><input
+                  type="search"
+                  id="ara"
+                  placeholder="Perde, kahve, kamera"
+                  data-en-placeholder="Curtain, coffee, lock"
+                  autocomplete="off"
+              /></label>
+              <label class="o-tur"
+                ><span class="gizli" data-en="Device type">Cihaz türü</span
+                ><select id="tur"></select
+              ></label>
+            </form>
+          </div>
+          <div class="o-plan" id="plan"></div>
+        </div>
+      </section>
+      <nav class="o-serit" id="serit" aria-label="Odalar" data-en-aria-label="Rooms">
+        <div class="sar"><ul></ul></div>
+      </nav>
+      <p class="gizli" id="sonuc" role="status" aria-live="polite"></p>
+      <div id="odalar"></div>
+      <div class="bos-sonuc sar" id="bos" hidden>
+        <p class="buyuk" data-en="No device matches. Try a shorter word.">
+          Eşleşen cihaz yok. Daha kısa bir kelime dene.
+        </p>
+        <button type="button" class="dugme cizgili" id="temizle" data-en="Clear the search">Aramayı temizle</button>
+      </div>
+    </main>
+    <!-- @alt -->
+  </body>
 </html>

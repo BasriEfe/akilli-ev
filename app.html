@@ -1,24 +1,38 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<!-- @kafa -->
-<!-- @pwa -->
-<title data-en="Smart Home">Akıllı Ev</title>
-<meta name="description" content="Akıllı Ev uygulaması: odalar, cihazlar, kameralar, enerji ve sahneler." data-en-content="The Smart Home app: rooms, devices, cameras, energy and scenes.">
-<meta property="og:image" content="/img/kule-gun.webp">
-<script>
-/* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
-(function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
-</script>
-<script type="module" src="/src/pages/app.js"></script>
-</head>
-<body class="app-sayfa">
-<!-- @ust -->
-<main id="icerik">
-  <h1 class="gizli" data-en="Smart Home app">Akıllı Ev uygulaması</h1>
-  <div class="tel-ekran" id="uyg" role="application" aria-label="Akıllı Ev uygulaması" data-en-aria-label="Smart Home app"></div>
-</main>
-<dialog class="kur-kutu" id="kur-kutu" aria-labelledby="kur-baslik"><button class="yuvarlak" type="button" data-kapa aria-label="Kapat" data-en-aria-label="Close"><i data-ikon="kapat"></i></button><h2 id="kur-baslik" data-en="Install the app">Uygulamayı kur</h2><p id="kur-metin"></p></dialog>
-<!-- @alt -->
-</body>
+  <head>
+    <!-- @kafa -->
+    <!-- @pwa -->
+    <title data-en="Smart Home">Akıllı Ev</title>
+    <meta
+      name="description"
+      content="Akıllı Ev uygulaması: odalar, cihazlar, kameralar, enerji ve sahneler."
+      data-en-content="The Smart Home app: rooms, devices, cameras, energy and scenes." />
+    <meta property="og:image" content="/img/kule-gun.webp" />
+    <script>
+      /* Kat planı ilk ekrandadır, betikleri beklemeden istenir */
+      (function(d){var k=devicePixelRatio*Math.min(innerWidth,900)>850?'':'-800';d.head.insertAdjacentHTML('beforeend','<link rel="preload" as="image" fetchpriority="high" href="./img/plan/'+(d.documentElement.dataset.tema==='gece'?'gece':'gun')+k+'.webp">')})(document)
+    </script>
+    <script type="module" src="/src/pages/app.js"></script>
+  </head>
+  <body class="app-sayfa">
+    <!-- @ust -->
+    <main id="icerik">
+      <h1 class="gizli" data-en="Smart Home app">Akıllı Ev uygulaması</h1>
+      <div
+        class="tel-ekran"
+        id="uyg"
+        role="application"
+        aria-label="Akıllı Ev uygulaması"
+        data-en-aria-label="Smart Home app"></div>
+    </main>
+    <dialog class="kur-kutu" id="kur-kutu" aria-labelledby="kur-baslik">
+      <button class="yuvarlak" type="button" data-kapa aria-label="Kapat" data-en-aria-label="Close">
+        <i data-ikon="kapat"></i>
+      </button>
+      <h2 id="kur-baslik" data-en="Install the app">Uygulamayı kur</h2>
+      <p id="kur-metin"></p>
+    </dialog>
+    <!-- @alt -->
+  </body>
 </html>

@@ -2,4 +2,5 @@
 import { kabuk } from '../js/ui/kabuk.js'
 import '../js/ui/uyg.js'
 import { kurulum } from '../js/ui/kur.js'
-kurulum(); kabuk()
+kurulum()
+kabuk()

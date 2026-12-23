@@ -1,28 +1,83 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Araştırma</title><link rel="stylesheet" href="./pano.css">
-<style>
-.konu { grid-template-columns: repeat(3, 1fr); margin-top: 56px } .konu p { margin-top: 10px }
-.ornek { grid-template-columns: repeat(4, 1fr); margin-top: 36px; gap: 32px }
-.ornek li { background: #fbf6ec; border-radius: 26px; overflow: hidden; padding-bottom: 32px }
-.ornek .ekran { height: 253px } .ornek .ekran img { object-position: 50% 0 }
-.ornek h3 { margin: 24px 28px 0 } .ornek p { margin: 14px 28px 0; font-size: 20px; line-height: 29px } .ornek .adres { margin-top: 2px; color: #8a5426; font-size: 18px }
-h2 { margin-top: 72px } .karar { grid-template-columns: repeat(4, 1fr); margin-top: 28px; gap: 32px } .karar li { border-top: 2px solid #c79a5e; padding-top: 18px }
-</style></head><body><main class="pano">
-<h1>Araştırma</h1><p class="alt">Akıllı Ev, Grafik Animasyon 1 final projesi</p>
-<ul class="sira konu">
-<li><h3>Konu</h3><p>Bir akıllı evin tanıtım sitesi ve telefon uygulaması. Ev 27. katta, 346 m². İçinde 9 alan ve 54 akıllı cihaz var.</p></li>
-<li><h3>Hedef kitle</h3><p>Evine akıllı cihaz almayı düşünen 25-55 yaş arası kişiler. Teknik bilgisi olmayan biri de rahat kullanabilmeli.</p></li>
-<li><h3>Amaç</h3><p>Işık, iklim, güvenlik ve enerjinin tek yerden nasıl yönetildiğini göstermek ve uygulamayı telefona kurdurmak.</p></li>
-</ul>
-<h2>Örnek siteler</h2>
-<ul class="sira ornek">
-<li><div class="ekran"><img src="./img/smartthings.jpg" alt=""></div><h3>SmartThings</h3><p class="adres">samsung.com/tr/smartthings</p><p><b>Güçlü:</b> Uygulamayı İndirin düğmesi menüde hep duruyor. Evin haritası büyük ekranda görünüyor.</p><p><b>Zayıf:</b> Mağaza menüsü ile SmartThings menüsü üst üste, ilk bakışta kalabalık.</p></li>
-<li><div class="ekran"><img src="./img/applehome.jpg" alt=""></div><h3>Apple Ev</h3><p class="adres">apple.com/tr/home-app</p><p><b>Güçlü:</b> Az yazı, büyük başlık. Uygulamanın gerçek ekranı cihazların içinde.</p><p><b>Zayıf:</b> Sayfada denenecek bir şey yok. Uygulama yalnızca Apple cihazlarında çalışıyor.</p></li>
-<li><div class="ekran"><img src="./img/homeassistant.jpg" alt=""></div><h3>Home Assistant</h3><p class="adres">home-assistant.io</p><p><b>Güçlü:</b> İlk ekranda canlı demo bağlantısı var, kurmadan denenebiliyor.</p><p><b>Zayıf:</b> Dili İngilizce ve teknik. İlk kez bakan biri için zor.</p></li>
-<li><div class="ekran"><img src="./img/hue.jpg" alt=""></div><h3>Philips Hue</h3><p class="adres">philips-hue.com/tr-tr</p><p><b>Güçlü:</b> Işığın odaya etkisi büyük görsellerle anlatılıyor. Ürün türleri ikonlarla ayrılmış.</p><p><b>Zayıf:</b> Yalnızca aydınlatma var, evin tamamı görünmüyor.</p></li>
-</ul>
-<h2>Bizim kararlarımız</h2>
-<ul class="sira karar">
-<li>Uygulamayı aç düğmesi her sayfanın menüsünde durur.</li><li>Telefonun içinde uygulamanın gerçek ekranı görünür.</li><li>Uygulama üye olmadan, tarayıcıda denenir.</li><li>Ev, günün altı ayrı anında büyük görsellerle gösterilir.</li>
-</ul>
-</main></body></html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Araştırma</title>
+    <link rel="stylesheet" href="./pano.css" />
+    <style>
+      .konu { grid-template-columns: repeat(3, 1fr); margin-top: 56px } .konu p { margin-top: 10px }
+      .ornek { grid-template-columns: repeat(4, 1fr); margin-top: 36px; gap: 32px }
+      .ornek li { background: #fbf6ec; border-radius: 26px; overflow: hidden; padding-bottom: 32px }
+      .ornek .ekran { height: 253px } .ornek .ekran img { object-position: 50% 0 }
+      .ornek h3 { margin: 24px 28px 0 } .ornek p { margin: 14px 28px 0; font-size: 20px; line-height: 29px } .ornek .adres { margin-top: 2px; color: #8a5426; font-size: 18px }
+      h2 { margin-top: 72px } .karar { grid-template-columns: repeat(4, 1fr); margin-top: 28px; gap: 32px } .karar li { border-top: 2px solid #c79a5e; padding-top: 18px }
+    </style>
+  </head>
+  <body>
+    <main class="pano">
+      <h1>Araştırma</h1>
+      <p class="alt">Akıllı Ev, Grafik Animasyon 1 final projesi</p>
+      <ul class="sira konu">
+        <li>
+          <h3>Konu</h3>
+          <p>
+            Bir akıllı evin tanıtım sitesi ve telefon uygulaması. Ev 27. katta, 346 m². İçinde 9 alan ve 54 akıllı cihaz
+            var.
+          </p>
+        </li>
+        <li>
+          <h3>Hedef kitle</h3>
+          <p>
+            Evine akıllı cihaz almayı düşünen 25-55 yaş arası kişiler. Teknik bilgisi olmayan biri de rahat
+            kullanabilmeli.
+          </p>
+        </li>
+        <li>
+          <h3>Amaç</h3>
+          <p>
+            Işık, iklim, güvenlik ve enerjinin tek yerden nasıl yönetildiğini göstermek ve uygulamayı telefona
+            kurdurmak.
+          </p>
+        </li>
+      </ul>
+      <h2>Örnek siteler</h2>
+      <ul class="sira ornek">
+        <li>
+          <div class="ekran"><img src="./img/smartthings.jpg" alt="" /></div>
+          <h3>SmartThings</h3>
+          <p class="adres">samsung.com/tr/smartthings</p>
+          <p><b>Güçlü:</b> Uygulamayı İndirin düğmesi menüde hep duruyor. Evin haritası büyük ekranda görünüyor.</p>
+          <p><b>Zayıf:</b> Mağaza menüsü ile SmartThings menüsü üst üste, ilk bakışta kalabalık.</p>
+        </li>
+        <li>
+          <div class="ekran"><img src="./img/applehome.jpg" alt="" /></div>
+          <h3>Apple Ev</h3>
+          <p class="adres">apple.com/tr/home-app</p>
+          <p><b>Güçlü:</b> Az yazı, büyük başlık. Uygulamanın gerçek ekranı cihazların içinde.</p>
+          <p><b>Zayıf:</b> Sayfada denenecek bir şey yok. Uygulama yalnızca Apple cihazlarında çalışıyor.</p>
+        </li>
+        <li>
+          <div class="ekran"><img src="./img/homeassistant.jpg" alt="" /></div>
+          <h3>Home Assistant</h3>
+          <p class="adres">home-assistant.io</p>
+          <p><b>Güçlü:</b> İlk ekranda canlı demo bağlantısı var, kurmadan denenebiliyor.</p>
+          <p><b>Zayıf:</b> Dili İngilizce ve teknik. İlk kez bakan biri için zor.</p>
+        </li>
+        <li>
+          <div class="ekran"><img src="./img/hue.jpg" alt="" /></div>
+          <h3>Philips Hue</h3>
+          <p class="adres">philips-hue.com/tr-tr</p>
+          <p><b>Güçlü:</b> Işığın odaya etkisi büyük görsellerle anlatılıyor. Ürün türleri ikonlarla ayrılmış.</p>
+          <p><b>Zayıf:</b> Yalnızca aydınlatma var, evin tamamı görünmüyor.</p>
+        </li>
+      </ul>
+      <h2>Bizim kararlarımız</h2>
+      <ul class="sira karar">
+        <li>Uygulamayı aç düğmesi her sayfanın menüsünde durur.</li>
+        <li>Telefonun içinde uygulamanın gerçek ekranı görünür.</li>
+        <li>Uygulama üye olmadan, tarayıcıda denenir.</li>
+        <li>Ev, günün altı ayrı anında büyük görsellerle gösterilir.</li>
+      </ul>
+    </main>
+  </body>
+</html>

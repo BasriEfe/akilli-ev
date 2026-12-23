@@ -1,73 +1,158 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<!-- @kafa -->
-<title data-en="Energy and Automation | Smart Home">Enerji ve Otomasyon | Akıllı Ev</title>
-<meta name="description" content="Güneşi sürükle, evin elektriği nereden aldığını gör. Sahneleri 3D evde dene, panel ve pille yıllık tasarrufu hesapla." data-en-content="Drag the sun to see where the house gets its power, change scenes on the 3D house and work out your own savings.">
-<meta property="og:image" content="/img/kule-gun.webp">
-<script type="module" src="/src/pages/enerji.js"></script>
-</head>
-<body class="enerji-sayfa">
-<!-- @ust -->
-<main id="icerik">
-  <section class="gokyuzu" id="gokyuzu" data-koyu="hayir" aria-label="Günün saatine göre enerji" data-en-aria-label="Energy by the hour">
-    <div class="gk-kat gk-arka" aria-hidden="true"></div>
-    <i class="gk-cisim" aria-hidden="true"></i>
-    <div class="gk-kat gk-on" aria-hidden="true"></div>
-    <svg class="gk-akis" preserveAspectRatio="none" aria-hidden="true"><g data-hat="gunes"><path/><path/><path/></g><g data-hat="pil"><path/><path/><path/></g><g data-hat="sebeke"><path/><path/><path/></g></svg>
-    <ul class="gk-etiket">
-      <li data-gk="ev"><b></b><small data-en="House">Ev</small></li>
-      <li data-gk="gunes"><b></b><small data-en="Solar">Güneş</small></li>
-      <li data-gk="pil"><b></b><small></small></li>
-      <li data-gk="sebeke"><b></b><small></small></li>
-    </ul>
-    <div class="sar gk-alt">
-      <div class="gk-ust-satir">
-        <div><h1><span data-en="Energy">Enerji</span> <em data-en="usage">kullanımı</em></h1><p class="buyuk" id="gk-cumle"></p></div>
-        <div class="gk-zaman"><button type="button" id="gk-simdi" data-en="Back to now" hidden>Şimdiye dön</button><b id="gk-saat"></b></div>
-      </div>
-      <div class="gk-cetvel">
-        <svg class="gk-egri" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <input type="range" id="gk-saat-sec" min="0" max="1439" step="5" aria-label="Günün saati" data-en-aria-label="Hour of the day"><i></i>
-        <ol aria-hidden="true"><li>00</li><li>03</li><li>06</li><li>09</li><li>12</li><li>15</li><li>18</li><li>21</li><li>24</li></ol>
-      </div>
-    </div>
-  </section>
-  <section class="bolum e-sahne" id="sahneler" data-koyu="evet"><div class="sar">
-    <h2 data-b><span data-en="Scenes">Sahneler</span></h2>
-    <div class="e-sahne-ic" style="margin-top:clamp(2rem,4vw,4rem)">
-      <div><div class="e-mod" id="modlar"></div></div>
-      <div class="e-ev" id="ev-kap" style="background-image:url(/img/mod-sabah.webp)"><canvas id="ev" role="img" aria-label="Evin kuş bakışı 3D görünümü, seçilen sahneye göre değişir" data-en-aria-label="Bird's-eye 3D view of the house, changes with the selected scene"></canvas><p id="ev-not"></p></div>
-    </div>
-  </div></section>
-  <section class="bolum"><div class="sar e-grafik izgara">
-    <header><h2 data-b><span data-en="Daily">Günlük</span> <em data-en="usage">tüketim</em></h2>
-      <p data-en="Solar power feeds the house first and the surplus charges the battery. Production changes with the weather.">Güneş enerjisi önce evi besler, fazlası pili doldurur. Üretim havaya göre değişir.</p>
-      <div class="hava-sec" id="hava" role="group" aria-label="Hava" data-en-aria-label="Weather"></div>
-      <dl class="e-sayilar" id="gun-sayi"></dl></header>
-    <div class="e-kart" id="gun"></div>
-  </div></section>
-  <section class="bolum e-oda"><div class="sar izgara">
-    <header style="--b:1;--u:12"><h2 data-b><span data-en="Usage">Odalara göre</span> <em data-en="by room">tüketim</em></h2></header>
-    <div class="e-oda-plan" id="oda-plan" style="--b:1;--u:7"></div>
-    <div style="--b:8;--u:5"><ul class="cubuklar" id="odalar"></ul></div>
-  </div></section>
-  <section class="bolum"><div class="sar e-grafik izgara">
-    <header><h2 data-b><span data-en="Yearly">Yıllık</span> <em data-en="savings">tasarruf</em></h2>
-      <p data-en="Change the panels and the battery, the year is calculated again.">Paneli ve pili değiştir, yıl yeniden hesaplanır.</p>
-      <div class="e-ayar">
-        <label><span data-en="Solar panels">Güneş paneli</span><output id="panel-y"></output><input class="surgu-cizgi" type="range" id="panel" min="0" max="12" step=".4" value="5.2"></label>
-        <label><span data-en="Battery">Pil</span><output id="kapasite-y"></output><input class="surgu-cizgi" type="range" id="kapasite" min="0" max="20" step="1" value="10"></label>
-      </div>
-      <dl class="e-sayilar" id="yil-sayi"></dl>
-      <p class="e-not" data-en="Sample data for Antalya, 3.10 ₺ per kWh.">Antalya için örnek veri, kilovatsaati 3,10 ₺.</p></header>
-    <div class="e-kart" id="yil"></div>
-  </div></section>
-  <section class="bolum" style="background:var(--zemin2)"><div class="sar">
-    <div class="e-bas"><h2 data-b><span data-en="Automations">Otomasyonlar</span></h2><a class="cizgi-link" href="./app.html#/otomasyon" data-en="Write your own rule">Kendi kuralını yaz</a></div>
-    <ul class="kurallar" id="kurallar" style="margin-top:clamp(2rem,4vw,4rem)"></ul>
-  </div></section>
-</main>
-<!-- @alt -->
-</body>
+  <head>
+    <!-- @kafa -->
+    <title data-en="Energy and Automation | Smart Home">Enerji ve Otomasyon | Akıllı Ev</title>
+    <meta
+      name="description"
+      content="Güneşi sürükle, evin elektriği nereden aldığını gör. Sahneleri 3D evde dene, panel ve pille yıllık tasarrufu hesapla."
+      data-en-content="Drag the sun to see where the house gets its power, change scenes on the 3D house and work out your own savings." />
+    <meta property="og:image" content="/img/kule-gun.webp" />
+    <script type="module" src="/src/pages/enerji.js"></script>
+  </head>
+  <body class="enerji-sayfa">
+    <!-- @ust -->
+    <main id="icerik">
+      <section
+        class="gokyuzu"
+        id="gokyuzu"
+        data-koyu="hayir"
+        aria-label="Günün saatine göre enerji"
+        data-en-aria-label="Energy by the hour">
+        <div class="gk-kat gk-arka" aria-hidden="true"></div>
+        <i class="gk-cisim" aria-hidden="true"></i>
+        <div class="gk-kat gk-on" aria-hidden="true"></div>
+        <svg class="gk-akis" preserveAspectRatio="none" aria-hidden="true">
+          <g data-hat="gunes">
+            <path />
+            <path />
+            <path />
+          </g>
+          <g data-hat="pil">
+            <path />
+            <path />
+            <path />
+          </g>
+          <g data-hat="sebeke">
+            <path />
+            <path />
+            <path />
+          </g>
+        </svg>
+        <ul class="gk-etiket">
+          <li data-gk="ev"><b></b><small data-en="House">Ev</small></li>
+          <li data-gk="gunes"><b></b><small data-en="Solar">Güneş</small></li>
+          <li data-gk="pil"><b></b><small></small></li>
+          <li data-gk="sebeke"><b></b><small></small></li>
+        </ul>
+        <div class="sar gk-alt">
+          <div class="gk-ust-satir">
+            <div>
+              <h1><span data-en="Energy">Enerji</span> <em data-en="usage">kullanımı</em></h1>
+              <p class="buyuk" id="gk-cumle"></p>
+            </div>
+            <div class="gk-zaman">
+              <button type="button" id="gk-simdi" data-en="Back to now" hidden>Şimdiye dön</button><b id="gk-saat"></b>
+            </div>
+          </div>
+          <div class="gk-cetvel">
+            <svg class="gk-egri" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <input
+              type="range"
+              id="gk-saat-sec"
+              min="0"
+              max="1439"
+              step="5"
+              aria-label="Günün saati"
+              data-en-aria-label="Hour of the day" /><i></i>
+            <ol aria-hidden="true">
+              <li>00</li>
+              <li>03</li>
+              <li>06</li>
+              <li>09</li>
+              <li>12</li>
+              <li>15</li>
+              <li>18</li>
+              <li>21</li>
+              <li>24</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section class="bolum e-sahne" id="sahneler" data-koyu="evet">
+        <div class="sar">
+          <h2 data-b><span data-en="Scenes">Sahneler</span></h2>
+          <div class="e-sahne-ic" style="margin-top:clamp(2rem,4vw,4rem)">
+            <div><div class="e-mod" id="modlar"></div></div>
+            <div class="e-ev" id="ev-kap" style="background-image:url(/img/mod-sabah.webp)">
+              <canvas
+                id="ev"
+                role="img"
+                aria-label="Evin kuş bakışı 3D görünümü, seçilen sahneye göre değişir"
+                data-en-aria-label="Bird's-eye 3D view of the house, changes with the selected scene"></canvas>
+              <p id="ev-not"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="bolum">
+        <div class="sar e-grafik izgara">
+          <header>
+            <h2 data-b><span data-en="Daily">Günlük</span> <em data-en="usage">tüketim</em></h2>
+            <p
+              data-en="Solar power feeds the house first and the surplus charges the battery. Production changes with the weather.">
+              Güneş enerjisi önce evi besler, fazlası pili doldurur. Üretim havaya göre değişir.
+            </p>
+            <div class="hava-sec" id="hava" role="group" aria-label="Hava" data-en-aria-label="Weather"></div>
+            <dl class="e-sayilar" id="gun-sayi"></dl>
+          </header>
+          <div class="e-kart" id="gun"></div>
+        </div>
+      </section>
+      <section class="bolum e-oda">
+        <div class="sar izgara">
+          <header style="--b:1;--u:12">
+            <h2 data-b><span data-en="Usage">Odalara göre</span> <em data-en="by room">tüketim</em></h2>
+          </header>
+          <div class="e-oda-plan" id="oda-plan" style="--b:1;--u:7"></div>
+          <div style="--b:8;--u:5"><ul class="cubuklar" id="odalar"></ul></div>
+        </div>
+      </section>
+      <section class="bolum">
+        <div class="sar e-grafik izgara">
+          <header>
+            <h2 data-b><span data-en="Yearly">Yıllık</span> <em data-en="savings">tasarruf</em></h2>
+            <p data-en="Change the panels and the battery, the year is calculated again.">
+              Paneli ve pili değiştir, yıl yeniden hesaplanır.
+            </p>
+            <div class="e-ayar">
+              <label
+                ><span data-en="Solar panels">Güneş paneli</span><output id="panel-y"></output
+                ><input class="surgu-cizgi" type="range" id="panel" min="0" max="12" step=".4" value="5.2"
+              /></label>
+              <label
+                ><span data-en="Battery">Pil</span><output id="kapasite-y"></output
+                ><input class="surgu-cizgi" type="range" id="kapasite" min="0" max="20" step="1" value="10"
+              /></label>
+            </div>
+            <dl class="e-sayilar" id="yil-sayi"></dl>
+            <p class="e-not" data-en="Sample data for Antalya, 3.10 ₺ per kWh.">
+              Antalya için örnek veri, kilovatsaati 3,10 ₺.
+            </p>
+          </header>
+          <div class="e-kart" id="yil"></div>
+        </div>
+      </section>
+      <section class="bolum" style="background:var(--zemin2)">
+        <div class="sar">
+          <div class="e-bas">
+            <h2 data-b><span data-en="Automations">Otomasyonlar</span></h2>
+            <a class="cizgi-link" href="./app.html#/otomasyon" data-en="Write your own rule">Kendi kuralını yaz</a>
+          </div>
+          <ul class="kurallar" id="kurallar" style="margin-top:clamp(2rem,4vw,4rem)"></ul>
+        </div>
+      </section>
+    </main>
+    <!-- @alt -->
+  </body>
 </html>

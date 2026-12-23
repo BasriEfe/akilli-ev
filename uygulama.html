@@ -1,37 +1,98 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<!-- @kafa -->
-<!-- @pwa -->
-<title data-en="Download the App | Smart Home">Uygulamayı İndir | Akıllı Ev</title>
-<meta name="description" content="Akıllı Ev uygulamasını iPhone, Android ya da bilgisayarına kur. Odalar, cihazlar, kameralar, enerji ve otomasyonlar tek ekranda." data-en-content="Install the Smart Home app on iPhone, Android or your computer. Rooms, devices, cameras, energy and automations on one screen.">
-<meta property="og:image" content="/img/kule-gun.webp">
-<script type="module" src="/src/pages/uygulama.js"></script>
-</head>
-<body class="uygulama-sayfa">
-<!-- @ust -->
-<main id="icerik">
-  <section class="u-sahne"><div class="sar izgara">
-    <div class="u-sol" style="--b:1;--u:6">
-      <div class="u-metin">
-        <h1 data-b><span data-en="Smart Home">Akıllı Ev</span> <em data-en="app">uygulaması</em></h1>
-        <p class="buyuk soluk" data-b data-en="Lights, climate, cameras, door lock and energy on one screen.">Işık, iklim, kamera, kapı kilidi ve enerji tek ekranda.</p>
-        <div class="dugmeler"><button class="dugme" type="button" data-kur><i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></button><a class="dugme cizgili" href="./app.html"><i data-ikon="telefon"></i><span data-en="Open in browser">Tarayıcıda aç</span></a></div>
-        <div class="u-kare"><img src="/img/uygulama-kare.svg" width="132" height="132" alt="Uygulamayı telefonda açan kare kod" data-en-alt="QR code that opens the app on a phone"><p data-en="Scan with your phone camera to open the app there.">Telefonda açmak için kamerayla okut.</p></div>
-        <a class="u-cerceve u-ilk" href="./app.html" aria-label="Uygulamayı aç" data-en-aria-label="Open the app"><img class="tema-gun" src="/img/uyg/ev.webp" width="780" height="1520" fetchpriority="high" alt=""><img class="tema-gece" src="/img/uyg/ev-gece.webp" width="780" height="1520" loading="lazy" alt=""></a>
-      </div>
-      <h2 class="gizli" data-en="Features">Özellikler</h2>
-      <ol class="u-ozellik" id="ozellik"></ol>
-    </div>
-    <div class="u-tel" style="--b:8;--u:5"><div class="tel" id="tel"><div class="tel-ekran" id="uyg" role="application" aria-label="Akıllı Ev uygulaması" data-en-aria-label="Smart Home app"></div><i class="tel-ada" aria-hidden="true"></i></div></div>
-  </div></section>
-  <section class="bolum u-kur" id="kur"><div class="sar">
-    <div class="u-kur-bas"><h2 data-b><span data-en="Installation">Kurulum</span></h2><div class="u-sekme" id="kur-sekme" role="tablist" aria-label="Cihaz seç" data-en-aria-label="Choose a device"></div></div>
-    <div id="kur-panel" role="tabpanel" tabindex="0"><ol class="u-adim" id="kur-adim"></ol></div>
-    <p class="u-kur-not soluk" id="kur-not"></p>
-  </div></section>
-</main>
-<dialog class="kur-kutu" id="kur-kutu" aria-labelledby="kur-baslik"><button class="yuvarlak" type="button" data-kapa aria-label="Kapat" data-en-aria-label="Close"><i data-ikon="kapat"></i></button><h2 id="kur-baslik" data-en="Install the app">Uygulamayı kur</h2><p id="kur-metin"></p></dialog>
-<!-- @alt -->
-</body>
+  <head>
+    <!-- @kafa -->
+    <!-- @pwa -->
+    <title data-en="Download the App | Smart Home">Uygulamayı İndir | Akıllı Ev</title>
+    <meta
+      name="description"
+      content="Akıllı Ev uygulamasını iPhone, Android ya da bilgisayarına kur. Odalar, cihazlar, kameralar, enerji ve otomasyonlar tek ekranda."
+      data-en-content="Install the Smart Home app on iPhone, Android or your computer. Rooms, devices, cameras, energy and automations on one screen." />
+    <meta property="og:image" content="/img/kule-gun.webp" />
+    <script type="module" src="/src/pages/uygulama.js"></script>
+  </head>
+  <body class="uygulama-sayfa">
+    <!-- @ust -->
+    <main id="icerik">
+      <section class="u-sahne">
+        <div class="sar izgara">
+          <div class="u-sol" style="--b:1;--u:6">
+            <div class="u-metin">
+              <h1 data-b><span data-en="Smart Home">Akıllı Ev</span> <em data-en="app">uygulaması</em></h1>
+              <p class="buyuk soluk" data-b data-en="Lights, climate, cameras, door lock and energy on one screen.">
+                Işık, iklim, kamera, kapı kilidi ve enerji tek ekranda.
+              </p>
+              <div class="dugmeler">
+                <button class="dugme" type="button" data-kur>
+                  <i data-ikon="indir"></i><span data-en="Download">Uygulamayı indir</span></button
+                ><a class="dugme cizgili" href="./app.html"
+                  ><i data-ikon="telefon"></i><span data-en="Open in browser">Tarayıcıda aç</span></a
+                >
+              </div>
+              <div class="u-kare">
+                <img
+                  src="/img/uygulama-kare.svg"
+                  width="132"
+                  height="132"
+                  alt="Uygulamayı telefonda açan kare kod"
+                  data-en-alt="QR code that opens the app on a phone" />
+                <p data-en="Scan with your phone camera to open the app there.">Telefonda açmak için kamerayla okut.</p>
+              </div>
+              <a class="u-cerceve u-ilk" href="./app.html" aria-label="Uygulamayı aç" data-en-aria-label="Open the app"
+                ><img
+                  class="tema-gun"
+                  src="/img/uyg/ev.webp"
+                  width="780"
+                  height="1520"
+                  fetchpriority="high"
+                  alt="" /><img
+                  class="tema-gece"
+                  src="/img/uyg/ev-gece.webp"
+                  width="780"
+                  height="1520"
+                  loading="lazy"
+                  alt=""
+              /></a>
+            </div>
+            <h2 class="gizli" data-en="Features">Özellikler</h2>
+            <ol class="u-ozellik" id="ozellik"></ol>
+          </div>
+          <div class="u-tel" style="--b:8;--u:5">
+            <div class="tel" id="tel">
+              <div
+                class="tel-ekran"
+                id="uyg"
+                role="application"
+                aria-label="Akıllı Ev uygulaması"
+                data-en-aria-label="Smart Home app"></div>
+              <i class="tel-ada" aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="bolum u-kur" id="kur">
+        <div class="sar">
+          <div class="u-kur-bas">
+            <h2 data-b><span data-en="Installation">Kurulum</span></h2>
+            <div
+              class="u-sekme"
+              id="kur-sekme"
+              role="tablist"
+              aria-label="Cihaz seç"
+              data-en-aria-label="Choose a device"></div>
+          </div>
+          <div id="kur-panel" role="tabpanel" tabindex="0"><ol class="u-adim" id="kur-adim"></ol></div>
+          <p class="u-kur-not soluk" id="kur-not"></p>
+        </div>
+      </section>
+    </main>
+    <dialog class="kur-kutu" id="kur-kutu" aria-labelledby="kur-baslik">
+      <button class="yuvarlak" type="button" data-kapa aria-label="Kapat" data-en-aria-label="Close">
+        <i data-ikon="kapat"></i>
+      </button>
+      <h2 id="kur-baslik" data-en="Install the app">Uygulamayı kur</h2>
+      <p id="kur-metin"></p>
+    </dialog>
+    <!-- @alt -->
+  </body>
 </html>
