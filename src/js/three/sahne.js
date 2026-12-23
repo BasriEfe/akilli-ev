@@ -11,10 +11,12 @@ const kis = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
 // Bir odadan görülebilen komşular: gerisi çizilmez
 const KOMSU = { salon: ['mutfak', 'balkon', 'koridor', 'calisma'], mutfak: ['salon', 'balkon', 'koridor'], yatak: ['banyo1', 'koridor'], banyo1: ['yatak'], cocuk: ['koridor', 'yatak'], calisma: ['koridor', 'salon'], banyo2: ['koridor', 'mutfak'], balkon: ['salon', 'mutfak'], koridor: ['salon', 'mutfak', 'calisma', 'banyo2', 'yatak', 'cocuk'] }
 const SINIR = .28 // daire hazır olana kadar kamera kulenin yanında bekler
+// Uygulamadaki plan görselini çeken kamera (scripts/plan-uret.mjs ile aynı sayılar)
+const PLAN_KAM = { aci: 15, egim: .32, uzak: 28.4 / 2 / Math.tan(7.5 * P / 180) / (1800 / 1240), oran: 1800 / 1240 }
 const nefes = () => new Promise(r => setTimeout(r))
 export class Ev {
   constructor(tuval, { kus = false } = {}) {
-    this.tuval = tuval; this.sadeceKus = kus; this.p = kus ? 1 : 0; this.ph = this.p; this.oda = null; this.gecisK = null; this.fareX = 0; this.fareY = 0; this.zaman = 0; this.calisir = false; this.yavas = false; this.sonraki = []
+    this.tuval = tuval; this.sadeceKus = kus; this.p = kus ? 1 : 0; this.ph = this.p; this.oda = null; this.gecisK = null; this.fareX = 0; this.fareY = 0; this.zaman = 0; this.calisir = false; this.yavas = false; this.sonraki = []; this.q = this.qh = 0
     const r = this.cizici = new THREE.WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: 'high-performance' }); this.isl = new Isleme(r)
     r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false
     this.sahne = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(45, 1, .5, 9000)
@@ -62,7 +64,7 @@ export class Ev {
   ayar() { const c = this.hazir && this.ekranda && !document.hidden && !this.durdur; if (c === this.calisir) return; this.calisir = c; this.son = 0; if (c) this.cizici.setAnimationLoop(t => this.kare(t)); else this.cizici.setAnimationLoop(null) }
   kare(t) {
     // Cihaz ekranı açıkken arka plan ağır ağır yenilenir. Kuş bakışında kimse bir şeye dokunmuyorsa saniyede 20 kare yeter
-    const durgun = !this.oda && !this.gecisK && this.ph > .985 && Math.abs(this.p - this.ph) < .001 && !this.vurguOda && !this.vurguSonuyor && this.dunya.evre === this.dunya.hedef.gece
+    const durgun = this.q === this.qh && !this.oda && !this.gecisK && this.ph > .985 && Math.abs(this.p - this.ph) < .001 && !this.vurguOda && !this.vurguSonuyor && this.dunya.evre === this.dunya.hedef.gece
     if (t - this.son < (this.yavas ? 110 : durgun ? 46 : 0)) return
     const ham = this.son ? t - this.son : 16; this.son = t; const dt = Math.min(.05, ham / 1000); this.zaman += dt
     if (!this.yavas && !this.donuk && !durgun) this.uyarla(ham)
@@ -117,6 +119,7 @@ export class Ev {
   }
   poz(dt) {
     const k = this.kam; const hd = this.icHazir ? this.p : Math.min(this.p, SINIR); this.ph += (hd - this.ph) * (dt ? 1 - Math.exp(-4.2 * dt) : 1); if (Math.abs(hd - this.ph) < .0003) this.ph = hd
+    this.qh += (this.q - this.qh) * (dt ? 1 - Math.exp(-7 * dt) : 1); if (Math.abs(this.q - this.qh) < .0006) this.qh = this.q
     let fov, yakin = .5
     if (this.oda && !this.gecisK) {
       const h = 1 - Math.exp(-9 * dt); this.jiro?.(); this.yaw += (this.yawH - this.yaw) * h; this.pitch += (this.pitchH - this.pitch) * h; this.goz.lerp(this.gozH, 1 - Math.exp(-3.2 * dt))
@@ -125,6 +128,8 @@ export class Ev {
       const t = Math.min(1, this.ph / .88), u = t < .5 ? t : t, q = this.yol.getPoint(u), b = this.bak.getPoint(u), g = 1 - this.ph
       if (this.ph < .3) { const s = Math.sin(this.zaman * .22) * 1.6 * g; q.x += s + this.fareX * 3 * g; q.y += Math.cos(this.zaman * .17) * .8 * g - this.fareY * 2 * g } else if (!this.oda) { const a = .4 * (1 - kis(.7, .95, this.ph)); q.x += this.fareX * a; q.z += this.fareY * a }
       const m = new THREE.Matrix4().lookAt(q, b, this.dik ? V(-kis(.55, .85, this.ph), 1 - kis(.55, .85, this.ph) + .0001, 0).normalize() : V(0, 1, 0)); this.kq = new THREE.Quaternion().setFromRotationMatrix(m); this.kp = q; fov = THREE.MathUtils.lerp(47, 36, kis(.1, .85, this.ph)); yakin = this.ph > .4 ? .6 : 1
+      // Ev telefona küçülürken kamera, uygulamadaki planın kamerasına kayar
+      if (this.qh > 0 && this.ph > .9) { const e = kis(0, 1, this.qh), c = this.planKam(); q.lerp(c.yer, e); this.kq.slerp(c.yon, e); fov = THREE.MathUtils.lerp(fov, c.aci, e); yakin = 1 }
       if (!this.gecisK) { k.position.copy(q); k.quaternion.copy(this.kq) } else {
         const e = this.gecisK.k, hp = this.gozH, a = this.kp.clone().lerp(hp, kis(0, 1, e)); a.y = THREE.MathUtils.lerp(this.kp.y, hp.y, 1 - Math.pow(1 - kis(0, .97, e), 1.7)); const he = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitchH, this.yawH, 0, 'YXZ'))
         const xz = kis(0, .72, e); a.x = THREE.MathUtils.lerp(this.kp.x, hp.x, xz); a.z = THREE.MathUtils.lerp(this.kp.z, hp.z, xz); k.position.copy(a); k.quaternion.copy(this.kq).slerp(he, kis(.34, 1, e)); fov = THREE.MathUtils.lerp(36, this.icFov(), kis(.2, 1, e)); yakin = e > .5 ? .05 : .6
@@ -132,6 +137,19 @@ export class Ev {
     }
     if (this.yak) fov *= 1 - this.yak * .25
     k.fov = fov; k.near = yakin; k.updateProjectionMatrix(); k.updateMatrixWorld()
+  }
+  planKam() {
+    if (this.pk?.en === this.en) return this.pk
+    const { aci, egim, uzak, oran } = PLAN_KAM, yer = V(0, uzak * Math.cos(egim), uzak * Math.sin(egim) - .35), yon = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(yer, V(0, 0, -.35), V(0, 1, 0)))
+    return (this.pk = { en: this.en, yer, yon, aci: 2 * Math.atan(Math.tan(aci / 2 * P / 180) * Math.max(1, oran / this.en)) * 180 / P })
+  }
+  // Plan görselinin tuvalde kapladığı dikdörtgen: iki oda köşesi izdüşürülür, yüzdelerden geri hesaplanır
+  planKutu(PLAN) {
+    const c = this.planKam(), k = new THREE.PerspectiveCamera(c.aci, this.en, 1, 400); k.position.copy(c.yer); k.quaternion.copy(c.yon); k.updateMatrixWorld()
+    const iz = (x, z) => { const q = V(x, 2.95, z).project(k); return [(q.x + 1) / 2 * this.w, (1 - q.y) / 2 * this.h] }
+    const [a, b] = [ODALAR.balkon.kutu, ODALAR.cocuk.kutu], p = iz(a[0], a[2]), r = iz(b[1], b[3]), [u] = PLAN.balkon, w = PLAN.cocuk[2]
+    const gen = (r[0] - p[0]) / (w[0] - u[0]) * 100, boy = (r[1] - p[1]) / (w[1] - u[1]) * 100
+    return { x: p[0] - u[0] / 100 * gen, y: p[1] - u[1] / 100 * boy, w: gen, h: boy }
   }
   icFov() { return this.en < .95 ? 80 : 66 }
   // Kuş bakışından odaya iniş

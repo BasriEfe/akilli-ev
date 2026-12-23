@@ -39,7 +39,7 @@ function coz(adres) {
 }
 
 // --- Gezinme ---
-let yol = coz(location.hash.slice(2)), simdiki = null, govde
+let yol = coz(tam || location.hash.startsWith('#/') ? location.hash.slice(2) : ''), simdiki = null, govde
 const yigin = [] // telefon çerçevesinde geri dönüş yolu (tam sayfada tarayıcının geçmişi kullanılır)
 let derinlik = 0
 
@@ -143,7 +143,9 @@ setInterval(() => { if (document.hidden) return; const s = saat(); kok.querySele
 addEventListener('resize', isaretle)
 
 dilDegisince(cerceve); bagla(kok); cerceve()
-let kilit = !tam && !location.hash && kilitEkrani(kok, () => { document.body.classList.remove('kilitte'); kilit = null })
+const kilitli = !tam && !location.hash && kok.dataset.kilit !== 'yok'
+let kilit = kilitli ? kilitEkrani(kok, () => { document.body.classList.remove('kilitte'); kilit = null }) : null
 if (kilit) { document.body.classList.add('kilitte'); kilit.e.querySelector('time').textContent = saat(); baglariYaz(kok) }
 
-export const ekranAc = y => { kilit?.ac(); git(y) }
+// Tanıtım sayfaları telefondaki ekranı buradan değiştirir
+export const ekranAc = (y, secenek) => { kilit?.ac(); git(y, secenek) }

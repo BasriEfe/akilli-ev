@@ -193,6 +193,7 @@ button.kutu:active { transform: scale(.97) }
 
 /* Oda açıkken plan ekranın en üstüne kayabilsin diye altta yer açılır */
 @media (max-width: 899px) { .ekr-ev.oda-acik { padding-bottom: 100vh; overflow: hidden } }
+.tel .ekr-ev.oda-acik { padding-bottom: 640px; overflow: hidden }
 
 /* Büyük sürgü: dolu kısmı parmakla sürüklenir */
 .surgu { --d: 0%; position: relative; height: 62px; border-radius: var(--yr); overflow: hidden; background: var(--kart); display: flex; align-items: center; justify-content: space-between; padding: 0 1.1rem; isolation: isolate }
