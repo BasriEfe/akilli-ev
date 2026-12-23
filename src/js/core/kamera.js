@@ -1,11 +1,49 @@
-// Güvenlik kamerası görüntüsü: tuvale çizilen canlı sahne (3D ekranlar ve arayüz ortak kullanır)
+// Güvenlik kamerası görüntüsü: evin içinden alınmış kare, üstüne saat, kayıt ışığı ve hareket kutusu çizilir.
+// 3D ekranlar, cihaz paneli ve uygulama aynı fonksiyonu kullanır.
 import { genel } from './store.js'
-const P = Math.PI
-const yazi = (c, t, x, y, b, r = '#f3ead9', f = 'Figtree Variable, sans-serif', h = 'center') => { c.fillStyle = r; c.font = `${b}px ${f}`; c.textAlign = h; c.textBaseline = 'middle'; c.fillText(t, x, y) }
+
+const kareler = {}
+// Kareyi ilk istendiğinde indirir, gelene kadar düz zemin gösterilir
+function kare(yer) {
+  const ad = `${yer}-${genel.gece ? 'gece' : 'gun'}`
+  if (!kareler[ad]) { kareler[ad] = new Image(); kareler[ad].src = `${import.meta.env.BASE_URL}img/kamera/${ad}.webp` }
+  return kareler[ad]
+}
+
+function yazi(c, metin, x, y, boy, hiza) {
+  c.font = `600 ${boy}px "Figtree Variable", sans-serif`
+  c.textAlign = hiza; c.textBaseline = 'middle'
+  c.shadowColor = '#000a'; c.shadowBlur = boy * .4
+  c.fillStyle = '#fff'; c.fillText(metin, x, y)
+  c.shadowBlur = 0
+}
+
+// Kapıdaki ziyaretçi: yüzü seçilmeyen yumuşak bir siluet ve hareket algılama kutusu
+function ziyaretci(c, w, h, z) {
+  const x = w * .56, y = h * (.02 * Math.sin(z * 1.4)), koyu = genel.gece ? '#1c2321' : '#26304a'
+  c.save(); c.filter = `blur(${Math.max(2, w * .008)}px)`; c.fillStyle = koyu
+  c.beginPath(); c.ellipse(x, h * .34 + y, w * .052, h * .1, 0, 0, 7); c.fill()
+  c.beginPath(); c.roundRect(x - w * .115, h * .45 + y, w * .23, h * .62, w * .07); c.fill(); c.restore()
+  c.strokeStyle = '#e2c08e'; c.lineWidth = Math.max(1.5, w * .004)
+  const k = w * .04, [x0, y0, x1, y1] = [x - w * .15, h * .19 + y, x + w * .15, h * .93]
+  c.beginPath()
+  for (const [px, py, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { c.moveTo(px + k * sx, py); c.lineTo(px, py); c.lineTo(px, py + k * sy) }
+  c.stroke()
+}
+
+// c: tuval bağlamı, yer: kapi | koridor | cocuk, z: saniye, biri: kapıda biri var mı
 export function kameraCiz(c, w, h, yer, z, biri) {
-  const g = genel.gece, r = (a, b) => (g ? b : a); c.fillStyle = r('#cfc2aa', '#1c2622'); c.fillRect(0, 0, w, h)
-  if (yer === 'cocuk') { c.fillStyle = r('#b79b78', '#22302a'); c.beginPath(); c.moveTo(0, h); c.lineTo(w * .15, h * .58); c.lineTo(w * .85, h * .58); c.lineTo(w, h); c.fill(); c.fillStyle = r('#efe6d6', '#4a5f54'); c.beginPath(); c.roundRect(w * .24, h * .52, w * .36, h * .2, 10); c.fill(); c.fillStyle = r('#31507c', '#33483f'); c.beginPath(); c.roundRect(w * .36, h * .55 + Math.sin(z * 1.2) * 2, w * .25, h * .18, 10); c.fill(); c.fillStyle = r('#c99a6f', '#8fb3a1'); c.beginPath(); c.arc(w * .3, h * .58, h * .045, 0, 7); c.fill(); c.fillStyle = r('#ffd9a0', '#bfe0cf'); c.beginPath(); c.arc(w * .75, h * .3, h * .05, 0, 7); c.fill() }
-  else { c.fillStyle = r('#a38b6c', '#16201c'); c.beginPath(); c.moveTo(0, h); c.lineTo(w * .3, h * .62); c.lineTo(w * .7, h * .62); c.lineTo(w, h); c.fill(); for (const x of [.16, .84]) { c.fillStyle = r('#efe6d5', '#3a4b43'); c.fillRect(w * x - w * .045, h * .14, w * .09, h * .66); c.fillRect(w * x - w * .065, h * .1, w * .13, h * .05) } c.strokeStyle = r('#8a6a45', '#4c6157'); c.lineWidth = w * .02; c.beginPath(); c.arc(w / 2, h * .4, w * .2, P, 0); c.lineTo(w * .7, h * .62); c.moveTo(w * .3, h * .4); c.lineTo(w * .3, h * .62); c.stroke(); if (biri) { const y = h * .02 * Math.sin(z * 2); c.fillStyle = r('#1a2c47', '#7f9c8f'); c.beginPath(); c.roundRect(w * .38, h * .48 + y, w * .24, h * .4, w * .05); c.fill(); c.fillStyle = r('#d9a982', '#b9d4c7'); c.beginPath(); c.arc(w / 2, h * .4 + y, w * .08, 0, 7); c.fill(); c.fillStyle = r('#b07a45', '#93ad9f'); c.fillRect(w * .4, h * .62 + y, w * .2, h * .14); c.strokeStyle = '#e2c08e'; c.lineWidth = 2; c.strokeRect(w * .36, h * .3 + y, w * .28, h * .5) } }
-  if (g) { c.fillStyle = 'rgba(160,255,205,.05)'; for (let i = 0; i < h; i += 4) c.fillRect(0, i, w, 1.5) }
-  c.fillStyle = '#ff4d3a'; if (z % 1.6 < 1) { c.beginPath(); c.arc(w * .07, h * .07, w * .014, 0, 7); c.fill() } yazi(c, new Date().toLocaleTimeString('tr-TR'), w * .95, h * .075, Math.max(11, w * .042), '#fff', undefined, 'right')
+  const r = kare(yer)
+  c.fillStyle = genel.gece ? '#111614' : '#b9ad98'; c.fillRect(0, 0, w, h)
+  if (r.complete && r.naturalWidth) {
+    // Kareyi alana kırparak doldurur, çok hafif salınımla canlı durur
+    const o = Math.max(w / r.naturalWidth, h / r.naturalHeight) * 1.03, gw = r.naturalWidth * o, gh = r.naturalHeight * o
+    c.drawImage(r, (w - gw) / 2 + Math.sin(z * .31) * w * .004, (h - gh) / 2 + Math.cos(z * .23) * h * .004, gw, gh)
+  }
+  if (biri) ziyaretci(c, w, h, z)
+  // Sensör gürültüsü: gece daha belirgin
+  c.fillStyle = genel.gece ? '#ffffff12' : '#ffffff0a'
+  for (let i = 0; i < 46; i++) { const a = Math.sin(i * 91.7 + Math.floor(z * 11) * 13.1) * 43758.5, b = Math.sin(i * 47.3 + Math.floor(z * 11) * 7.7) * 24634.6; c.fillRect((a - Math.floor(a)) * w, (b - Math.floor(b)) * h, w * .012, Math.max(1, h * .003)) }
+  if (z % 1.6 < 1) { c.fillStyle = '#ff4d3a'; c.beginPath(); c.arc(w * .055, h * .08, w * .012, 0, 7); c.fill() }
+  yazi(c, new Date().toLocaleTimeString('tr-TR'), w * .955, h * .085, Math.max(11, w * .036), 'right')
 }

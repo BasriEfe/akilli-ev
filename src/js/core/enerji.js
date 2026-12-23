@@ -2,7 +2,7 @@
 import { genel } from './store.js'
 export const PANEL_KW = 5.2, PIL_KWH = 10, TARIFE = 3.1
 // Saatlik ev tüketimi (kW): sabah kahvesi, öğle, akşam yemeği tepeleri
-const YUK = [.42, .38, .36, .35, .36, .48, .95, 1.72, 1.38, .82, .74, .78, 1.12, .96, .72, .74, .92, 1.36, 2.14, 2.62, 2.2, 1.62, 1.02, .62]
+export const YUK = [.42, .38, .36, .35, .36, .48, .95, 1.72, 1.38, .82, .74, .78, 1.12, .96, .72, .74, .92, 1.36, 2.14, 2.62, 2.2, 1.62, 1.02, .62]
 const HAVA = { gunesli: 1, bulutlu: .48, yagmurlu: .2 }
 export const uretim = (s, hava = genel.hava) => Math.max(0, Math.sin((s - 6.6) / 10.8 * Math.PI)) ** 1.25 * PANEL_KW * .62 * (HAVA[hava] ?? 1)
 // Günün her saati için elektriğin nereden geldiği (kW)

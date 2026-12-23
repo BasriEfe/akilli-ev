@@ -11,29 +11,59 @@ function yukle() {
   return v
 }
 export const durum = yukle()
-export const genel = { mod: depo.oku('ozd-mod', ''), gece: depo.oku('ozd-gece', '0') === '1', hava: depo.oku('ozd-hava', 'gunesli') }
+export const genel = { mod: depo.oku('ozd-mod', ''), modZ: +depo.oku('ozd-mod-z', '0'), gece: depo.oku('ozd-gece', '0') === '1', hava: depo.oku('ozd-hava', 'gunesli') }
 const dinleyen = new Set()
 export const dinle = f => { dinleyen.add(f); return () => dinleyen.delete(f) }
-const haber = (tur, id) => dinleyen.forEach(f => f(tur, id))
+const haber = (tur, id, ek) => dinleyen.forEach(f => f(tur, id, ek))
 let bekle
 const kaydet = () => { clearTimeout(bekle); bekle = setTimeout(() => {
   // "_" ile başlayan alanlar anlık animasyon bilgisidir, kaydedilmez
   depo.yaz(ANAHTAR, JSON.stringify(durum, (k, v) => (k[0] === '_' ? undefined : v)))
 }, 250) }
-export function ayarla(id, yama, yay = true) {
+export function ayarla(id, yama, yay = true, sessiz = false) {
   if (!durum[id]) return
-  Object.assign(durum[id], yama); kaydet(); haber('cihaz', id)
+  const once = { ...durum[id] }
+  // Cihazın ne zaman açıldığı tutulur: uygulama "2 saattir açık" diyebilsin
+  if ('on' in yama && !!yama.on !== !!once.on) yama = { ...yama, acildi: yama.on ? Date.now() : 0 }
+  if (toplu) sakla(id, yama)
+  Object.assign(durum[id], yama); kaydet(); haber('cihaz', id, { once, yama, yerel: yay, toplu: !!toplu || sessiz })
   if (yay) kanal?.postMessage({ t: 'cihaz', id, yama })
+}
+// Birden çok değişikliği tek iş sayar (sahne, otomasyon). Dönen kayıtla hepsi geri alınabilir
+let toplu = null, kesme = 0
+const sakla = (id, yama) => { for (const k in yama) if (k[0] !== '_' && k !== 'acildi' && JSON.stringify(durum[id][k]) !== JSON.stringify(yama[k])) (toplu[id] ??= {})[k] ??= structuredClone(durum[id][k]) }
+export function birlikte(is) {
+  toplu = {}; const g = { ...genel }
+  try { is() } finally { const once = toplu; toplu = null; sonIs = { once, genel: { mod: g.mod, gece: g.gece } } }
+  return Object.keys(sonIs.once).length
+}
+// Değişiklikler sırayla görünür (ışıklar tek tek yanar) ama eski hâlleri baştan saklanır
+export function sirayla(l, ara = 230) {
+  const k = kesme; if (toplu) for (const [id, yama] of l) sakla(id, yama)
+  l.forEach(([id, yama], i) => setTimeout(() => k === kesme && ayarla(id, yama, true, true), i * ara))
+}
+let sonIs = null
+export function geriAl() {
+  if (!sonIs) return
+  const { once, genel: g } = sonIs; sonIs = null; kesme++
+  for (const id in once) ayarla(id, once[id], true, true); genelAyarla(g); haber('geri')
 }
 export function genelAyarla(yama, yay = true) {
   Object.assign(genel, yama)
   if ('mod' in yama) depo.yaz('ozd-mod', genel.mod)
+  if ('modZ' in yama) depo.yaz('ozd-mod-z', genel.modZ)
   if ('gece' in yama) depo.yaz('ozd-gece', genel.gece ? '1' : '0')
   if ('hava' in yama) depo.yaz('ozd-hava', genel.hava)
-  haber('genel'); if (yay) kanal?.postMessage({ t: 'genel', yama })
+  haber('genel', null, { yama, yerel: yay }); if (yay) kanal?.postMessage({ t: 'genel', yama })
 }
-kanal?.addEventListener('message', ({ data }) => (data.t === 'cihaz' ? ayarla(data.id, data.yama, false) : genelAyarla(data.yama, false)))
-export const sifirla = () => { const v = varsayilan(); for (const i in v) ayarla(i, v[i]); genelAyarla({ mod: '' }) }
+// Başka sekmeden gelen haberler. "kayit" evin günlüğüne eklenen satırdır
+kanal?.addEventListener('message', ({ data }) => {
+  if (data.t === 'cihaz') ayarla(data.id, data.yama, false)
+  else if (data.t === 'genel') genelAyarla(data.yama, false)
+  else haber(data.t, data.v)
+})
+export const yayinla = (t, v) => kanal?.postMessage({ t, v })
+export const sifirla = () => { const v = varsayilan(); birlikte(() => { for (const i in v) ayarla(i, v[i]); genelAyarla({ mod: '' }) }) }
 // Anlık güç (W): cihaz kataloğundaki tüketim ve duruma göre
 export const guc = id => {
   const c = CIHAZ[id], s = durum[id]; if (!c.watt) return 0
@@ -80,6 +110,11 @@ export const MODLAR = {
 }
 export function modUygula(ad) {
   const m = MODLAR[ad], y = m.yap()
-  for (const id in y) if (durum[id]) ayarla(id, y[id])
-  genelAyarla({ mod: ad, ...(m.gece !== undefined ? { gece: m.gece } : {}) })
+  const n = birlikte(() => {
+    for (const id in y) if (durum[id]) ayarla(id, y[id])
+    genelAyarla({ mod: ad, modZ: Date.now(), ...(m.gece !== undefined ? { gece: m.gece } : {}) })
+  })
+  haber('sahne', ad, { n }); return n
 }
+// Sahne uygulanınca kaç cihazın değişeceği (düğmenin altındaki özet)
+export const modSayisi = ad => { const y = MODLAR[ad].yap(); return Object.keys(y).filter(id => durum[id]).length }

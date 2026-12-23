@@ -1,6 +1,6 @@
 // Sayfadaki küçük canlı parçalar: HTML'deki data-* işaretleri evin durumuna bağlanır
 // data-oz="cihaz" kısa durum, data-tog="cihaz" aç/kapat, data-mod="sahne", data-watt="oda|*" anlık güç
-import { durum, dinle, guce, ayarla, modUygula, genel, odaGucu, toplamGuc, MODLAR, olay } from '../core/store.js'
+import { durum, dinle, guce, ayarla, modUygula, genel, odaGucu, toplamGuc, MODLAR, olay, geriAl } from '../core/store.js'
 import { dilDegisince, sayi } from '../core/i18n.js'
 import { ozet } from './panel.js'
 import { cal } from './ses.js'
@@ -15,9 +15,9 @@ export function guncelle(kok = document) {
 export function bagla(kok = document) {
   kok.addEventListener('click', e => {
     const t = e.target.closest('[data-tog]')
-    if (t) { e.preventDefault(); const id = t.dataset.tog, v = !acikMi(id); 'on' in durum[id] ? guce(id, v) : ayarla(id, { acik: v ? 100 : 0 }); cal(v ? 'ac' : 'kapa') }
+    if (t) { e.preventDefault(); const id = t.dataset.tog, v = !acikMi(id); 'on' in durum[id] ? guce(id, v) : ayarla(id, { acik: v ? 100 : 0 }); cal(v ? 'ac' : 'kapa'); navigator.vibrate?.(8) }
     const m = e.target.closest('button[data-mod]')
-    if (m) { modUygula(m.dataset.mod); cal('gecis'); const a = MODLAR[m.dataset.mod].ad; olay([`${a[0]} sahnesi uygulandı.`, `${a[1]} scene applied.`]) }
+    if (m) { modUygula(m.dataset.mod); cal('gecis'); const a = MODLAR[m.dataset.mod].ad; olay([`${a[0]} sahnesi uygulandı.`, `${a[1]} scene applied.`], { ad: ['Geri al', 'Undo'], yap: geriAl }) }
   })
   let bekle; const g = () => { cancelAnimationFrame(bekle); bekle = requestAnimationFrame(() => guncelle(kok)) }
   dinle(g); dilDegisince(g); guncelle(kok)
