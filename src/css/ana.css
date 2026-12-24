@@ -71,10 +71,10 @@
   opacity: 0;
   pointer-events: none;
 }
-/* İlk giriş: yükleme ekranı da kâğıt da aynı beyaz, geçiş görünmez */
-.beyaz-giris,
-.beyaz-giris body,
-.beyaz-giris .sahne {
+/* İlk giriş: yükleme ekranı da kâğıt da aynı beyaz, geçiş görünmez. Giriş bitince sayfa kendi zeminine döner */
+.beyaz-giris:not(.sahnede),
+.beyaz-giris:not(.sahnede) body,
+.beyaz-giris:not(.sahnede) .sahne {
   background: #fff;
 }
 .beyaz-giris:not(.cizildi) #ev {

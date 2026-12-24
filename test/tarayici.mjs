@@ -33,8 +33,8 @@ async function sun(inmez = () => false) {
 }
 const SITE = await sun()
 // Yeni bir Chrome'da sayfayı açar, iş bitince kapatır
-async function sayfada(adres, { w = 390, h = 844, dil = 'tr', once, sure = 20 } = {}, is) {
-  const { t, b, s } = await ac({ w, h, reducedMotion: 'reduce' })
+async function sayfada(adres, { w = 390, h = 844, dil = 'tr', hareket = 'reduce', once, sure = 20 } = {}, is) {
+  const { t, b, s } = await ac({ w, h, reducedMotion: hareket })
   try {
     await b.addInitScript(d => localStorage.setItem('ozd-dil', d), dil)
     await once?.(s)
@@ -95,6 +95,16 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
     sayfada('index.html', { once: s => s.route('**/hdri/*', () => {}), sure: 40 }, async s => {
       assert.ok(await s.locator('#yedek').isVisible())
       assert.ok(await s.getByRole('button', { name: 'Tekrar dene' }).isVisible())
+    }))
+
+  it('ilk ziyarette giriş çizimi bitince yazılar akşam zemininde okunuyor', () =>
+    sayfada('index.html', { w: 1440, h: 900, hareket: 'no-preference', sure: 40 }, async s => {
+      await s.waitForSelector('html.sahnede', { timeout: 30000, state: 'attached' })
+      const renk = await s.evaluate(() => [
+        getComputedStyle(document.querySelector('#durum-cumle')).color,
+        getComputedStyle(document.body).backgroundColor
+      ])
+      assert.ok(karsitlik(...renk) >= 4.5, renk.join(' / '))
     }))
 
   it('boş form ilk hataya, gönderilen form teşekkür başlığına odaklanır', () =>
