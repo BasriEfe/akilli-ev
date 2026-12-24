@@ -1,7 +1,7 @@
 // Ana sayfa: çizimden gerçeğe, kuleden eve, kuş bakışından odaya
 import '../css/ana.css'
 import '../css/bolumler.css'
-import { kabuk, lenis, bildir, azHareket, imlecYazi, tekrarDene } from '../js/ui/kabuk.js'
+import { kabuk, lenis, bildir, azHareket, imlecYazi, tekrarDene, ilerledikce } from '../js/ui/kabuk.js'
 import { T, dilDegisince, depo } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../js/core/devices.js'
 import { ikon, odaIkon } from '../js/ui/ikon.js'
@@ -32,22 +32,33 @@ await new Promise(r => {
   requestAnimationFrame(() => setTimeout(r))
   setTimeout(r, 250)
 })
-const [Ev, Cizim] = await Promise.all([
-  import('../js/three/sahne.js').then(m => m.Ev),
-  import('../js/three/cizim.js').then(m => m.Cizim)
-]).catch(e => {
+const [Ev, Cizim] = await ilerledikce(
+  () =>
+    Promise.all([
+      import('../js/three/sahne.js').then(m => m.Ev),
+      import('../js/three/cizim.js').then(m => m.Cizim)
+    ]),
+  20
+).catch(e => {
   console.error(e)
   setTimeout(tekrarDene, 2500)
   return []
 })
-try {
-  ev = new Ev($('#ev'))
-} catch {
+// 3D açılamazsa ya da inmezse kulenin sabit görseli gösterilir, sayfanın geri kalanı aynen çalışır
+function sabitGorsel() {
   console.info('3D açılamadı, sabit görsel gösteriliyor')
+  if (ev) ev.durdur = true
+  ev = undefined
   $('#yedek').hidden = false
   $('#ev').hidden = true
   $('#ic-yukle').remove()
+  kok.classList.remove('cizimde')
   kok.classList.add('webgl-yok')
+}
+try {
+  ev = new Ev($('#ev'))
+} catch {
+  sabitGorsel()
 }
 if (ev) ev.sakin = azHareket
 durakOlc()
@@ -481,19 +492,25 @@ const icYaz = q => {
     T(['Ev hazırlanıyor', 'Preparing the house']) + ` ${T([`%${Math.round(q * 100)}`, `${Math.round(q * 100)}%`])}`
   if (q >= 1) ic.remove()
 }
+let evGeldi = false
 const on = kabuk({
-  beyaz: girisVar,
   yukle:
     ev &&
     (async i => {
       if (girisVar) ev.p = ev.ph = 0
       if (dogrudan) {
         await ev.yukle(i)
+        evGeldi = true
         ic.remove()
         return
       }
       await ev.yukleDis(i)
-      ev.yukleIc(icYaz, girisSonu).catch(e => console.error(e))
+      evGeldi = true
+      ev.yukleIc(icYaz, girisSonu).catch(e => {
+        console.error(e)
+        ic.remove()
+        tekrarDene()
+      })
       if (girisVar) {
         ev.durdur = true
         ev.ayar()
@@ -501,8 +518,13 @@ const on = kabuk({
     })
 })
 on.then(async () => {
+  if (ev && !evGeldi) {
+    sabitGorsel()
+    durakOlc()
+    oku()
+  }
   if (ev && !girisVar) ev.durdur = false
-  if (girisVar) {
+  if (ev && girisVar) {
     await girisOyna()
     girisBitti()
   } else {

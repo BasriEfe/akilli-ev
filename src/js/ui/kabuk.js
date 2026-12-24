@@ -46,6 +46,19 @@ export const tekrarDene = () =>
     ad: ['Tekrar dene', 'Try again'],
     yap: () => location.reload()
   })
+// İş belirtilen süre boyunca hiç ilerlemezse beklemeyi bırakır. Arka plandaki sekmede geçen süre sayılmaz
+export const ilerledikce = (is, sn) =>
+  new Promise((oldu, olmadi) => {
+    let gecen = 0
+    const sayac = setInterval(() => {
+      if (document.hidden || ++gecen < sn) return
+      clearInterval(sayac)
+      olmadi(new Error(`${sn} saniyedir cevap yok`))
+    }, 1000)
+    is(() => (gecen = 0))
+      .then(oldu, olmadi)
+      .finally(() => clearInterval(sayac))
+  })
 // --- Preloader: gerçek yükleme yüzdesi ---
 function yukleyici(is) {
   const y = $('#yukleyici'),
@@ -65,17 +78,32 @@ function yukleyici(is) {
   } catch {
     /* */
   }
-  const resim = [...document.images].filter(i => i.loading !== 'lazy'),
-    isler = [document.fonts.ready, ...resim.map(i => (i.complete ? 1 : new Promise(r => (i.onload = i.onerror = r))))]
+  // Yazı tipleri ve ilk ekranın görselleri beklenir. 8 saniyede gelmeyen dosya sayfayı kapalı tutmaz, gelince yerine oturur
+  const resim = [...document.images].filter(i => i.loading !== 'lazy' && !i.complete),
+    isler = [
+      document.fonts.ready,
+      ...resim.map(i => new Promise(r => ['load', 'error'].forEach(o => i.addEventListener(o, r, { once: true }))))
+    ].map(x => ilerledikce(() => x, 8).catch(() => {}))
   let n = 0
   const taban = is ? 0.1 : 1
   isler.forEach(x =>
-    Promise.resolve(x).then(() => {
+    x.then(() => {
       n++
       hedef = Math.max(hedef, (n / isler.length) * taban)
     })
   )
-  const hep = Promise.all([...isler, is?.(q => (hedef = Math.max(hedef, 0.1 + q * 0.9)))])
+  // 3D ev büyük olduğu için süresine değil ilerlemesine bakılır
+  const ev3d =
+    is &&
+    ilerledikce(
+      ilerledi =>
+        is(q => {
+          ilerledi()
+          hedef = Math.max(hedef, 0.1 + q * 0.9)
+        }),
+      20
+    )
+  const hep = Promise.all([...isler, ev3d])
     .then(() => (hedef = 1))
     .catch(e => {
       console.error(e)
