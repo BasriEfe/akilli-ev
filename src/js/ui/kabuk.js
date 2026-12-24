@@ -350,14 +350,28 @@ export function kabuk({ yukle } = {}) {
   $('#menu')
     .querySelectorAll('a')
     .forEach((a, i) => a.style.setProperty('--i', i))
+  // Telefon menüsü açıkken arkadaki sayfa klavyeye ve ekran okuyucuya kapanır, menü kapanınca odak düğmeye döner
+  const arkasi = document.querySelectorAll('.atla, main, footer, #btn-asistan, #asistan')
+  const acikMi = () => ust.classList.contains('menu-acik')
+  const menuAdi = () =>
+    m.setAttribute('aria-label', T(acikMi() ? ['Menüyü kapat', 'Close menu'] : ['Menüyü aç', 'Open menu']))
   const menu = v => {
     ust.classList.toggle('menu-acik', v)
     m.setAttribute('aria-expanded', v)
+    menuAdi()
+    arkasi.forEach(e => (e.inert = v))
     v ? lenis?.stop() : lenis?.start()
   }
-  m.onclick = () => menu(!ust.classList.contains('menu-acik'))
-  addEventListener('keydown', e => e.key === 'Escape' && ust.classList.contains('menu-acik') && menu(false))
+  const menuDegistir = () => {
+    menu(!acikMi())
+    const hedef = acikMi() ? $('#menu a') : m
+    hedef.focus({ preventScroll: true })
+  }
+  m.onclick = menuDegistir
+  addEventListener('keydown', e => e.key === 'Escape' && acikMi() && menuDegistir())
   matchMedia('(min-width:1100px)').addEventListener('change', () => menu(false))
+  addEventListener('pageshow', e => e.persisted && menu(false)) // geri tuşuyla dönülen sayfada menü kapalıdır
+  dilDegisince(menuAdi)
   const sg = () => {
     s.innerHTML = ikon(sesAcik ? 'ses' : 'sessiz')
     s.setAttribute('aria-pressed', sesAcik)
