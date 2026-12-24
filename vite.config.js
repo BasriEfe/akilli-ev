@@ -35,33 +35,38 @@ const cozucuTek = () => ({
 const cevrimdisi = () => ({
   name: 'cevrimdisi',
   apply: 'build',
-  generateBundle(_, b) {
-    const l = new Set(),
-      gez = ad => {
-        const c = b[ad]
-        if (!c || l.has('./' + ad)) return
-        l.add('./' + ad)
-        c.viteMetadata?.importedCss.forEach(x => l.add('./' + x))
-        c.imports?.forEach(gez)
-        c.dynamicImports?.forEach(gez)
-      }
-    for (const c of Object.values(b)) if (c.type === 'chunk' && c.isEntry && c.name === 'app') gez(c.fileName)
-    for (const a in b) if (/(marcellus|figtree|cormorant(-garamond)?)-latin.*\.woff2$/.test(a)) l.add('./' + a)
-    const img = readdirSync(resolve(kok, 'public/img'))
-        .filter(f => /^(oda|kule|uygulama)-/.test(f))
-        .map(f => './img/' + f),
-      ch = readdirSync(resolve(kok, 'public/img/cihaz')).map(f => './img/cihaz/' + f)
-    const liste = ['./app.html', './uygulama.webmanifest', './favicon.svg', './favicon.png', ...l, ...img, ...ch],
-      h = createHash('sha1').update(liste.join())
-    for (const f of [...img, ...ch]) h.update(readFileSync(resolve(kok, 'public', f)))
-    h.update(readFileSync(resolve(kok, 'app.html')))
-    this.emitFile({
-      type: 'asset',
-      fileName: 'sw.js',
-      source: readFileSync(resolve(kok, 'src/sw.js'), 'utf8')
-        .replace('__SURUM__', h.digest('hex').slice(0, 10))
-        .replace('__LISTE__', JSON.stringify(liste))
-    })
+  generateBundle: {
+    order: 'post', // Vite yalnızca stil taşıyan boş betikleri sildikten sonra: liste gerçekten var olan dosyalardan oluşur
+    handler(_, b) {
+      const l = new Set(),
+        gez = ad => {
+          const c = b[ad]
+          if (!c || l.has('./' + ad)) return
+          l.add('./' + ad)
+          c.viteMetadata?.importedCss.forEach(x => l.add('./' + x))
+          c.imports?.forEach(gez)
+          c.dynamicImports?.forEach(gez)
+        }
+      for (const c of Object.values(b)) if (c.type === 'chunk' && c.isEntry && c.name === 'app') gez(c.fileName)
+      for (const a in b) if (/(marcellus|figtree|cormorant(-garamond)?)-latin.*\.woff2$/.test(a)) l.add('./' + a)
+      const img = readdirSync(resolve(kok, 'public/img'))
+          .filter(f => /^(oda|kule|uygulama)-/.test(f))
+          .map(f => './img/' + f),
+        ch = readdirSync(resolve(kok, 'public/img/cihaz')).map(f => './img/cihaz/' + f)
+      const acilis = ['./app.html', './uygulama.webmanifest', './favicon.svg', './favicon.png', ...l],
+        gorsel = [...img, ...ch],
+        h = createHash('sha1').update([...acilis, ...gorsel].join())
+      for (const f of gorsel) h.update(readFileSync(resolve(kok, 'public', f)))
+      h.update(readFileSync(resolve(kok, 'app.html')))
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: readFileSync(resolve(kok, 'src/sw.js'), 'utf8')
+          .replace('__SURUM__', h.digest('hex').slice(0, 10))
+          .replace('__ACILIS__', JSON.stringify(acilis))
+          .replace('__GORSEL__', JSON.stringify(gorsel))
+      })
+    }
   }
 })
 // Arama motorları ve paylaşım: başlık ile açıklama sayfadan okunur, canonical, Open Graph, JSON-LD ve site haritası üretilir
