@@ -5,8 +5,8 @@
 <link rel="icon" href="/favicon.png" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <script>
-  /* Tema ve dil ilk boyamadan önce uygulanır, beyaz parlama olmaz */
+  /* Tema ve dil ilk boyamadan önce uygulanır, beyaz parlama olmaz. Seçim yapılmadıysa site akşam görünümüyle açılır */
   (function(h){var o=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
-  h.dataset.tema=o('ozd-gece')==='1'?'gece':'gunduz';h.lang=o('ozd-dil')==='en'?'en':'tr';h.classList.add('js');
+  h.dataset.tema=o('ozd-aksam')==='0'?'gunduz':'gece';h.lang=o('ozd-dil')==='en'?'en':'tr';h.classList.add('js');
   try{if(sessionStorage.getItem('ozd-gecis')==='1')h.classList.add('gecisle')}catch(e){}})(document.documentElement)
 </script>

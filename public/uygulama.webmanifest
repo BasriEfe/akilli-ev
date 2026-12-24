@@ -7,8 +7,8 @@
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3ead9",
-  "theme_color": "#f3ead9",
+  "background_color": "#0b1422",
+  "theme_color": "#0b1422",
   "icons": [
     {
       "src": "./img/uygulama-192.png",

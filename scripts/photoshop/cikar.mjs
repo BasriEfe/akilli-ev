@@ -58,7 +58,7 @@ export async function ac2({ w, h, tarih = '2026-12-29T10:30:00', gece = false, a
         }
       }
       sessionStorage.setItem('ozd-giris', '1')
-      if (!localStorage.getItem('ozd-gece')) localStorage.setItem('ozd-gece', g ? '1' : '0')
+      if (!localStorage.getItem('ozd-aksam')) localStorage.setItem('ozd-aksam', g ? '1' : '0')
       for (const k in d) if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k])
     },
     [gece, depo, tarih]

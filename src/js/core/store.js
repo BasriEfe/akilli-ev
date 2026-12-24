@@ -20,7 +20,7 @@ export const durum = yukle()
 export const genel = {
   mod: depo.oku('ozd-mod', ''),
   modZ: +depo.oku('ozd-mod-z', '0'),
-  gece: depo.oku('ozd-gece', '0') === '1',
+  gece: depo.oku('ozd-aksam', '1') === '1', // ilk açılış akşam görünümüdür, sonra ziyaretçinin seçimi hatırlanır
   hava: depo.oku('ozd-hava', 'gunesli')
 }
 const dinleyen = new Set()
@@ -93,7 +93,7 @@ export function genelAyarla(yama, yay = true) {
   Object.assign(genel, yama)
   if ('mod' in yama) depo.yaz('ozd-mod', genel.mod)
   if ('modZ' in yama) depo.yaz('ozd-mod-z', genel.modZ)
-  if ('gece' in yama) depo.yaz('ozd-gece', genel.gece ? '1' : '0')
+  if ('gece' in yama) depo.yaz('ozd-aksam', genel.gece ? '1' : '0')
   if ('hava' in yama) depo.yaz('ozd-hava', genel.hava)
   haber('genel', null, { yama, yerel: yay })
   if (yay) kanal?.postMessage({ t: 'genel', yama })

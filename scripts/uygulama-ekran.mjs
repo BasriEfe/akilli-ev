@@ -27,7 +27,7 @@ await Promise.all(
       const s = await b.newPage()
       await s.clock.setFixedTime(new Date(gece ? '2026-12-29T21:41:00' : '2026-12-29T09:41:00'))
       await s.addInitScript(g => {
-        localStorage.setItem('ozd-gece', g ? '1' : '0')
+        localStorage.setItem('ozd-aksam', g ? '1' : '0')
         localStorage.setItem('ozd-oto-gece', '0')
         localStorage.setItem('ozd-plan-gordu', '1')
       }, gece)

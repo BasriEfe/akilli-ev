@@ -72,7 +72,7 @@ HTML5, CSS3, JavaScript (ES modülleri), Vite, Three.js, GSAP + ScrollTrigger, L
 ## Nasıl çalışıyor
 
 - Bütün sayfalar tek bir ev durumunu paylaşır (`src/js/core/store.js`). Uygulamada kapatılan ışık 3D evde de söner, başka sekmede açık olsa bile.
-- Durum, dil, gece görünümü ve ses tercihi tarayıcıda (`localStorage`) saklanır. Sunucu ve veritabanı yoktur.
+- Site ilk açılışta akşam görünümüyle gelir. Durum, dil, görünüm ve ses tercihi tarayıcıda (`localStorage`) saklanır. Sunucu ve veritabanı yoktur.
 - Dil düğmesi sayfayı yenilemez. Türkçe metin HTML'in içindedir, İngilizcesi aynı etiketin `data-en` özelliğinde durur.
 - Her 3D kontrolün bir bağlantısı vardır: `index.html#oda=mutfak&cihaz=kahve`
 - 3D sahnenin temas gölgeleri, ışık taşması ve renk ayarı `src/js/three/isleme.js` içindeki kendi shader'larımızla yapılır.

@@ -69,3 +69,19 @@ test('ana sayfadaki soruların hepsi arama verisinde', () => {
   assert.equal(sss.mainEntity.length, bul(html['index.html'], /<details (name)="sss"/g).length)
   for (const s of sss.mainEntity) assert.match(s.acceptedAnswer.text, /^\S.*\S$/)
 })
+
+test('site akşam görünümüyle açılır, ziyaretçinin seçimi hatırlanır', () => {
+  const betik = oku('src/parca/kafa.html').match(/<script>([\s\S]*?)<\/script>/)[1]
+  const tema = kayit => {
+    const kok = { dataset: {}, classList: { add() {} } }
+    new Function('localStorage', 'sessionStorage', 'document', betik)(
+      { getItem: k => (k === 'ozd-aksam' ? kayit : null) },
+      { getItem: () => null },
+      { documentElement: kok }
+    )
+    return kok.dataset.tema
+  }
+  assert.equal(tema(null), 'gece')
+  assert.equal(tema('1'), 'gece')
+  assert.equal(tema('0'), 'gunduz')
+})

@@ -20,6 +20,10 @@ const yakin = (a, b, fark = 1e-6) => assert.ok(Math.abs(a - b) <= fark, `${a} il
 // Anlık bilgiler (_ ile başlayanlar ve açılma saati) dışında evin durumu
 const resim = () => JSON.stringify(durum, (k, v) => (k[0] === '_' || k === 'acildi' ? undefined : v))
 
+test('Ev ilk açılışta akşam görünümündedir', () => {
+  assert.equal(genel.gece, true)
+})
+
 test('Ev 9 alan, 346 m² ve 54 cihazdan oluşur', () => {
   assert.equal(Object.keys(ODALAR).length, 9)
   assert.equal(topla(Object.values(ODALAR).map(o => o.m2)), 346)
