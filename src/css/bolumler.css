@@ -460,6 +460,10 @@
 }
 
 /* ---------- Evin şu anki durumu ---------- */
+/* Giriş çizimi sürerken sayfanın zemini beyazdır, bölüm kendi zeminini taşır */
+.durum {
+  background: var(--zemin);
+}
 .durum-ic {
   display: grid;
   gap: 2.5rem;

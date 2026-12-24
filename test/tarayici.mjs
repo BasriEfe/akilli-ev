@@ -97,14 +97,18 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
       assert.ok(await s.getByRole('button', { name: 'Tekrar dene' }).isVisible())
     }))
 
-  it('ilk ziyarette giriş çizimi bitince yazılar akşam zemininde okunuyor', () =>
+  it('ilk ziyarette akşam yazıları giriş çizimi sürerken de bitince de okunuyor', () =>
     sayfada('index.html', { w: 1440, h: 900, hareket: 'no-preference', sure: 40 }, async s => {
-      await s.waitForSelector('html.sahnede', { timeout: 30000, state: 'attached' })
-      const renk = await s.evaluate(() => [
-        getComputedStyle(document.querySelector('#durum-cumle')).color,
-        getComputedStyle(document.body).backgroundColor
-      ])
-      assert.ok(karsitlik(...renk) >= 4.5, renk.join(' / '))
+      for (const an of ['cizimde', 'sahnede']) {
+        await s.waitForSelector('html.' + an, { timeout: 30000, state: 'attached' })
+        const renk = await s.evaluate(() => {
+          const yazi = document.querySelector('#durum-cumle')
+          let kutu = yazi
+          while (getComputedStyle(kutu).backgroundColor === 'rgba(0, 0, 0, 0)') kutu = kutu.parentElement
+          return [getComputedStyle(yazi).color, getComputedStyle(kutu).backgroundColor]
+        })
+        assert.ok(karsitlik(...renk) >= 4.5, `${an}: ${renk.join(' / ')}`)
+      }
     }))
 
   it('boş form ilk hataya, gönderilen form teşekkür başlığına odaklanır', () =>
