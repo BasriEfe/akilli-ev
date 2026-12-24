@@ -725,12 +725,6 @@ html[lang='en'] .dil-btn span:last-child {
   will-change: auto;
   transition: none;
 }
-[data-b='kaydir'] .b-k {
-  opacity: var(--o, 0.12);
-  transform: translateY(calc((1 - var(--o, 0)) * 0.3em));
-  filter: blur(calc((1 - var(--o, 0)) * 4px));
-  transition: none;
-}
 .js [data-g] {
   opacity: 0;
   transform: translateY(34px);

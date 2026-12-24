@@ -4,7 +4,7 @@ import Lenis from 'lenis'
 import { dil, dilSec, dilUygula, T, dilDegisince } from '../core/i18n.js'
 import { genel, genelAyarla, dinle as depoDinle } from '../core/store.js'
 import { ikon, ikonlariKoy } from './ikon.js'
-import { belirenler, kaydirma } from './beliren.js'
+import { belirenler } from './beliren.js'
 import { cal, sesSec, acik as sesAcik } from './ses.js'
 import '../core/otomasyon.js'
 import { komut, ONERI, mikVar, dinle, seslendir } from './asistan.js'
@@ -363,7 +363,6 @@ export function kabuk({ yukle } = {}) {
       document.body.classList.toggle('asagi-kayar', scrollY > eskiY && scrollY > 60)
       eskiY = scrollY
     }
-    kaydirma()
   }
   addEventListener('scroll', kay, { passive: true })
   kay()

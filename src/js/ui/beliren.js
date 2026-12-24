@@ -38,31 +38,13 @@ const goz = new IntersectionObserver(
     }),
   { rootMargin: '0px 0px -9% 0px', threshold: 0.05 }
 )
-const kayan = new Set()
 // data-b ile işaretli yazıları ekrana girince gösterir
 export function belirenler(kok = document) {
   kok.querySelectorAll('[data-b]').forEach(e => {
     const eski = e.classList.contains('b-gor')
     if (!e.querySelector('.b-k')) bol(e)
     if (az || eski) return e.classList.add('b-gor', 'b-bitti')
-    if (e.dataset.b === 'kaydir') {
-      kayan.add(e)
-      return
-    }
     goz.observe(e)
   })
   kok.querySelectorAll('[data-g]:not(.g-gor)').forEach((e, i) => goz.observe(e))
-  kaydirma()
-}
-// data-b="kaydir": kelimeler kaydırma ilerledikçe tek tek dolar
-export function kaydirma() {
-  for (const e of kayan) {
-    const r = e.getBoundingClientRect(),
-      h = innerHeight
-    if (r.bottom < -100 || r.top > h + 100) continue
-    const p = Math.min(1, Math.max(0, (h * 0.88 - r.top) / (r.height + h * 0.42))),
-      l = e.querySelectorAll('.b-k'),
-      n = l.length
-    l.forEach((s, i) => s.style.setProperty('--o', Math.min(1, Math.max(0.12, p * (n + 5) - i)).toFixed(3)))
-  }
 }
