@@ -243,6 +243,14 @@
     0 0 0 3px var(--kart),
     0 0 0 5px var(--vurgu);
   transform: scale(0.9);
+  position: relative;
+}
+/* Küçülen düğmenin dokunma alanı çevresindeki halka kadardır */
+.k-renk button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
 }
 .k-tekerlek {
   background: conic-gradient(#ff6a5a, #ffd27a, #8fd08a, #6fc4d8, #6f8cff, #ff6a5a);

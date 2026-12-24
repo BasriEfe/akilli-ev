@@ -543,6 +543,7 @@ button.kutu:active {
   transform: translateY(104%);
   transition: transform 0.55s var(--yay);
   touch-action: none;
+  container-type: inline-size;
 }
 .alt-sayfa.acik {
   transform: none;
@@ -586,6 +587,7 @@ button.kutu:active {
   touch-action: pan-y;
   padding: 0 var(--bos) calc(1.4rem + env(safe-area-inset-bottom));
   display: grid;
+  grid-auto-rows: max-content; /* ekran kısa olsa da satırlar yazısından kısa kalmaz */
   gap: 0.6rem;
   align-content: start;
 }
@@ -611,7 +613,8 @@ button.kutu:active {
   overflow: hidden;
 }
 
-/* Büyük sürgü: dolu kısmı parmakla sürüklenir */
+/* Büyük sürgü: dolu kısmı parmakla sürüklenir.
+   Dolu kısım yazının koyu bir kopyasını taşır, böylece yazı iki zeminde de okunur */
 .surgu {
   --d: 0%;
   position: relative;
@@ -619,44 +622,32 @@ button.kutu:active {
   border-radius: var(--yr);
   overflow: hidden;
   background: var(--kart);
+}
+.surgu,
+.surgu-dolu {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 1.1rem;
-  isolation: isolate;
 }
-.surgu::before {
-  content: '';
+.surgu-dolu {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #e9cd9c, #e2c08e);
-  transform-origin: 0 50%;
-  transform: scaleX(calc(var(--d) / 100%));
-  clip-path: inset(0);
+  background: linear-gradient(90deg, #e9cd9c, #e2c08e) 0 0 / var(--d) 100% no-repeat;
+  color: #0e1a2b;
+  clip-path: inset(0 calc(100% - var(--d)) 0 0);
 }
-@supports not (transform: scaleX(calc(50% / 100%))) {
-  .surgu::before {
-    transform: none;
-    width: var(--d);
-  }
-}
-.surgu label {
+.surgu :is(label, b) {
   display: flex;
   gap: 0.7rem;
   align-items: center;
   font-weight: 600;
-  pointer-events: none;
 }
-.surgu output {
+.surgu :is(output, i) {
+  font-style: normal;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
-.surgu.var,
-.surgu.var .ik {
-  color: #0e1a2b;
-}
-.surgu:not(.var) .ik {
+.surgu label .ik {
   color: var(--vurgu);
 }
 .surgu input {
@@ -686,6 +677,14 @@ button.kutu:active {
 }
 .derece > .ik {
   color: var(--vurgu);
+}
+/* Dar telefonda aralıklar daralır, yazıya yer kalır */
+@container (max-width: 374px) {
+  .derece {
+    grid-template-columns: auto 1fr auto 2.8rem auto;
+    gap: 0.35rem;
+    padding-left: 0.9rem;
+  }
 }
 /* Kayıtların süzgeci: üstteki sekmelerle karışmasın diye tek açılır kutu */
 .baslik-satir select {

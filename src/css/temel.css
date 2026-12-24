@@ -478,6 +478,7 @@ button {
   gap: 0.3rem;
 }
 .yuvarlak {
+  flex: none;
   width: 44px;
   height: 44px;
   border-radius: 50%;

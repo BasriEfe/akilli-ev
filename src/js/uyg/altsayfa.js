@@ -8,8 +8,10 @@ import { guncelle as baglariYaz } from '../ui/bagla.js'
 import { satir } from './parca.js'
 
 // Büyük kaydırıcı: parmağın dolu çubuğu sürüklediği, tek bakışta okunan ayar
-const surgu = (k, i, ad) =>
-  `<div class="surgu" data-surgu="${k}"><label for="s-${k}">${ikon(i, 24)}<span>${T(ad)}</span></label><output></output><input id="s-${k}" type="range" min="0" max="100" step="1"></div>`
+const surgu = (k, i, ad) => {
+  const yazi = `${ikon(i, 24)}<span>${T(ad)}</span>`
+  return `<div class="surgu" data-surgu="${k}"><label for="s-${k}">${yazi}</label><output></output><div class="surgu-dolu" aria-hidden="true"><b>${yazi}</b><i></i></div><input id="s-${k}" type="range" min="0" max="100" step="1"></div>`
+}
 
 // Alttan açılan oda ve cihaz sayfası
 export function altSayfa(kok, { kapat, komsu }) {
@@ -79,8 +81,7 @@ export function altSayfa(kok, { kapat, komsu }) {
         const g = s.querySelector('input')
         if (document.activeElement !== g || +g.value !== d) g.value = d
         s.style.setProperty('--d', d + '%')
-        s.querySelector('output').textContent = m
-        s.classList.toggle('var', d > 0)
+        s.querySelectorAll('output, i').forEach(y => (y.textContent = m))
       }
     e.querySelector('[data-olcum]').textContent = T([
       `Şu an ${i.isi} °C, nem %${i.nem}`,
