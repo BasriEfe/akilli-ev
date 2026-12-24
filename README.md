@@ -8,7 +8,7 @@ Web Tasarımının Temelleri ve Grafik Animasyon 1 derslerinin ortak final proje
 
 ## Kurulum ve çalıştırma
 
-Node.js 20.19 ya da üstü gerekir.
+Node.js 22.12 ya da üstü gerekir (20 serisinde 20.19).
 
 ```bash
 npm install
@@ -21,6 +21,8 @@ Tarayıcıda `http://localhost:5173` açılır. Siteyi telefonda denemek için b
 npm test          # evin hesaplarını, sahneleri, kuralları ve sayfa bağlantılarını dener
 npm run build     # dist/ klasörünü üretir
 npm run preview   # dist/ klasörünü yerelde açar
+
+npm run test:tarayici   # derlenen siteyi gerçek Chrome'da dener: menü, form, taşma, 404, çevrimdışı açılış
 ```
 
 `index.html` dosyasına çift tıklamak yetmez: 3D modeller ve JavaScript modülleri bir yerel sunucu ister.

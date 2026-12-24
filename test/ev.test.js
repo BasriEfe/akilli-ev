@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 // Modüller tarayıcı için yazıldı, testte window ve document'ın yalnızca bu kadarı gerekiyor
 globalThis.window = globalThis
 globalThis.document = { hidden: false, documentElement: {}, querySelectorAll: () => [] }
+// Evin kendi kendine işleyen saatleri ve sekmeler arası kanalı testte kurulmaz, yoksa test bitince süreç kapanmaz
+globalThis.setInterval = () => 0
+delete globalThis.BroadcastChannel
 
 const { ODALAR, CIHAZLAR, CIHAZ, TURLER, turGrubu } = await import('../src/js/core/devices.js')
 const { PLAN } = await import('../src/js/core/plan.js')

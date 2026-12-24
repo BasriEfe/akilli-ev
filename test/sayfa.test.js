@@ -47,6 +47,7 @@ for (const ad of SAYFALAR)
       for (const e of h.match(/<img[\s\S]*?>/g) ?? []) {
         const yol = e.match(/\ssrc="\/?([^"]+)"/)?.[1]
         if (yol) assert.ok(existsSync(new URL('public/' + yol, kok)), `${yol} yok`)
+        assert.match(e, /\swidth="\d+"[\s\S]*\sheight="\d+"/, e)
         assert.match(e, /\salt="/, e)
         if (/\salt="[^"]/.test(e)) assert.match(e, /\sdata-en-alt="[^"]/, e)
       }
