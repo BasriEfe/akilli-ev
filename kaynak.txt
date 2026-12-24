@@ -65,7 +65,7 @@ Sitenin çalışırken ve geliştirilirken kullandığı paketler.
 - Three.js 0.187.0 | https://threejs.org | MIT
 - GSAP 3.15.1 | https://gsap.com | GSAP Standard
 - Lenis 1.3.32 | https://lenis.darkroom.engineering | MIT
-- Draco (çözücü) | https://github.com/google/draco | Apache 2.0
+- Draco | https://github.com/google/draco | Apache 2.0
 - Vite 8.4.4 | https://vite.dev | MIT
 - glTF Transform | https://gltf-transform.dev | MIT
 - Playwright | https://playwright.dev | Apache 2.0
@@ -73,7 +73,7 @@ Sitenin çalışırken ve geliştirilirken kullandığı paketler.
 - Fontsource | https://fontsource.org | MIT
 
 BU PROJE İÇİN YAPILANLAR
-İkonlar, logo, kurşun kalem eskiz, gökdelen, daire ve cihazların çoğu elde yazıldı ya da çizildi. Stok fotoğraf ve hazır ikon paketi yok. Oda ve cihaz görselleri kendi 3D sahnemizden alındı.
+İkonlar, logo, dijital eskiz, gökdelen, daire ve cihazların çoğu bu proje için kodla çizildi. Stok fotoğraf ve hazır ikon paketi yok. Oda ve cihaz görselleri kendi 3D sahnemizden alındı.
 
 LİSANSLAR
 - CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

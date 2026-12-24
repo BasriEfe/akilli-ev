@@ -45,7 +45,7 @@ const G = [
       [`Three.js ${surum('three')}`, 'https://threejs.org', 'MIT'],
       [`GSAP ${surum('gsap')}`, 'https://gsap.com', 'GSAP Standard'],
       [`Lenis ${surum('lenis')}`, 'https://lenis.darkroom.engineering', 'MIT'],
-      ['Draco (çözücü)', 'https://github.com/google/draco', 'Apache 2.0'],
+      ['Draco', 'https://github.com/google/draco', 'Apache 2.0'],
       [`Vite ${surum('vite')}`, 'https://vite.dev', 'MIT'],
       ['glTF Transform', 'https://gltf-transform.dev', 'MIT'],
       ['Playwright', 'https://playwright.dev', 'Apache 2.0'],
@@ -56,8 +56,8 @@ const G = [
   [
     ['Bu proje için yapılanlar', 'Made for this project'],
     [
-      'İkonlar, logo, kurşun kalem eskiz, gökdelen, daire ve cihazların çoğu elde yazıldı ya da çizildi. Stok fotoğraf ve hazır ikon paketi yok. Oda ve cihaz görselleri kendi 3D sahnemizden alındı.',
-      'The icons, logo, pencil sketch, tower, flat and most devices were coded or drawn by hand. No stock photos or icon packs. Room and device images are renders of our own 3D scene.'
+      'İkonlar, logo, dijital eskiz, gökdelen, daire ve cihazların çoğu bu proje için kodla çizildi. Stok fotoğraf ve hazır ikon paketi yok. Oda ve cihaz görselleri kendi 3D sahnemizden alındı.',
+      'The icons, logo, digital sketch, tower, flat and most devices were drawn in code for this project. No stock photos or icon packs. Room and device images are renders of our own 3D scene.'
     ],
     []
   ]
