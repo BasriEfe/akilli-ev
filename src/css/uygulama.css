@@ -350,7 +350,7 @@
     display: none;
   }
   .u-sekme button {
-    padding: 0 0.6rem;
+    padding: 0 clamp(0.35rem, 2.4vw, 0.6rem);
   }
 }
 .u-adim {
@@ -637,8 +637,17 @@
   position: absolute;
   bottom: calc(100% + 4px);
 }
-@media (max-width: 999px) {
+/* Dar çizimde baştaki simgeler eksilir, uygulamanın simgesi kesilmez */
+.c-pencere {
+  container-type: inline-size;
+}
+@container (max-width: 323px) {
   .c-ev.dock > i:nth-child(-n + 2) {
+    display: none;
+  }
+}
+@container (max-width: 215px) {
+  .c-ev.dock > i:nth-child(3) {
     display: none;
   }
 }

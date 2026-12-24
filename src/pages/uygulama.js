@@ -127,9 +127,10 @@ const logo =
   '<b class="c-logo"><svg viewBox="0 0 24 24"><path d="M3.500 10 12 4l8.500 6M5.500 9v10.500h13V9M9.500 19.500V15a2.500 2.500 0 0 1 5 0v4.500"/></svg></b>'
 const paylas =
   '<svg class="ik" viewBox="0 0 24 24" width="22" height="22"><path d="M12 14V3.500M8 7l4-3.500L16 7M8 10.500H6v10h12v-10h-2"/></svg>'
+const AD = ['Akıllı Ev', 'Smart Home']
 const sayfa = `<div class="c-sayfa">${logo}<i></i><i class="kisa"></i></div>`
 const evEkrani = (sinif = '') =>
-  `<div class="c-ev ${sinif}">${'<i></i>'.repeat(5)}<span class="vur-kap">${logo}<small>${'Akıllı Ev'}</small></span></div>`
+  `<div class="c-ev ${sinif}">${'<i></i>'.repeat(5)}<span class="vur-kap">${logo}<small>${T(AD)}</small></span></div>`
 const telefon = ic => `<div class="c-telefon" aria-hidden="true">${ic}</div>`
 const pencere = ic =>
   `<div class="c-pencere" aria-hidden="true"><div class="c-cubuk"><i></i><i></i><i></i></div>${ic}</div>`
@@ -160,7 +161,7 @@ const ADIM = {
     [
       T(["Gelen pencerede Yükle'yi seç.", 'Choose Install in the dialog.']),
       telefon(
-        `${sayfa}<div class="c-soru"><p>${T(['Uygulama yüklensin mi?', 'Install app?'])}</p><div>${logo}<span>Akıllı Ev</span></div><b class="vur">${T(['Yükle', 'Install'])}</b></div>`
+        `${sayfa}<div class="c-soru"><p>${T(['Uygulama yüklensin mi?', 'Install app?'])}</p><div>${logo}<span>${T(AD)}</span></div><b class="vur">${T(['Yükle', 'Install'])}</b></div>`
       )
     ],
     [T(['Akıllı Ev artık ana ekranında.', 'Smart Home is on your home screen.']), telefon(evEkrani())]
@@ -176,7 +177,7 @@ const ADIM = {
     [
       T(["Yükle'yi seç.", 'Choose Install.']),
       pencere(
-        `<div class="c-adres"><u></u></div>${sayfa}<div class="c-soru"><p>${T(['Uygulama yüklensin mi?', 'Install app?'])}</p><div>${logo}<span>Akıllı Ev</span></div><b class="vur">${T(['Yükle', 'Install'])}</b></div>`
+        `<div class="c-adres"><u></u></div>${sayfa}<div class="c-soru"><p>${T(['Uygulama yüklensin mi?', 'Install app?'])}</p><div>${logo}<span>${T(AD)}</span></div><b class="vur">${T(['Yükle', 'Install'])}</b></div>`
       )
     ],
     [T(['Akıllı Ev kendi penceresinde açılır.', 'Smart Home opens in its own window.']), pencere(`${evEkrani('dock')}`)]

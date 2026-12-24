@@ -236,7 +236,7 @@
   white-space: nowrap;
 }
 .ak-dugum small {
-  font-size: var(--yazi-etiket);
+  font-size: clamp(0.72rem, 3.6vw, var(--yazi-etiket));
   color: var(--soluk);
   white-space: nowrap;
 }
