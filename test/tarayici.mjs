@@ -187,6 +187,20 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
         })
     })
 
+  it('her düğmenin, bağlantının ve alanın ekran okuyucuda bir adı var', async () => {
+    const ROL = ['button', 'link', 'slider', 'textbox', 'searchbox', 'combobox', 'checkbox', 'switch', 'radio', 'tab']
+    for (const ad of SAYFALAR)
+      await sayfada(ad + '.html', {}, async (s, b) => {
+        const { nodes } = await (await b.newCDPSession(s)).send('Accessibility.getFullAXTree'),
+          adsiz = nodes.filter(n => !n.ignored && ROL.includes(n.role?.value) && !n.name?.value?.trim())
+        assert.deepEqual(
+          adsiz.map(n => n.role.value),
+          [],
+          ad
+        )
+      })
+  })
+
   it('uygulamada oda sayfasının yazıları sığıyor ve akşam görünümünde okunuyor', async () => {
     for (const dil of ['tr', 'en'])
       await sayfada('app.html#/ev/salon', { w: 320, h: 640, dil }, async s => {
