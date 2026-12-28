@@ -1,7 +1,7 @@
 // 404: karanlık kat. Işık açılınca asansör gelir, seçilen katın kapısı o sayfanın görüntüsüne açılır
-import '../css/sayfa.css'
 import { kabuk, azHareket } from '../js/ui/kabuk.js'
 import { cal } from '../js/ui/ses.js'
+import '../css/sayfa.css'
 const $ = s => document.querySelector(s),
   y = $('#yok'),
   g = $('#gosterge'),

@@ -1,12 +1,12 @@
 // Uygulama tanıtım ve indirme sayfası. Geniş ekranda uygulamanın kendisi telefon çerçevesinde çalışır
 // ve sayfa aşağı indikçe anlatılan özelliğin ekranına geçer.
-import '../css/panel.css'
-import '../css/sayfa.css'
-import '../css/uygulama.css'
 import { kabuk, azHareket } from '../js/ui/kabuk.js'
 import { T, dilDegisince } from '../js/core/i18n.js'
 import { ikon } from '../js/ui/ikon.js'
 import { kurulum, platform } from '../js/ui/kur.js'
+import '../css/panel.css'
+import '../css/sayfa.css'
+import '../css/uygulama.css'
 
 const $ = s => document.querySelector(s),
   B = import.meta.env.BASE_URL

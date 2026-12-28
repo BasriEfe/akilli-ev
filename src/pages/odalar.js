@@ -1,6 +1,4 @@
 // Odalar ve Cihazlar: canlı ev planı, oda şeridi, arama ve cihazı yerinde açıp kapatma
-import '../css/sayfa.css'
-import '../css/odalar.css'
 import { kabuk, lenis, azHareket } from '../js/ui/kabuk.js'
 import { T, sayi, adet, dilDegisince } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ, TURLER, turGrubu } from '../js/core/devices.js'
@@ -10,6 +8,8 @@ import { planHtml, planGuncelle, planYaklas, kisaAd } from '../js/uyg/plan.js'
 import { bagla, guncelle, acilir } from '../js/ui/bagla.js'
 import { ikon, ikonlariKoy } from '../js/ui/ikon.js'
 import { cal } from '../js/ui/ses.js'
+import '../css/sayfa.css'
+import '../css/odalar.css'
 
 const $ = s => document.querySelector(s),
   B = import.meta.env.BASE_URL

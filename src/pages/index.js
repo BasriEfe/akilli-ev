@@ -1,6 +1,4 @@
 // Ana sayfa: çizimden gerçeğe, kuleden eve, kuş bakışından odaya
-import '../css/ana.css'
-import '../css/bolumler.css'
 import { kabuk, lenis, bildir, azHareket, imlecYazi, tekrarDene, ilerledikce } from '../js/ui/kabuk.js'
 import { T, dilDegisince, depo } from '../js/core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../js/core/devices.js'
@@ -11,6 +9,8 @@ import { telefonSahnesi } from '../js/ana/telefon.js'
 import { gunBolumu } from '../js/ana/gun.js'
 import { dalisBolumu } from '../js/ana/dalis.js'
 import { durumBolumu } from '../js/ana/durum.js'
+import '../css/ana.css'
+import '../css/bolumler.css'
 const $ = s => document.querySelector(s),
   kok = document.documentElement
 const dokun = matchMedia('(pointer:coarse)').matches

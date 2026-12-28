@@ -1,10 +1,10 @@
 // İletişim: Konyaaltı haritası, alan alan doğrulanan form ve gönderilince zarfın kapıdan girdiği animasyon
-import '../css/sayfa.css'
-import '../css/iletisim.css'
 import gsap from 'gsap'
 import { kabuk, azHareket } from '../js/ui/kabuk.js'
 import { T, dilDegisince } from '../js/core/i18n.js'
 import { cal } from '../js/ui/ses.js'
+import '../css/sayfa.css'
+import '../css/iletisim.css'
 const $ = s => document.querySelector(s),
   f = $('#form'),
   hatali = new Set()

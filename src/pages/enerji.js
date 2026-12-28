@@ -1,6 +1,4 @@
 // Enerji ve Otomasyon: günün saatine göre akış, sahneler, tüketim grafikleri, tasarruf hesabı ve kurallar
-import '../css/sayfa.css'
-import '../css/enerji.css'
 import { kabuk, azHareket } from '../js/ui/kabuk.js'
 import { T, dilDegisince, sayi } from '../js/core/i18n.js'
 import { ODALAR } from '../js/core/devices.js'
@@ -12,6 +10,8 @@ import { gokyuzu } from '../js/enerji/gokyuzu.js'
 import { planHtml, planGuncelle } from '../js/uyg/plan.js'
 import { bagla } from '../js/ui/bagla.js'
 import { ikon } from '../js/ui/ikon.js'
+import '../css/sayfa.css'
+import '../css/enerji.css'
 const $ = s => document.querySelector(s),
   B = import.meta.env.BASE_URL
 const gk = gokyuzu({ azHareket })

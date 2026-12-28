@@ -1,9 +1,5 @@
 // Akıllı Ev uygulaması: üç sekme (Ev, Cihazlar, Takip).
 // app.html ve tanıtım sayfasındaki telefon aynı kodu kullanır.
-import '../../css/panel.css'
-import '../../css/sayfa.css'
-import '../../css/uygulama.css'
-import '../../css/uyg.css'
 import { T, dil, dilSec, dilDegisince, depo, adet, sayi } from '../core/i18n.js'
 import { ODALAR, CIHAZLAR, CIHAZ } from '../core/devices.js'
 import { durum, genel, genelAyarla, ayarla, dinle, birlikte, geriAl, sifirla, olay, toplamGuc } from '../core/store.js'
@@ -16,6 +12,10 @@ import { evEkrani } from '../uyg/ekran-ev.js'
 import { cihazlarEkrani, cihazEkrani } from '../uyg/ekran-cihazlar.js'
 import { takipEkrani, akisYaz, kayitUygula } from '../uyg/ekran-takip.js'
 import { otomasyonEkrani, ayarEkrani, kilitEkrani } from '../uyg/ekran-diger.js'
+import '../../css/panel.css'
+import '../../css/sayfa.css'
+import '../../css/uygulama.css'
+import '../../css/uyg.css'
 
 const kok = document.querySelector('#uyg')
 const tam = document.body.classList.contains('app-sayfa') // uygulamanın kendi sayfası mı, telefon çerçevesi mi

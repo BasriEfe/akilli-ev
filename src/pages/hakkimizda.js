@@ -1,6 +1,4 @@
 // Tasarım sayfası: canlı stil rehberi (renk, yazı, bileşen) ve Photoshop dosyaları
-import '../css/sayfa.css'
-import '../css/tasarim.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { kabuk, azHareket, lenis } from '../js/ui/kabuk.js'
@@ -8,6 +6,8 @@ import { T, sayi, dilDegisince } from '../js/core/i18n.js'
 import { ikon, IKONLAR } from '../js/ui/ikon.js'
 import { izgaraAcik, izgaraGoster } from '../js/ui/izgara.js'
 import { cal } from '../js/ui/ses.js'
+import '../css/sayfa.css'
+import '../css/tasarim.css'
 
 gsap.registerPlugin(ScrollTrigger)
 lenis?.on('scroll', ScrollTrigger.update)

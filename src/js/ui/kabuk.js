@@ -1,4 +1,5 @@
 // Sayfa kabuğu: preloader, menü, tema, dil, geçişler, imleç, bildirim ve asistan (her sayfada ortak)
+// Ortak stil önce, sayfanın kendi stili sonra yüklenir: aynı ağırlıktaki kurallarda sayfanınki geçerli olur
 import '../../css/temel.css'
 import Lenis from 'lenis'
 import { dil, dilSec, dilUygula, T, dilDegisince } from '../core/i18n.js'
