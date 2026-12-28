@@ -253,7 +253,6 @@
 /* ---------- Bileşenler ---------- */
 .t-pano {
   margin-top: clamp(1.8rem, 4vw, 3.5rem);
-  row-gap: var(--oluk);
 }
 .t-kutu {
   background: var(--kart);
