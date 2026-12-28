@@ -143,7 +143,9 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
 
   it('akşam menüsünün yazıları bembeyaz bir görselin üstünde de okunuyor', () =>
     sayfada('hakkimizda.html', { w: 1440, h: 900 }, async s => {
-      await s.addStyleTag({ content: 'body::after { content: ""; position: fixed; inset: 0; z-index: 89; background: #fff }' })
+      await s.addStyleTag({
+        content: 'body::after { content: ""; position: fixed; inset: 0; z-index: 89; background: #fff }'
+      })
       const oranlar = await zemindeKarsitlik(s, '.marka-ad, .menu a, .dil-btn span')
       assert.equal(Object.keys(oranlar).length, 9)
       assert.ok(Math.min(...Object.values(oranlar)) >= 4.5, JSON.stringify(oranlar))
@@ -235,4 +237,20 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
       assert.equal(etkin, false)
     })
   })
+
+  it('uygulama gece yarısını açık geçirince dünkü kayıtların başlığı "Dün" olur', () =>
+    sayfada(
+      'app.html#/takip/akis',
+      { once: s => s.clock.install({ time: new Date(2026, 11, 31, 23, 59, 30) }) },
+      async s => {
+        const oku = () =>
+          s.evaluate(() => [
+            document.querySelector('[data-canli]').textContent,
+            ...[...document.querySelectorAll('.t-gun h3')].map(e => e.textContent)
+          ])
+        assert.deepEqual(await oku(), ['bugün 15 kayıt', 'Bugün', 'Dün'])
+        await s.clock.runFor(60_000)
+        assert.deepEqual(await oku(), ['bugün 0 kayıt', 'Dün', '30 Aralık'])
+      }
+    ))
 })

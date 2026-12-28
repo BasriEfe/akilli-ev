@@ -48,21 +48,25 @@ const olaySatir =
   k => `<li class="t-${k.tur}${k.onemli ? ' onemli' : ''}"><time>${saatKisa(k.z)}</time><span class="t-ik">${ikon(k.i, 18)}</span>
   ${k.id && CIHAZ[k.id] ? `<button type="button" class="t-ad" data-git="cihaz/${k.id}">${T(k.m)}</button>` : `<span class="t-ad">${T(k.m)}</span>`}
   ${k.ey && Date.now() - k.z < 36e5 ? `<button type="button" class="cip" ${k.ey.git ? `data-git="${k.ey.git}"` : `data-uygula="${k.z}"`}>${T(k.ey.ad)}</button>` : ''}</li>`
-// Listeyi yalnızca değiştiyse yeniden yazar; yeni gelen satır üstten süzülerek girer
+// Gün başlığı. Uygulama gece yarısını açık geçirirse dünden eskiler tarihle yazılır
+const gunBasi = z => new Date(z).setHours(0, 0, 0, 0)
+const gunAdi = z => {
+  const fark = Math.round((gunBasi(Date.now()) - gunBasi(z)) / 864e5)
+  if (fark < 2) return fark ? ['Dün', 'Yesterday'] : ['Bugün', 'Today']
+  return ['tr-TR', 'en-GB'].map(d => new Date(z).toLocaleDateString(d, { day: 'numeric', month: 'long' }))
+}
+// Listeyi yalnızca kayıtlar ya da gün değiştiyse yeniden yazar; yeni gelen satır üstten süzülerek girer
 export function akisYaz(ul, n = 60, l = gunluk()) {
   l = l.slice(0, n)
-  const a = l.map(k => k.z + (k.ey ? '+' : '')).join() + dil
+  const a = l.map(k => k.z + (k.ey ? '+' : '')).join() + dil + gunBasi(Date.now())
   if (ul.dataset.a === a) return
   const yeni = ul.dataset.a && l[0]?.g && Date.now() - l[0].z < 3000
   ul.dataset.a = a
   let son = ''
   ul.innerHTML = l
     .map(k => {
-      const g = new Date(k.z).toDateString(),
-        bas =
-          n > 10 && g !== son
-            ? `<li class="t-gun"><h3>${g === new Date().toDateString() ? T(['Bugün', 'Today']) : T(['Dün', 'Yesterday'])}</h3></li>`
-            : ''
+      const g = gunBasi(k.z),
+        bas = n > 10 && g !== son ? `<li class="t-gun"><h3>${T(gunAdi(k.z))}</h3></li>` : ''
       son = g
       return bas + olaySatir(k)
     })
@@ -352,14 +356,23 @@ export function takipEkrani(e, p = 'akis') {
     e.scrollTop = 0
     kisim = KISIM[q].kur(g)
   }
+  const say = () => {
+    const n = gunluk().filter(k => gunBasi(k.z) === gunBasi(Date.now())).length,
+      y = T([`bugün ${n} kayıt`, `${adet(n, 'entry', 'entries')} today`]),
+      yer = e.querySelector('[data-canli]')
+    if (yer.textContent !== y) yer.textContent = y
+  }
   const guncelle = () => {
     kisim.guncelle?.()
-    const n = gunluk().filter(k => new Date(k.z).toDateString() === new Date().toDateString()).length
-    e.querySelector('[data-canli]').textContent = T([`bugün ${n} kayıt`, `${adet(n, 'entry', 'entries')} today`])
+    say()
   }
   param(p in KISIM ? p : 'akis')
   guncelle()
-  return { param, guncelle, sn: () => kisim.sn?.(), temizle: () => kisim.temizle?.() }
+  const sn = () => {
+    kisim.sn?.()
+    say()
+  }
+  return { param, guncelle, sn, temizle: () => kisim.temizle?.() }
 }
 // Bildirimdeki düğme (ör. "Kilitle") kayıttaki işi yapar
 export const kayitUygula = z => {
