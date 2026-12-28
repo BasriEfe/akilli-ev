@@ -253,4 +253,21 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
         assert.deepEqual(await oku(), ['bugün 0 kayıt', 'Dün', '30 Aralık'])
       }
     ))
+
+  it('Enerji sayfasında gökyüzü fareyle sürüklenince saat de kayar', () =>
+    sayfada('enerji.html', { w: 1440, h: 810 }, async s => {
+      const dakika = async () => {
+        const [sa, dk] = (await s.textContent('#gk-saat')).split(':').map(Number)
+        return sa * 60 + dk
+      }
+      const ilk = await dakika(),
+        yon = ilk < 720 ? 1 : -1
+      await s.mouse.move(700, 420)
+      await s.mouse.down()
+      await s.mouse.move(700 + yon * 300, 420, { steps: 20 })
+      await s.mouse.up()
+      // 1440 piksellik ekran bir gündür, 300 piksel beş saat eder
+      const fark = (await dakika()) - ilk
+      assert.ok(Math.abs(fark - yon * 300) < 5, `saat ${fark} dakika kaydı`)
+    }))
 })

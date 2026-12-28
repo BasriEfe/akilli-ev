@@ -17,10 +17,12 @@
 .gokyuzu.suruklu {
   cursor: grabbing;
 }
+/* Fareyi görseller değil bölümün kendisi alır, yoksa tarayıcı görseli tutup taşır ve sürükleme yarıda kalır */
 .gk-kat {
   position: absolute;
   inset: 0;
   transition: filter 1.2s;
+  pointer-events: none;
 }
 .gk-kat img {
   position: absolute;
