@@ -414,6 +414,12 @@ button {
     inset 0 0 0 1px var(--cam-kenar),
     0 12px 36px -16px #0b142266;
 }
+/* Koyu cam altındaki ışığı kısar: menü açık renkli bir görselin üstünden geçerken de yazısı okunur */
+:root[data-tema='gece'] .ust-ic::before,
+.ust.koyu .ust-ic::before {
+  -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(0.55);
+  backdrop-filter: blur(22px) saturate(1.7) brightness(0.55);
+}
 .ust-ic {
   position: relative;
   display: flex;
@@ -430,7 +436,9 @@ button {
   inset: 0;
   z-index: -1;
   border-radius: var(--r-tam);
-  transition: opacity 0.4s;
+  transition:
+    opacity 0.4s,
+    backdrop-filter 0.4s;
 }
 .ust.kucuk .ust-ic {
   padding-block: 0.25rem;

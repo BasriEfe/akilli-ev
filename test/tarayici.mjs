@@ -3,6 +3,7 @@ import { after, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
+import sharp from 'sharp'
 import { ac } from '../scripts/cek.mjs'
 
 const SAYFALAR = ['index', 'uygulama', 'odalar', 'enerji', 'hakkimizda', 'iletisim', 'kaynaklar', 'app', '404']
@@ -64,6 +65,35 @@ const karsitlik = (...renkler) => {
   return (acik + 0.05) / (koyu + 0.05)
 }
 
+// Yazının arkasındaki gerçek piksellerle en düşük karşıtlık: yazı gizlenir, zemin ekran görüntüsünden okunur
+async function zemindeKarsitlik(s, secici) {
+  const yazilar = await s.evaluate(
+    q =>
+      [...document.querySelectorAll(q)].map(e => {
+        const { x, y, width, height } = e.getBoundingClientRect(),
+          c = getComputedStyle(e)
+        return { ad: e.textContent, kutu: { x, y, width, height }, renk: c.color.match(/[\d.]+/g), opaklik: +c.opacity }
+      }),
+    secici
+  )
+  await s.addStyleTag({ content: `:is(${secici}) { color: transparent !important; transition: none !important }` })
+  const sonuc = {}
+  for (const { ad, kutu, renk, opaklik } of yazilar) {
+    const nokta = await sharp(await s.screenshot({ clip: kutu }))
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+    let enaz = 21
+    for (let i = 0; i < nokta.length; i += 3) {
+      const zemin = [...nokta.subarray(i, i + 3)],
+        yazi = zemin.map((z, j) => renk[j] * opaklik + z * (1 - opaklik))
+      enaz = Math.min(enaz, karsitlik(`${yazi}`, `${zemin}`))
+    }
+    sonuc[ad] = +enaz.toFixed(2)
+  }
+  return sonuc
+}
+
 describe('tarayıcıda', { concurrency: 5 }, () => {
   it('telefon menüsü klavyeyle açılır, odak menüde kalır, Esc düğmeye döner', () =>
     sayfada('iletisim.html', {}, async s => {
@@ -109,6 +139,14 @@ describe('tarayıcıda', { concurrency: 5 }, () => {
         })
         assert.ok(karsitlik(...renk) >= 4.5, `${an}: ${renk.join(' / ')}`)
       }
+    }))
+
+  it('akşam menüsünün yazıları bembeyaz bir görselin üstünde de okunuyor', () =>
+    sayfada('hakkimizda.html', { w: 1440, h: 900 }, async s => {
+      await s.addStyleTag({ content: 'body::after { content: ""; position: fixed; inset: 0; z-index: 89; background: #fff }' })
+      const oranlar = await zemindeKarsitlik(s, '.marka-ad, .menu a, .dil-btn span')
+      assert.equal(Object.keys(oranlar).length, 9)
+      assert.ok(Math.min(...Object.values(oranlar)) >= 4.5, JSON.stringify(oranlar))
     }))
 
   it('boş form ilk hataya, gönderilen form teşekkür başlığına odaklanır', () =>
