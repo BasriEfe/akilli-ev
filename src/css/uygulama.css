@@ -613,10 +613,15 @@
   margin-top: -2px;
   animation: simge-dus 2.8s var(--yay) infinite;
 }
+.c-ev .c-logo {
+  animation: simge-gorun 2.8s var(--yay) infinite;
+}
+/* Yazı ya tam görünür ya hiç: yarı saydam yazı okunmaz */
 .c-ev small {
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+  animation: yazi-gorun 2.8s step-end infinite;
 }
 .c-ev.dock {
   position: absolute;
@@ -655,15 +660,30 @@
   0%,
   12% {
     transform: scale(0.2);
+  }
+  34%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes simge-gorun {
+  0%,
+  12%,
+  100% {
     opacity: 0;
   }
   34%,
   92% {
-    transform: none;
     opacity: 1;
   }
-  100% {
-    opacity: 0;
+}
+@keyframes yazi-gorun {
+  0%,
+  96% {
+    visibility: hidden;
+  }
+  16% {
+    visibility: visible;
   }
 }
 .u-adim .vur {
@@ -685,7 +705,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .c-ev span {
+  .c-ev :is(span, .c-logo, small) {
     animation: none;
   }
   .u-ozellik li > div {
