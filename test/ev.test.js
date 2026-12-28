@@ -15,7 +15,7 @@ const { YUK, PIL_KWH, uretim, gun, gunOzet, yil, yilOzet } = await import('../sr
 const ev = await import('../src/js/core/store.js')
 const { KURALLAR, kuralEkle, kuralSil, kuralSec, kuralAcik, calistir } = await import('../src/js/core/otomasyon.js')
 const { T, sayi, adet } = await import('../src/js/core/i18n.js')
-const { HAVA, hava } = await import('../src/js/core/takip.js')
+const { HAVA, hava, gunesSaati, saatYaz } = await import('../src/js/core/takip.js')
 
 const { durum, genel, ayarla, guce, guc, odaGucu, toplamGuc, MODLAR, modUygula, geriAl, sifirla } = ev
 const topla = l => l.reduce((a, b) => a + b, 0)
@@ -153,4 +153,14 @@ test('Güneş batınca hava "güneşli" yazmaz ve dışarısı serinler', () => 
   genel.gece = true
   assert.equal(hava(new Date(2026, 11, 29, 12)).ad[0], 'Açık')
   genel.gece = false
+})
+
+test('Gün doğumu ve gün batımı saati yılın her günü doğru yazılır', () => {
+  for (let g = new Date(2027, 0, 1, 12); g.getFullYear() === 2027; g.setDate(g.getDate() + 1))
+    for (const saat of Object.values(gunesSaati(g))) {
+      const [s, dk] = saatYaz(saat).split(':').map(Number)
+      yakin(s + dk / 60, saat, 0.5 / 60 + 1e-6)
+    }
+  assert.equal(saatYaz(17.995), '18:00')
+  assert.equal(saatYaz(23.995), '00:00')
 })
