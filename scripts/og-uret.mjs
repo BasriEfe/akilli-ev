@@ -1,5 +1,5 @@
 // Paylaşım görselleri (Open Graph, 1200x630): her sayfa için sitenin kendi görselleriyle kemer pencereli bir kart
-// "npm run dev" açıkken çalıştır: node scripts/og-uret.mjs  → public/img/og/
+// "npm run dev" açıkken çalıştır: node scripts/og-uret.mjs [sayfa]  → public/img/og/
 import { mkdirSync } from 'node:fs'
 import sharp from 'sharp'
 import { ac } from './cek.mjs'
@@ -18,7 +18,8 @@ const KART = {
     `<div class="renk">${['#0e1a2b', '#c79a5e', '#8a5426', '#f3ead9', '#1a2c47', '#e2c08e'].map(r => `<i style="background:${r}"></i>`).join('')}</div>`
   ],
   iletisim: ['İletişim', '', null],
-  kaynaklar: ['Kaynaklar', '', resim('oda-calisma.webp', '70% 50%')]
+  kaynaklar: ['Kaynaklar', '', resim('oda-calisma.webp', '70% 50%')],
+  404: ['Sayfa', 'bulunamadı', resim('kule-gece.webp', '50% 30%')]
 }
 mkdirSync('public/img/og', { recursive: true })
 const { t, s } = await ac({ w: 1200, h: 630 })
@@ -37,7 +38,8 @@ const stil = await s.evaluate(() =>
     .filter(c => /\.h-|\.harita/.test(c))
     .join('\n')
 )
-for (const [ad, [a, b, ic]] of Object.entries(KART)) {
+const secilen = process.argv[2]
+for (const [ad, [a, b, ic]] of Object.entries(KART).filter(([ad]) => !secilen || ad === secilen)) {
   await s.evaluate(
     ({ a, b, ic, simge, stil }) => {
       document.body.className = ''

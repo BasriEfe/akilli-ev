@@ -60,8 +60,8 @@ for (const ad of SAYFALAR)
 // Derlemenin arama motorları için ürettiği etiketler HTML'in satır düzeninden etkilenmemeli
 const aramaCiktisi = ad => arama().transformIndexHtml.handler(oku(ad), { path: '/' + ad })
 test('her sayfanın paylaşım başlığı ve açıklaması dolu', () => {
-  for (const ad of SAYFALAR.filter(ad => ad !== '404.html'))
-    for (const alan of ['title', 'description'])
+  for (const ad of SAYFALAR)
+    for (const alan of ['title', 'description', 'image'])
       assert.match(aramaCiktisi(ad), new RegExp(`property="og:${alan}" content="[^"]{8,}"`), `${ad} og:${alan}`)
 })
 test('ana sayfadaki soruların hepsi arama verisinde', () => {

@@ -79,15 +79,27 @@ export const arama = () => ({
     handler(html, { path }) {
       const ad = path.replace(/^\//, '').replace(/\.html$/, '') || 'index',
         al = r => (html.match(r)?.[1] ?? '').replaceAll('"', '&quot;')
-      // 404 sayfası her adreste açılabilir, dosyalarını sitenin kökünden ister
-      if (ad === '404')
-        return process.env.NODE_ENV === 'production'
-          ? html.replace('<head>', `<head>\n<base href="${new URL(ADRES).pathname}">`)
-          : html
       const baslik = al(/<title[^>]*>([^<]+)/),
         aciklama = al(/name="description"\s+content="([^"]+)/),
         url = adresi(ad),
-        gorsel = `${ADRES}img/og/${ad}.jpg`
+        gorsel = `${ADRES}img/og/${ad}.jpg`,
+        paylasim = `<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akıllı Ev">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="${baslik}">
+<meta property="og:description" content="${aciklama}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${gorsel}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`,
+        yerine = etiketler => html.replace(/<meta property="og:image"[^>]*>/, etiketler)
+      // 404 sayfası aramada çıkmaz, canonical ve JSON-LD almaz. Her adreste açılabilir, dosyalarını sitenin kökünden ister
+      if (ad === '404')
+        return process.env.NODE_ENV === 'production'
+          ? yerine(paylasim).replace('<head>', `<head>\n<base href="${new URL(ADRES).pathname}">`)
+          : yerine(paylasim)
       const ev = {
         '@type': 'WebSite',
         '@id': ADRES + '#site',
@@ -155,22 +167,9 @@ export const arama = () => ({
             acceptedAnswer: { '@type': 'Answer', text: cevap }
           }))
         })
-      return html.replace(
-        /<meta property="og:image"[^>]*>/,
-        `<link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Akıllı Ev">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="${baslik}">
-<meta property="og:description" content="${aciklama}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${gorsel}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': grafik })}</script>`
-      )
+      return yerine(`<link rel="canonical" href="${url}">
+${paylasim}
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': grafik })}</script>`)
     }
   },
   generateBundle() {
