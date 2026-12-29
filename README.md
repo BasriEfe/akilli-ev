@@ -100,14 +100,14 @@ Photoshop dosyaları ve site aynı ızgarayı, renkleri ve yazı ölçülerini k
 | `moodboard.psd` | Fotoğraf, renk, doku ve yazı tipi seçimi |
 | `mockup.psd` | Laptop ve üç telefon, ekranlar Smart Object |
 
-`scripts/photoshop/denetle.mjs` bir PSD'nin katman adlarını, grup sırasını, Artboard ölçülerini ve çözünürlüğünü denetler. `scripts/photoshop/yanyana.mjs` tasarımla siteyi aynı ölçüde çekip farkı yüzde olarak yazar.
+`scripts/photoshop/denetle.mjs` bir PSD'nin katman adlarını, grup sırasını, Artboard ölçülerini ve çözünürlüğünü denetler.
 
 ## Geliştirme günlüğü
 
 | Gün | Yapılanlar | Örnek commitler |
 |---|---|---|
 | 19.12.2026 | İlk sürüm: sayfalar, 3D ev, uygulama ve iki dil | [`433794d`](https://github.com/BasriEfe/akilli-ev/commit/433794d), [`f906ae8`](https://github.com/BasriEfe/akilli-ev/commit/f906ae8) |
-| 23.12.2026 | Takip ekranı ve canlı plan, sayfaların yeni düzeni, 12 kolonlu ızgara, stil rehberi, erişilebilirlik, testler | [`ca51ae8`](https://github.com/BasriEfe/akilli-ev/commit/ca51ae8), [`14720d6`](https://github.com/BasriEfe/akilli-ev/commit/14720d6), [`171becc`](https://github.com/BasriEfe/akilli-ev/commit/171becc), [`a7d924a`](https://github.com/BasriEfe/akilli-ev/commit/a7d924a), [`1f037a9`](https://github.com/BasriEfe/akilli-ev/commit/1f037a9), [`402375a`](https://github.com/BasriEfe/akilli-ev/commit/402375a), [`6278510`](https://github.com/BasriEfe/akilli-ev/commit/6278510) |
+| 23.12.2026 | Takip ekranı ve canlı plan, sayfaların yeni düzeni, 12 kolonlu ızgara, stil rehberi, erişilebilirlik, testler | [`ca51ae8`](https://github.com/BasriEfe/akilli-ev/commit/ca51ae8), [`14720d6`](https://github.com/BasriEfe/akilli-ev/commit/14720d6), [`171becc`](https://github.com/BasriEfe/akilli-ev/commit/171becc), [`a7d924a`](https://github.com/BasriEfe/akilli-ev/commit/a7d924a), [`1f037a9`](https://github.com/BasriEfe/akilli-ev/commit/1f037a9), [`6278510`](https://github.com/BasriEfe/akilli-ev/commit/6278510) |
 | 24.12.2026 | Klavyeyle telefon menüsü, çevrimdışı kopya, dosya gelmediğinde açılış, gerçek Chrome testleri | [`9e4cfb3`](https://github.com/BasriEfe/akilli-ev/commit/9e4cfb3), [`ac699c1`](https://github.com/BasriEfe/akilli-ev/commit/ac699c1), [`6e4904c`](https://github.com/BasriEfe/akilli-ev/commit/6e4904c), [`7dd4c28`](https://github.com/BasriEfe/akilli-ev/commit/7dd4c28) |
 | 25.12.2026 | Giriş çizimi sürerken ve bitince zemin renkleri | [`995f7e7`](https://github.com/BasriEfe/akilli-ev/commit/995f7e7), [`add3c4a`](https://github.com/BasriEfe/akilli-ev/commit/add3c4a) |
 | 28.12.2026 | Menü yazılarının kontrastı, kart aralığının tasarımla eşitlenmesi, gün batımı saati, gece yarısı geçişi ve gökyüzünü fareyle sürükleme | [`9767909`](https://github.com/BasriEfe/akilli-ev/commit/9767909), [`cd7e76b`](https://github.com/BasriEfe/akilli-ev/commit/cd7e76b), [`09e45e6`](https://github.com/BasriEfe/akilli-ev/commit/09e45e6), [`7487587`](https://github.com/BasriEfe/akilli-ev/commit/7487587) |
